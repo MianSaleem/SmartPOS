@@ -103,7 +103,7 @@ function print() {
   <title>{selected && selected.reference ? $_('Keeping') + ' ' + selected.reference : $_('Keepings Report')} - {window.app_title}</title>
 </svelte:head>
 
-<div in:fly|global="{{ duration: 200, y: 25, delay: 100 }}" out:fly|global="{{ duration: 100, y: 25 }}" class="page" id="page">
+<div in:fly|global={{ duration: 200, y: 25, delay: 100 }} out:fly|global={{ duration: 100, y: 25 }} class="page" id="page">
   <div class="border-b border-dark-200 dark:border-dark-700 px-4 py-2 flex items-center justify-between sm:px-6">
     <div class="flex-1 min-w-0">
       <h1 class="text-lg font-medium leading-6 sm:truncate">
@@ -113,17 +113,19 @@ function print() {
     <div class="flex ltr:ml-4 rtl:mr-4 print:hidden print:dark:hidden">
       <button
         type="button"
-        on:click="{() => print()}"
-        class="rounded-md text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-500 p-2">
+        on:click={() => print()}
+        class="rounded-md text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-500 px-2 py-1"
+      >
         <span class="sr-only">{$_('Print')}</span>
         <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 20 20" fill="currentColor">
           <path
             fill-rule="evenodd"
             d="M5 4v3H4a2 2 0 00-2 2v3a2 2 0 002 2h1v2a2 2 0 002 2h6a2 2 0 002-2v-2h1a2 2 0 002-2V9a2 2 0 00-2-2h-1V4a2 2 0 00-2-2H7a2 2 0 00-2 2zm8 0H7v3h6V4zm0 8H7v4h6v-4z"
-            clip-rule="evenodd"></path>
+            clip-rule="evenodd"
+          ></path>
         </svg>
       </button>
-      <button on:click="{() => showform()}" class="order-0 btn-default sm:order-1 ltr:sm:ml-3 rtl:sm:mr-3">
+      <button on:click={() => showform()} class="order-0 btn-default sm:order-1 ltr:sm:ml-3 rtl:sm:mr-3">
         {$_('Customize')}
       </button>
     </div>
@@ -138,7 +140,8 @@ function print() {
           <thead class="relative z-20">
             <tr class="">
               <th
-                class="w-80 px-6 py-3 border-b border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 print:dark:bg-white ltr:text-left rtl:text-right text-xs font-medium uppercase tracking-wider">
+                class="w-80 px-6 py-3 border-b border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 print:dark:bg-white ltr:text-left rtl:text-right text-xs font-medium uppercase tracking-wider"
+              >
                 {$_('Keeping')}
               </th>
               <!-- <th
@@ -150,11 +153,13 @@ function print() {
                 {$_('Status')}
               </th> -->
               <th
-                class="w-96 px-6 py-3 border-b border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 print:dark:bg-white ltr:text-left rtl:text-right text-xs font-medium uppercase tracking-wider">
+                class="w-96 px-6 py-3 border-b border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 print:dark:bg-white ltr:text-left rtl:text-right text-xs font-medium uppercase tracking-wider"
+              >
                 {$_('Misc')}
               </th>
               <th
-                class="w-56 px-6 py-3 border-b border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 print:dark:bg-white text-center text-xs font-medium uppercase tracking-wider">
+                class="w-56 px-6 py-3 border-b border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 print:dark:bg-white text-center text-xs font-medium uppercase tracking-wider"
+              >
                 {$_('Amount')}
               </th>
               <!-- <th
@@ -168,11 +173,14 @@ function print() {
               {#each data.rows as row}
                 <tr>
                   <td class="px-6 py-3 max-w-xs whitespace-nowrap text-sm">
-                    <div><span class="text-dark-500">{$_('Date')}:</span> {format_date(row.date) || ''}</div>
-                    <div><span class="text-dark-500">{$_('Created at')}:</span> {format_datetime(row.created_at) || ''}</div>
+                    <div><span class="text-dark-500 dark:text-dark-400">{$_('Date')}:</span> {format_date(row.date) || ''}</div>
                     <div>
-                      <span class="text-dark-500">{$_('Reference')}:</span>
-                      <button type="button" class="link ltr:text-left rtl:text-right" on:click="{() => showKeeping(row)}">
+                      <span class="text-dark-500 dark:text-dark-400">{$_('Created at')}:</span>
+                      {format_datetime(row.created_at) || ''}
+                    </div>
+                    <div>
+                      <span class="text-dark-500 dark:text-dark-400">{$_('Reference')}:</span>
+                      <button type="button" class="link ltr:text-left rtl:text-right" on:click={() => showKeeping(row)}>
                         {row.reference || ''}
                       </button>
                     </div>
@@ -188,17 +196,23 @@ function print() {
                   <div>{$_(row.status)}</div>
                 </td> -->
                   <td class="px-6 py-3 whitespace-nowrap text-sm ltr:text-left rtl:text-right">
-                    <div><span class="text-dark-500">{$_('Type')}:</span> {$_(row.type)}</div>
+                    <div><span class="text-dark-500 dark:text-dark-400">{$_('Type')}:</span> {$_(row.type)}</div>
                     {#if row.type == 'Return Sale'}
-                      <div><span class="text-dark-500">{$_('Customer')}:</span> {row.customer?.name || ''}</div>
+                      <div><span class="text-dark-500 dark:text-dark-400">{$_('Customer')}:</span> {row.customer?.name || ''}</div>
                     {:else if row.type == 'Return Purchase'}
-                      <div><span class="text-dark-500">{$_('Supplier')}:</span> {row.supplier?.name || ''}</div>
+                      <div><span class="text-dark-500 dark:text-dark-400">{$_('Supplier')}:</span> {row.supplier?.name || ''}</div>
                     {/if}
-                    <div><span class="text-dark-500">{$_('Created by')}:</span> {row.user?.name || ''}</div>
+                    <div><span class="text-dark-500 dark:text-dark-400">{$_('Created by')}:</span> {row.user?.name || ''}</div>
                   </td>
                   <td class="px-6 py-3 whitespace-nowrap text-sm text-right">
-                    <div><span class="text-dark-500">{$_('Tax')}:</span> {format_number(row.total_tax_amount) || ''}</div>
-                    <div><span class="text-dark-500">{$_('Total')}:</span> <strong>{format_number(row.grand_total) || ''}</strong></div>
+                    <div>
+                      <span class="text-dark-500 dark:text-dark-400">{$_('Tax')}:</span>
+                      {format_number(row.total_tax_amount) || ''}
+                    </div>
+                    <div>
+                      <span class="text-dark-500 dark:text-dark-400">{$_('Total')}:</span>
+                      <strong>{format_number(row.grand_total) || ''}</strong>
+                    </div>
                   </td>
                   <!-- <td class="px-6 py-3 whitespace-nowrap text-sm ltr:text-right rtl:text-left ">
                   {format_number(row.grand_total) || ''}
@@ -217,27 +231,28 @@ function print() {
       </div>
     {/if}
   </div>
-  <Pagination total="{data.total_rows}" page="{page}" on:change="{changePage}" />
+  <Pagination total={data.total_rows} page={page} on:change={changePage} />
 </div>
 
 {#if showModal}
-  <Modal on:close="{() => (showModal = false)}" closeable="{false}" maxWidth="max-w-3xl">
-    <Show keeping="{selected}" on:close="{hideShowModal}" />
+  <Modal on:close={() => (showModal = false)} closeable={false} maxWidth="max-w-3xl">
+    <Show keeping={selected} on:close={hideShowModal} />
   </Modal>
 {/if}
 
 {#if form}
-  <Modal on:close="{() => (form = false)}" closeable="{false}" maxWidth="max-w-3xl">
+  <Modal on:close={() => (form = false)} closeable={false} maxWidth="max-w-3xl">
     <div class="print:hidden flex items-start justify-between -mx-6 -mt-6 mb-4 px-4 py-5 sm:px-6 border-b dark:border-dark-700">
       <div>
         <h3 class="text-lg leading-6 font-medium">{$_('Report Form')}</h3>
-        <p class="mt-1 max-w-2xl text-sm text-dark-500">{$_('Please fill the form to customize report.')}</p>
+        <p class="mt-1 max-w-2xl text-sm text-dark-500 dark:text-dark-400">{$_('Please fill the form to customize report.')}</p>
       </div>
 
       <button
         type="button"
-        on:click="{() => (form = false)}"
-        class="print:hidden bg-white dark:bg-dark-900 rounded-md text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-500">
+        on:click={() => (form = false)}
+        class="print:hidden bg-white dark:bg-dark-900 rounded-md text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-500"
+      >
         <span class="sr-only">{$_('Close')}</span>
         <svg class="h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
@@ -246,13 +261,14 @@ function print() {
     </div>
     <div class="relative z-30">
       <ReportForm
-        users="{users}"
+        users={users}
         report="keepings"
-        form="{form_data}"
-        customers="{customers}"
-        suppliers="{suppliers}"
-        on:update="{e => formUpdated(e)}"
-        on:close="{() => (form = false)}" />
+        form={form_data}
+        customers={customers}
+        suppliers={suppliers}
+        on:update={e => formUpdated(e)}
+        on:close={() => (form = false)}
+      />
     </div>
   </Modal>
 {/if}

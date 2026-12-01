@@ -91,9 +91,12 @@ $: {
       saveOrder();
       // lodash.throttle(saveOrder, 200);
     }
-    // order_customer = customers.find(c => c.id == (sale.customer?.id || sale.customer));
   }
 }
+
+// The order's customer, also sent to the customer view. Derived from the sale so it is set for the
+// default customer, resumed orders and newly added customers, not only after picking one by hand.
+$: order_customer = (sale && customers.find(c => c.id == (sale.customer?.id || sale.customer))) || null;
 
 const productEvent = _order_event.subscribe(event => {
   if (event) {
@@ -175,14 +178,13 @@ async function deleteOrder(notify = true) {
 
 async function customerAdded(event) {
   customer = await _customer.$get(event.detail);
-  customers.push(customer);
+  customers = [...customers.filter(c => c.id != customer.id), customer];
   sale.customer = customer.id;
   addCustomer = false;
 }
 
 function showCustomerDetails(event) {
-  if (sale.customer) {
-    order_customer = customers.find(c => c.id == sale.customer);
+  if (order_customer) {
     showCustomer = true;
   }
 }
@@ -221,7 +223,6 @@ function handleProductSelect(event: any) {
     document.getElementById('product-search').focus();
   }, 10);
 }
-
 
 function showPaymentModal() {
   if (sale.items && sale.items.length) {
@@ -506,7 +507,7 @@ async function handleSubmit() {
   <!-- {#if loading}
     <Loading height="h-96" /> -->
   {#if !loading && sale}
-    <form on:submit|preventDefault="{handleSubmit}" autocomplete="off">
+    <form on:submit|preventDefault={handleSubmit} autocomplete="off">
       <div class="relative z-20 bg-dark-100 dark:bg-dark-900">
         <div class="p-2 flex rounded-md">
           <div class="relative z-20 flex items-stretch grow focus-within:z-10">
@@ -522,46 +523,60 @@ async function handleSubmit() {
               valueKey="id"
               labelKey="name"
               extraClass="input-group"
-              suggestions="{customers}"
-              bind:value="{sale.customer}"
-              updateCurrent="{sale.customer}"
-              placeholder="{$_('Select Customer')}"
-              on:update="{e => (order_customer = e.detail)}" />
+              suggestions={customers}
+              bind:value={sale.customer}
+              updateCurrent={sale.customer}
+              placeholder={$_('Select Customer')}
+            />
           </div>
           <button
             type="button"
-            on:click="{showCustomerDetails}"
-            class="-ml-px relative inline-flex justify-center p-2 border dark:border-dark-700 text-sm text-white dark:bg-dark-900 hover:bg-dark-200 dark:hover:bg-dark-800 focus:outline-hidden focus:z-30 focus:ring-2 focus:ring-offset-0 focus:ring-primary-300 dark:disabled:bg-dark-900/50 disabled:text-white/50">
-            <svg class="h-5 w-5 text-dark-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+            on:click={showCustomerDetails}
+            class="-ml-px relative inline-flex justify-center p-2 border dark:border-dark-700 text-sm text-white dark:bg-dark-900 hover:bg-dark-200 dark:hover:bg-dark-800 focus:outline-hidden focus:z-30 focus:ring-2 focus:ring-offset-0 focus:ring-primary-300 dark:disabled:bg-dark-900/50 disabled:text-white/50"
+          >
+            <svg
+              class="h-5 w-5 text-dark-500 dark:text-dark-400"
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 20 20"
+              fill="currentColor"
+            >
               <path d="M10 12a2 2 0 100-4 2 2 0 000 4z"></path>
               <path
                 fill-rule="evenodd"
                 d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z"
-                clip-rule="evenodd"></path>
+                clip-rule="evenodd"
+              ></path>
             </svg>
           </button>
           <button
             type="button"
-            on:click="{() => (addCustomer = true)}"
-            class="-ml-px relative inline-flex justify-center p-2 border dark:border-dark-700 text-sm text-white dark:bg-dark-900 hover:bg-dark-200 dark:hover:bg-dark-800 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-300 dark:disabled:bg-dark-900/50 disabled:text-white/50 ltr:rounded-r-md rtl:rounded-l-md">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-dark-500" viewBox="0 0 20 20" fill="currentColor">
+            on:click={() => (addCustomer = true)}
+            class="-ml-px relative inline-flex justify-center p-2 border dark:border-dark-700 text-sm text-white dark:bg-dark-900 hover:bg-dark-200 dark:hover:bg-dark-800 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-300 dark:disabled:bg-dark-900/50 disabled:text-white/50 ltr:rounded-r-md rtl:rounded-l-md"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="h-5 w-5 text-dark-500 dark:text-dark-400"
+              viewBox="0 0 20 20"
+              fill="currentColor"
+            >
               <path
                 fill-rule="evenodd"
                 d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v2H7a1 1 0 100 2h2v2a1 1 0 102 0v-2h2a1 1 0 100-2h-2V7z"
-                clip-rule="evenodd"></path>
+                clip-rule="evenodd"
+              ></path>
             </svg>
           </button>
         </div>
       </div>
-      <div bind:this="{itemDiv}" class="pos-items overflow-y-auto bg-white dark:bg-dark-800">
+      <div bind:this={itemDiv} class="pos-items overflow-y-auto bg-white dark:bg-dark-800">
         <!-- {#if sale.items && sale.items.length} -->
         <!-- <table class="min-w-full divide-y divide-dark-200">
               <thead class="bg-dark-50 sticky top-0">
                 <tr>
-                  <th scope="col" class="px-6 py-3 ltr:text-left rtl:text-right text-xs font-medium text-dark-500 uppercase tracking-wider">Name</th>
-                  <th scope="col" class="px-6 py-3 ltr:text-left rtl:text-right text-xs font-medium text-dark-500 uppercase tracking-wider">Title</th>
-                  <th scope="col" class="px-6 py-3 ltr:text-left rtl:text-right text-xs font-medium text-dark-500 uppercase tracking-wider">Email</th>
-                  <th scope="col" class="px-6 py-3 ltr:text-left rtl:text-right text-xs font-medium text-dark-500 uppercase tracking-wider">Role</th>
+                  <th scope="col" class="px-6 py-3 ltr:text-left rtl:text-right text-xs font-medium text-dark-500 dark:text-dark-400 uppercase tracking-wider">Name</th>
+                  <th scope="col" class="px-6 py-3 ltr:text-left rtl:text-right text-xs font-medium text-dark-500 dark:text-dark-400 uppercase tracking-wider">Title</th>
+                  <th scope="col" class="px-6 py-3 ltr:text-left rtl:text-right text-xs font-medium text-dark-500 dark:text-dark-400 uppercase tracking-wider">Email</th>
+                  <th scope="col" class="px-6 py-3 ltr:text-left rtl:text-right text-xs font-medium text-dark-500 dark:text-dark-400 uppercase tracking-wider">Role</th>
                   <th scope="col" class="relative px-6 py-3">
                     <span class="sr-only">Edit</span>
                   </th>
@@ -570,7 +585,8 @@ async function handleSubmit() {
               <tbody> -->
         <div class="relative w-full border-t border-b dark:border-dark-700">
           <div
-            class="sticky z-10 top-0 p-2 border-t border-b dark:border-dark-700 bg-dark-100 dark:bg-dark-700 w-full flex items-stretch gap-x-2">
+            class="sticky z-10 top-0 p-2 border-t border-b dark:border-dark-700 bg-dark-100 dark:bg-dark-700 w-full flex items-stretch gap-x-2"
+          >
             <div class="w-full flex items-center">{$_('Description')}</div>
             <div class="flex-none w-16 flex items-center justify-center">
               {$_('Price')}
@@ -584,13 +600,15 @@ async function handleSubmit() {
           <div class="w-full divide-y divide-dark-200 dark:divide-dark-700">
             {#if sale.items && sale.items.length}
               {#each sale.items as item, i}
-                <div transition:fly|global="{{ duration: 200, y: -25 }}" class="p-2 w-full flex items-stretch gap-x-2">
-                  <div class="w-full flex items-center ltr:pl-px rtl:pr-px">
+                <div transition:fly|global={{ duration: 200, y: -25 }} class="p-2 w-full flex items-stretch gap-x-2">
+                  <div class="w-full flex justify-start items-center ltr:pl-px rtl:pr-px">
                     <button
                       type="button"
-                      on:click="{() => showItemModal(item)}"
-                      class="transition-all hover:-my-1 hover:-mx-2 rounded-md hover:px-2 hover:py-1 hover:bg-dark-100 dark:hover:bg-dark-900 focus:outline-hidden focus:border-transparent focus:ring-0">
-                      {item.name}
+                      on:click={() => showItemModal(item)}
+                      class="transition-all text-sm justify-start text-start font-bold hover:-m-1 rounded-md hover:p-1 hover:bg-dark-100 dark:hover:bg-dark-900 focus:outline-hidden focus:border-transparent focus:ring-0"
+                    >
+                      {item.code}
+                      <div class="text-xs font-light">{item.name}</div>
                     </button>
                   </div>
                   <div class="flex-none w-16 h-8 flex items-center justify-end ltr:text-right rtl:text-left">
@@ -598,7 +616,7 @@ async function handleSubmit() {
                     <!-- <input type="number" class="input" bind:value="{item.price}" /> -->
                   </div>
                   <div class="flex-none w-20 h-8 border dark:border-dark-700 rounded-md">
-                    <InputNumber padding="py-1" bind:value="{item.quantity}" width="w-20" />
+                    <InputNumber padding="py-1" bind:value={item.quantity} width="w-20" />
                   </div>
                   <div class="flex-none w-16 h-8 flex items-center justify-end ltr:text-right rtl:text-left">
                     {format_number(item.total)}
@@ -606,7 +624,9 @@ async function handleSubmit() {
                 </div>
               {/each}
             {:else}
-              <h1 class="w-full bg-white dark:bg-dark-800 text-center px-4 py-8 -mb-px text-lg font-extralight text-dark-500">
+              <h1
+                class="w-full bg-white dark:bg-dark-800 text-center px-4 py-8 -mb-px text-lg font-extralight text-dark-500 dark:text-dark-400"
+              >
                 {$_('Order is empty!')}<br />
                 {$_('Please add at least one item.')}
               </h1>
@@ -616,7 +636,7 @@ async function handleSubmit() {
         <!-- </tbody>
             </table> -->
         <!-- {:else}
-          <h1 class="w-full text-center p-4 text-lg font-extralight text-dark-500">{$_('No Item added yet')}</h1>
+          <h1 class="w-full text-center p-4 text-lg font-extralight text-dark-500 dark:text-dark-400">{$_('No Item added yet')}</h1>
         {/if} -->
       </div>
       <div class="w-full flex flex-col">
@@ -631,7 +651,8 @@ async function handleSubmit() {
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
-                  stroke-width="2">
+                  stroke-width="2"
+                >
                   <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                 </svg>
               </button>
@@ -639,7 +660,7 @@ async function handleSubmit() {
               <div class="w-56 bg-dark-100 dark:bg-dark-700 rounded-md">
                 <dl class="divide-y dark:divide-dark-600">
                   <div class="px-4 py-2 flex items-center justify-between gap-2">
-                    <div>Discount</div>
+                    <div>{$_('Discount')}</div>
                     <div class="font-semibold">
                       <!-- {#if sale.order_discount_amount && sale.product_discount_amount != sale.total_discount_amount}
                         <div>{format_number(sale.product_discount_amount)}</div>
@@ -652,7 +673,7 @@ async function handleSubmit() {
                   </div>
 
                   <div class="px-4 py-2 flex items-center justify-between gap-2">
-                    <div>Tax</div>
+                    <div>{$_('Tax')}</div>
                     <div class="font-semibold">
                       <!-- {#if sale.order_tax_amount && sale.product_tax_amount != sale.total_tax_amount}
                         <div>{format_number(sale.product_tax_amount)}</div>
@@ -665,7 +686,7 @@ async function handleSubmit() {
                   </div>
 
                   <div class="px-4 py-2 flex items-center justify-between gap-2">
-                    <div>Total</div>
+                    <div>{$_('Total')}</div>
                     <div class="font-semibold">
                       {#if format_number(sale.total) != format_number(sale.grand_total)}
                         <del class="text-error-500">{format_number(sale.total)}</del>
@@ -681,69 +702,79 @@ async function handleSubmit() {
         </div>
         <div class="w-full flex items-stretch justify-stretch">
           {#if $_last_sale}
-            <Tooltip title="{$_('Receipt')}" parentWidth="w-14" tipClasses="w-20">
+            <Tooltip title={$_('Receipt')} parentWidth="w-14" tipClasses="w-20">
               <button
                 type="button"
-                on:click="{() => printNow('Receipt')}"
-                class="w-full flex justify-center p-3 border border-transparent text-sm text-white bg-teal-600 hover:bg-teal-700 ring-inset focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-error-300 disabled:bg-teal-600/50 disabled:text-white/50">
+                on:click={() => printNow('Receipt')}
+                class="w-full flex justify-center p-3 border border-transparent text-sm text-white bg-teal-600 hover:bg-teal-700 ring-inset focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-error-300 disabled:bg-teal-600/50 disabled:text-white/50"
+              >
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                   <path
                     fill-rule="evenodd"
                     d="M10 2a4 4 0 00-4 4v1H5a1 1 0 00-.994.89l-1 9A1 1 0 004 18h12a1 1 0 00.994-1.11l-1-9A1 1 0 0015 7h-1V6a4 4 0 00-4-4zm2 5V6a2 2 0 10-4 0v1h4zm-6 3a1 1 0 112 0 1 1 0 01-2 0zm7-1a1 1 0 100 2 1 1 0 000-2z"
-                    clip-rule="evenodd"></path>
+                    clip-rule="evenodd"
+                  ></path>
                 </svg>
               </button>
             </Tooltip>
           {/if}
-          <Tooltip title="{$_('Delete')}" parentWidth="w-16" tipClasses="w-16">
-            <Confirm confirmText="Yes, delete" cancelText="No" let:confirm="{confirmThis}">
+          <Tooltip title={$_('Delete')} parentWidth="w-16" tipClasses="w-16">
+            <Confirm confirmText="Yes, delete" cancelText="No" let:confirm={confirmThis}>
               <button
                 type="button"
-                on:click="{() => confirmThis(deleteOrder)}"
-                class="w-full flex justify-center p-3 border border-transparent text-sm text-white bg-error-600 hover:bg-error-700 ring-inset focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-error-300 disabled:bg-error-600/50 disabled:text-white/50">
+                on:click={() => confirmThis(deleteOrder)}
+                class="w-full flex justify-center p-3 border border-transparent text-sm text-white bg-error-600 hover:bg-error-700 ring-inset focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-error-300 disabled:bg-error-600/50 disabled:text-white/50"
+              >
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                   <path
                     fill-rule="evenodd"
                     d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
-                    clip-rule="evenodd"></path>
+                    clip-rule="evenodd"
+                  ></path>
                 </svg>
               </button>
               <span slot="title">{$_('Delete Order?')}</span>
               <span slot="description">{$_('You will not be able to revert this!')}<br />{$_('Are you sure to delete the record?')}</span>
             </Confirm>
           </Tooltip>
-          <Tooltip title="{$_('Print Order')}" parentWidth="w-16" tipClasses="w-24">
+          <Tooltip title={$_('Print Order')} parentWidth="w-16" tipClasses="w-24">
             <button
               type="button"
-              on:click="{() => printNow('Order')}"
-              class="w-full flex justify-center p-3 border border-transparent text-sm text-white bg-primary-600 hover:bg-primary-700 ring-inset focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-error-300 disabled:bg-primary-600/50 disabled:text-white/50">
+              on:click={() => printNow('Order')}
+              class="w-full flex justify-center p-3 border border-transparent text-sm text-white bg-sky-600 hover:bg-sky-700 ring-inset focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-error-300 disabled:bg-sky-600/50 disabled:text-white/50"
+            >
               <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                 <path
                   fill-rule="evenodd"
                   d="M5 4v3H4a2 2 0 00-2 2v3a2 2 0 002 2h1v2a2 2 0 002 2h6a2 2 0 002-2v-2h1a2 2 0 002-2V9a2 2 0 00-2-2h-1V4a2 2 0 00-2-2H7a2 2 0 00-2 2zm8 0H7v3h6V4zm0 8H7v4h6v-4z"
-                  clip-rule="evenodd"></path>
+                  clip-rule="evenodd"
+                ></path>
               </svg>
             </button>
           </Tooltip>
-          <Tooltip title="{$_('Print Bill')}" parentWidth="w-16" tipClasses="w-20">
+          <Tooltip title={$_('Print Bill')} parentWidth="w-16" tipClasses="w-20">
             <button
               type="button"
-              on:click="{() => printNow('Bill')}"
-              class="w-full flex justify-center p-3 border border-transparent text-sm text-white bg-primary-600 hover:bg-primary-700 ring-inset focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-error-300 disabled:bg-primary-600/50 disabled:text-white/50">
+              on:click={() => printNow('Bill')}
+              class="w-full flex justify-center p-3 border border-transparent text-sm text-white bg-primary-600 hover:bg-primary-700 ring-inset focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-error-300 disabled:bg-primary-600/50 disabled:text-white/50"
+            >
               <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                 <path
                   fill-rule="evenodd"
                   d="M5 4v3H4a2 2 0 00-2 2v3a2 2 0 002 2h1v2a2 2 0 002 2h6a2 2 0 002-2v-2h1a2 2 0 002-2V9a2 2 0 00-2-2h-1V4a2 2 0 00-2-2H7a2 2 0 00-2 2zm8 0H7v3h6V4zm0 8H7v4h6v-4z"
-                  clip-rule="evenodd"></path>
+                  clip-rule="evenodd"
+                ></path>
               </svg>
             </button>
           </Tooltip>
-          <Tooltip title="{$_('Finalize')}" parentWidth="w-1/3 flex grow" tipClasses="w-20">
+          <Tooltip title={$_('Finalize')} parentWidth="w-1/3 flex grow" tipClasses="w-20">
             <button
               type="button"
-              on:click="{() => showPaymentModal()}"
+              on:click={() => showPaymentModal()}
               class="w-full h-full justify-self-stretch self-stretch py-3 px-4 border border-transparent text-sm text-white bg-green-600 hover:bg-green-700 ring-inset focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-300 disabled:bg-green-600/50 disabled:text-white/50 items-center"
-              >{$_('Payment')}</button>
+            >
+              {$_('Payment')}
+            </button>
           </Tooltip>
         </div>
 
@@ -805,24 +836,25 @@ async function handleSubmit() {
     </form>
   {:else}
     <div class="w-full h-page flex flex-col items-center justify-center">
-      <h1 class="text-xl font-extralight text-dark-500">{$_('Empty Order')}</h1>
+      <h1 class="text-xl font-extralight text-dark-500 dark:text-dark-400">{$_('Empty Order')}</h1>
       <button type="button" class="btn-default mt-6">{$_('Add Order')}</button>
     </div>
   {/if}
 </div>
 
 {#if paymentModal}
-  <Modal on:close="{() => (paymentModal = false)}" closeable="{false}" backdrop="{false}" maxWidth="max-w-md">
+  <Modal on:close={() => (paymentModal = false)} closeable={false} backdrop={false} maxWidth="max-w-md">
     <div class="print:hidden flex items-start justify-between -mx-6 -mt-6 mb-4 p-4 sm:px-6 border-b dark:border-dark-700">
       <div>
         <h3 class="text-lg leading-6 font-medium">{$_('Finalize Sale')}</h3>
-        <p class="mt-1 max-w-2xl text-sm text-dark-500">{$_('Please fill the payment to finalize sale.')}</p>
+        <p class="mt-1 max-w-2xl text-sm text-dark-500 dark:text-dark-400">{$_('Please fill the payment to finalize sale.')}</p>
       </div>
 
       <button
         type="button"
-        on:click="{() => (paymentModal = false)}"
-        class="print:hidden bg-white dark:bg-dark-900 rounded-md text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-500">
+        on:click={() => (paymentModal = false)}
+        class="print:hidden bg-white dark:bg-dark-900 rounded-md text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-500"
+      >
         <span class="sr-only">{$_('Close')}</span>
         <svg class="h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
@@ -851,27 +883,32 @@ async function handleSubmit() {
         {#each noteOptions as opt, i}
           <button
             type="button"
-            on:click="{() => updateCash(opt, i)}"
+            on:click={() => updateCash(opt, i)}
             class="{i
               ? '-mx-px'
-              : 'ltr:rounded-l-md rtl:rounded-r-md'} relative inline-flex items-center px-6 py-3 border border-dark-300 dark:border-dark-700 bg-white dark:bg-dark-800 font-medium text-dark-700 dark:text-dark-200 hover:bg-dark-50 dark:hover:bg-dark-700 ring-inset focus:z-10 focus:mx-0 focus:outline-hidden focus:ring-1 focus:ring-primary-500 focus:border-primary-500 dark:focus:border-primary-500">
+              : 'ltr:rounded-l-md rtl:rounded-r-md'} relative inline-flex items-center px-6 py-3 border border-dark-300 dark:border-dark-700 bg-white dark:bg-dark-800 font-medium text-dark-700 dark:text-dark-200 hover:bg-dark-50 dark:hover:bg-dark-700 ring-inset focus:z-10 focus:mx-0 focus:outline-hidden focus:ring-1 focus:ring-primary-500 focus:border-primary-500 dark:focus:border-primary-500"
+          >
             {#if noteCounts[i]}
               <span
                 class="absolute top-0 ltr:right-0 rtl:left-0 text-xs py-px px-1 ltr:rounded-bl rtl:rounded-br bg-dark-200 dark:bg-dark-700"
-                >{noteCounts[i]}</span>
+              >
+                {noteCounts[i]}
+              </span>
             {/if}
             {opt}
           </button>
         {/each}
         <button
           type="button"
-          on:click="{() => clearNotes()}"
-          class="relative inline-flex items-center px-5 py-3 border border-transparent bg-error-500 font-medium text-white hover:bg-error-600 ring-inset focus:z-10 focus:outline-hidden focus:ring-1 focus:ring-primary-500 focus:border-primary-500 dark:focus:border-primary-500 ltr:rounded-r-md rtl:rounded-l-md">
+          on:click={() => clearNotes()}
+          class="relative inline-flex items-center px-5 py-3 border border-transparent bg-error-500 font-medium text-white hover:bg-error-600 ring-inset focus:z-10 focus:outline-hidden focus:ring-1 focus:ring-primary-500 focus:border-primary-500 dark:focus:border-primary-500 ltr:rounded-r-md rtl:rounded-l-md"
+        >
           <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
             <path
               fill-rule="evenodd"
               d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
-              clip-rule="evenodd"></path>
+              clip-rule="evenodd"
+            ></path>
           </svg>
         </button>
       </span>
@@ -880,20 +917,16 @@ async function handleSubmit() {
         <div class="sm:col-span-3">
           <label for="amount" class="label"> {$_('Amount')} </label>
           <div class="mt-1">
-            <input type="number" step="0.01" bind:value="{payment.amount}" name="amount" id="amount" class="input" />
+            <input type="number" step="0.01" bind:value={payment.amount} name="amount" id="amount" class="input" />
           </div>
-          <FormError errors="{form_errors}" key="amount" />
+          <FormError errors={form_errors} key="amount" />
         </div>
         <div class="sm:col-span-3">
           <label for="method" class="label"> {$_('Payment method')} </label>
           <div class="mt-1">
-            <Select
-              id="method"
-              placeholder=""
-              bind:value="{payment.method}"
-              suggestions="{[...$_app_settings.payment_methods, 'Gift Card']}" />
+            <Select id="method" placeholder="" bind:value={payment.method} suggestions={[...$_app_settings.payment_methods, 'Gift Card']} />
           </div>
-          <FormError errors="{form_errors}" key="method" />
+          <FormError errors={form_errors} key="method" />
         </div>
         {#if payment.method == 'Gift Card'}
           <div class="sm:col-span-6">
@@ -906,21 +939,22 @@ async function handleSubmit() {
                 name="card_number"
                 inputmode="numeric"
                 pattern="[-+]?[0-9]*[.,]?[0-9]+"
-                bind:value="{payment.card_number}"
-                on:change="{() => giftcardNumberUpdated()}" />
+                bind:value={payment.card_number}
+                on:change={() => giftcardNumberUpdated()}
+              />
             </div>
             {#if gift_card}
               <span class="text-sm">{$_('Balance')}: {format_number(gift_card.balance)}</span>
             {/if}
-            <FormError errors="{form_errors}" key="card_number" />
+            <FormError errors={form_errors} key="card_number" />
           </div>
         {/if}
         <div class="sm:col-span-6">
           <label for="note" class="label"> {$_('Note')} </label>
           <div class="mt-1">
-            <textarea rows="3" bind:value="{payment.note}" name="note" id="note" class="input"></textarea>
+            <textarea rows="3" bind:value={payment.note} name="note" id="note" class="input"></textarea>
           </div>
-          <FormError errors="{form_errors}" key="note" />
+          <FormError errors={form_errors} key="note" />
         </div>
       </div>
 
@@ -929,29 +963,33 @@ async function handleSubmit() {
           <div class="w-0 flex-1 flex">
             <button
               type="button"
-              on:click="{() => (paymentModal = false)}"
-              class="relative ltr:-mr-px rtl:-ml-px w-0 flex-1 inline-flex items-center justify-center py-4 text-sm font-medium border border-transparent ltr:rounded-bl-lg rtl:rounded-br-lg hover:text-dark-500 dark:hover:text-dark-400 bg-dark-100 dark:bg-dark-800 ring-inset focus:outline-hidden">
+              on:click={() => (paymentModal = false)}
+              class="relative ltr:-mr-px rtl:-ml-px w-0 flex-1 inline-flex items-center justify-center py-4 text-sm font-medium border border-transparent ltr:rounded-bl-lg rtl:rounded-br-lg hover:text-dark-500 dark:hover:text-dark-400 bg-dark-100 dark:bg-dark-800 ring-inset focus:outline-hidden"
+            >
               <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                 <path
                   fill-rule="evenodd"
                   d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
-                  clip-rule="evenodd"></path>
+                  clip-rule="evenodd"
+                ></path>
               </svg>
-              <span class="ltr:ml-3 rtl:mr-3">Cancel</span>
+              <span class="ltr:ml-3 rtl:mr-3">{$_('Cancel')}</span>
             </button>
           </div>
           <div class="-ml-px w-0 flex-1 flex">
             <button
               type="button"
-              on:click="{() => handleSubmit()}"
-              class="relative w-0 flex-1 inline-flex items-center justify-center py-4 text-sm font-medium border border-transparent ltr:rounded-br-lg rtl:rounded-bl-lg hover:text-dark-500 dark:hover:text-dark-400 bg-dark-200 dark:bg-black ring-inset">
+              on:click={() => handleSubmit()}
+              class="relative w-0 flex-1 inline-flex items-center justify-center py-4 text-sm font-medium border border-transparent ltr:rounded-br-lg rtl:rounded-bl-lg hover:text-dark-500 dark:hover:text-dark-400 bg-dark-200 dark:bg-black ring-inset"
+            >
               <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                 <path
                   fill-rule="evenodd"
                   d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-                  clip-rule="evenodd"></path>
+                  clip-rule="evenodd"
+                ></path>
               </svg>
-              <span class="ltr:ml-3 rtl:mr-3">Submit</span>
+              <span class="ltr:ml-3 rtl:mr-3">{$_('Submit')}</span>
             </button>
           </div>
         </div>
@@ -961,7 +999,7 @@ async function handleSubmit() {
 {/if}
 
 {#if showModal}
-  <Modal on:close="{() => hideItemModal()}" closeable="{false}" maxWidth="max-w-lg">
+  <Modal on:close={() => hideItemModal()} closeable={false} maxWidth="max-w-lg">
     {#if selected}
       <div class="-m-6 flex-1 overflow-y-auto focus:outline-hidden">
         <div class="flex items-center justify-between border-b border-dark-200 dark:border-dark-700 py-4 px-6">
@@ -970,8 +1008,9 @@ async function handleSubmit() {
           </h1>
           <button
             type="button"
-            on:click="{hideItemModal}"
-            class="bg-white dark:bg-dark-900 rounded-md text-dark-400 hover:text-dark-500 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-500">
+            on:click={hideItemModal}
+            class="bg-white dark:bg-dark-900 rounded-md text-dark-400 hover:text-dark-500 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-500"
+          >
             <span class="sr-only">{$_('Close')}</span>
             <svg
               class="h-6 w-6"
@@ -979,7 +1018,8 @@ async function handleSubmit() {
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
-              aria-hidden="true">
+              aria-hidden="true"
+            >
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
             </svg>
           </button>
@@ -991,40 +1031,34 @@ async function handleSubmit() {
               <label for="quantity" class="label"> {$_('Quantity')} </label>
               <div class="mt-1">
                 <!-- <input step="0.01" id="quantity" type="number" name="quantity" class="input" bind:value="{selected.quantity}" /> -->
-                <InputNumber bind:value="{selected.quantity}" width="w-full" />
+                <InputNumber bind:value={selected.quantity} width="w-full" />
               </div>
-              <FormError errors="{form_errors}" key="quantity" />
+              <FormError errors={form_errors} key="quantity" />
             </div>
 
             <div>
               <label for="price" class="label"> {$_('Price')} </label>
               <div class="mt-1">
-                <input step="0.01" id="price" type="number" name="price" class="input" bind:value="{selected.price}" />
+                <input step="0.01" id="price" type="number" name="price" class="input" bind:value={selected.price} />
               </div>
-              <FormError errors="{form_errors}" key="price" />
+              <FormError errors={form_errors} key="price" />
             </div>
 
             <div>
               <label for="discount" class="label"> {$_('Discount')} </label>
               <div class="mt-1">
-                <input
-                  id="discount"
-                  type="text"
-                  class="input"
-                  name="discount"
-                  on:keypress="{onlyDiscount}"
-                  bind:value="{selected.discount}" />
+                <input id="discount" type="text" class="input" name="discount" on:keypress={onlyDiscount} bind:value={selected.discount} />
               </div>
-              <FormError errors="{form_errors}" key="discount" />
+              <FormError errors={form_errors} key="discount" />
             </div>
 
             {#if taxes && taxes.length}
               <div>
                 <label for="tax_method" class="label"> {$_('Tax Method')} </label>
                 <div class="mt-1">
-                  <Select placeholder="" id="tax_method" bind:value="{selected.tax_method}" suggestions="{['Inclusive', 'Exclusive']}" />
+                  <Select placeholder="" id="tax_method" bind:value={selected.tax_method} suggestions={['Inclusive', 'Exclusive']} />
                 </div>
-                <FormError errors="{form_errors}" key="tax_method" />
+                <FormError errors={form_errors} key="tax_method" />
               </div>
 
               <div class="col-span-2">
@@ -1035,14 +1069,15 @@ async function handleSubmit() {
                     valueKey="id"
                     placeholder=""
                     labelKey="name"
-                    multiple="{true}"
-                    clearable="{false}"
-                    searchable="{false}"
-                    suggestions="{taxes}"
-                    bind:value="{itaxes}"
-                    on:update="{e => (selected.taxes = e.detail?.map(t => t.id))}" />
+                    multiple={true}
+                    clearable={false}
+                    searchable={false}
+                    suggestions={taxes}
+                    bind:value={itaxes}
+                    on:update={e => (selected.taxes = e.detail?.map(t => t.id))}
+                  />
                 </div>
-                <FormError errors="{form_errors}" key="taxes" />
+                <FormError errors={form_errors} key="taxes" />
               </div>
             {/if}
 
@@ -1055,20 +1090,21 @@ async function handleSubmit() {
                     placeholder=""
                     labelKey="name"
                     valueKey="code"
-                    bind:value="{unit}"
-                    clearable="{false}"
-                    searchable="{false}"
-                    suggestions="{units}"
-                    on:update="{e => (selected.unit_name = e.detail.name)}" />
+                    bind:value={unit}
+                    clearable={false}
+                    searchable={false}
+                    suggestions={units}
+                    on:update={e => (selected.unit_name = e.detail.name)}
+                  />
                 </div>
-                <FormError errors="{form_errors}" key="unit" />
+                <FormError errors={form_errors} key="unit" />
               </div>
             {/if}
 
             <div class="col-span-2 border-t dark:border-dark-700 -mx-6 py-4 px-6">
               <div class="flex justify-end">
                 <!-- <button type="button" class="btn-secondary" on:click="{() => hideItemModal()}"> {$_('Cancel')} </button> -->
-                <button type="button" on:click="{() => updateItem()}" class="ltr:ml-3 rtl:mr-3 btn-default"> {$_('Update')} </button>
+                <button type="button" on:click={() => updateItem()} class="ltr:ml-3 rtl:mr-3 btn-default"> {$_('Update')} </button>
               </div>
             </div>
           </div>
@@ -1079,13 +1115,13 @@ async function handleSubmit() {
 {/if}
 
 {#if addCustomer}
-  <Modal on:close="{() => (addCustomer = false)}" maxWidth="max-w-2xl" closeable="{false}" backdrop="{false}">
-    <CustomerForm customer="{newCustomer}" pos="{true}" on:done="{() => (addCustomer = false)}" on:close="{() => (addCustomer = false)}" />
+  <Modal on:close={() => (addCustomer = false)} maxWidth="max-w-2xl" closeable={false} backdrop={false}>
+    <CustomerForm customer={newCustomer} pos={true} on:done={() => (addCustomer = false)} on:close={() => (addCustomer = false)} />
   </Modal>
 {/if}
 
 {#if showCustomer}
-  <Modal on:close="{() => (showCustomer = false)}" maxWidth="max-w-sm">
+  <Modal on:close={() => (showCustomer = false)} maxWidth="max-w-sm">
     <div class="-mt-1 flex flex-col">
       <h3 class="font-bold mb-2">{order_customer.name}</h3>
       {#if order_customer.company}
@@ -1093,46 +1129,51 @@ async function handleSubmit() {
       {/if}
       <table class="-mx-2 min-w-full divide-y divide-dark-200 dark:divide-dark-700">
         <tbody>
-        {#if order_customer.email}
-          <tr>
-            <td class="px-2 py-1">{$_('Email')}</td>
-            <td class="px-2 py-1">{order_customer.email}</td>
-          </tr>
-        {/if}
-        <tr>
-          <td class="px-2 py-1">{$_('Phone')}</td>
-          <td class="px-2 py-1">{order_customer.phone}</td>
-        </tr>
-        {#if order_customer.state || order_customer.country}
-          <tr>
-            <td class="px-2 py-1">{$_('Address')}</td>
-            <td class="px-2 py-1">{order_customer.address || ''} {order_customer.state_name || ''} {order_customer.country_name || ''}</td>
-          </tr>
-        {/if}
-        {#if order_customer.due_limit}
-          <tr>
-            <td class="px-2 py-1">{$_('Due Limit')}</td>
-            <td class="px-2 py-1">{format_number(order_customer.due_limit)}</td>
-          </tr>
-        {/if}
-        {#if order_customer.balance}
-          {#if order_customer.balance > 0}
+          {#if order_customer.email}
             <tr>
-              <td class="px-2 py-1">{$_('Due')}</td>
-              <td class="px-2 py-1">
-                <a class="font-bold" use:link href="{`/payments?add=yes&type=Customer&customer=${order_customer.id}`}"
-                  >{format_number(order_customer.balance)}</a>
-              </td>
+              <td class="px-2 py-1">{$_('Email')}</td>
+              <td class="px-2 py-1">{order_customer.email}</td>
             </tr>
-          {:else}
+          {/if}
+          <tr>
+            <td class="px-2 py-1">{$_('Phone')}</td>
+            <td class="px-2 py-1">{order_customer.phone}</td>
+          </tr>
+          {#if order_customer.state || order_customer.country}
             <tr>
-              <td class="px-2 py-1">{$_('Advance')}</td>
+              <td class="px-2 py-1">{$_('Address')}</td>
               <td class="px-2 py-1">
-                <strong>{format_number(0 - order_customer.balance)}</strong>
+                {order_customer.address || ''}
+                {order_customer.state_name || ''}
+                {order_customer.country_name || ''}
               </td>
             </tr>
           {/if}
-        {/if}
+          {#if order_customer.due_limit}
+            <tr>
+              <td class="px-2 py-1">{$_('Due Limit')}</td>
+              <td class="px-2 py-1">{format_number(order_customer.due_limit)}</td>
+            </tr>
+          {/if}
+          {#if order_customer.balance}
+            {#if order_customer.balance > 0}
+              <tr>
+                <td class="px-2 py-1">{$_('Due')}</td>
+                <td class="px-2 py-1">
+                  <a class="font-bold" use:link href={`/payments?add=yes&type=Customer&customer=${order_customer.id}`}>
+                    {format_number(order_customer.balance)}
+                  </a>
+                </td>
+              </tr>
+            {:else}
+              <tr>
+                <td class="px-2 py-1">{$_('Advance')}</td>
+                <td class="px-2 py-1">
+                  <strong>{format_number(0 - order_customer.balance)}</strong>
+                </td>
+              </tr>
+            {/if}
+          {/if}
         </tbody>
       </table>
     </div>

@@ -2,10 +2,9 @@
 // Tauri
 import { relaunch } from '@tauri-apps/plugin-process';
 
-import { parse } from 'qs';
 import { validate } from 'class-validator';
 import { onDestroy, onMount } from 'svelte';
-import { push, querystring } from '@helpers/router';
+import { push, replace } from '@helpers/router';
 
 import { _ } from '@app/i18n';
 import { _db } from '@stores/Setup';
@@ -35,20 +34,7 @@ let user = {
   ],
 };
 let form_errors = {};
-let force = false;
 
-$: {
-  if ($querystring) {
-    let parsed = parse($querystring);
-    force = parsed.force ? parsed.force == 'force' : false;
-  } else {
-    force = false;
-  }
-  // console.info($_sync_status);
-  // if ($_sync_status == 'denied' || $_sync_status == 'error') {
-  //   waiting = false;
-  // }
-}
 const syncEvent = _sync_status.subscribe(async status => {
   if (status == 'active' || status == 'change') {
     waiting = true;
@@ -67,6 +53,13 @@ const syncEvent = _sync_status.subscribe(async status => {
 onDestroy(syncEvent);
 
 onMount(async () => {
+  // Accounts already exist: nothing to register here.
+  const { users: existing } = await _user.$total();
+  if (existing.length > 0) {
+    replace('/login');
+    return;
+  }
+
   // @ts-ignore
   if ($_state.db_mode == 'live' && $_state.remote_db_url) {
     try {
@@ -112,101 +105,48 @@ onDestroy(() => {
   clearInterval(timer);
 });
 
+// This page is reachable without logging in, so it only ever creates the first admin account on an
+// empty database. Existing accounts are reset through the security-question flow (Reset.svelte).
 async function handleSubmit() {
-  if (force) {
-    user = new User(user);
-    await validate(user).then(errors => {
-      form_errors = {};
-      if (errors.length > 0) {
-        errors.map(
-          vr =>
-            (form_errors[vr.property] = Object.values(vr.constraints)
-              .reverse()
-              .map(e => e.charAt(0).toUpperCase() + e.slice(1))
-              .join('<br>'))
-        );
-      }
-      if (user.password && !user.confirm) {
-        form_errors['confirm'] = $_('Password confirmation should not empty');
-      } else if (user.password != user.confirm) {
-        form_errors['confirm'] = $_('Passwords do not match');
-      }
-      return form_errors;
-    });
+  const { users } = await _user.$total();
+  if (users.length > 0) {
+    clearInterval(timer);
+    window.location.href = '/#/login';
+    return;
+  }
 
-    if (!Object.keys(form_errors).length) {
-      user.id = '_admin';
-      let du = await _user.$get('_admin');
-      user = { ...du, ...user };
-      let res = await _user.$update(user.id, user);
-      if (res.id) {
-        notifications.success($_('Success!'), $_('User has been saved.'));
-        window.location.href = '/#/login';
-      } else {
-        console.log(res);
-        notifications.error($_('Error!'), res.message || JSON.stringify(res));
-      }
+  user = new User(user);
+  await validate(user).then(errors => {
+    form_errors = {};
+
+    if (errors.length > 0) {
+      errors.map(
+        vr =>
+          (form_errors[vr.property] = Object.values(vr.constraints)
+            .reverse()
+            .map(e => e.charAt(0).toUpperCase() + e.slice(1))
+            .join('<br>'))
+      );
     }
-  } else {
-    const { users } = await _user.$total();
-    if (users.length > 0) {
-      notifications.info($_('Database synced!'), $_('Database has been synced.'));
-      clearInterval(timer);
-      push('/login');
-      // await relaunch();
-      window.location.reload();
+    if (user.password && !user.confirm) {
+      form_errors['confirm'] = $_('Password confirmation should not empty');
+    } else if (user.password != user.confirm) {
+      form_errors['confirm'] = $_('Passwords do not match');
+    }
+    return form_errors;
+  });
+
+  if (!Object.keys(form_errors).length) {
+    delete user.confirm;
+    await _set_initial_data();
+    user.id = '_admin';
+    let res = await _user.$create(user);
+    if (res.id) {
+      notifications.success($_('Success!'), $_('User has been saved.'));
       window.location.href = '/#/login';
-    }
-
-    user = new User(user);
-    await validate(user).then(errors => {
-      form_errors = {};
-      console.log(errors);
-
-      if (errors.length > 0) {
-        errors.map(
-          vr =>
-            (form_errors[vr.property] = Object.values(vr.constraints)
-              .reverse()
-              .map(e => e.charAt(0).toUpperCase() + e.slice(1))
-              .join('<br>'))
-        );
-      }
-      if (user.password && !user.confirm) {
-        form_errors['confirm'] = $_('Password confirmation should not empty');
-      } else if (user.password != user.confirm) {
-        form_errors['confirm'] = $_('Passwords do not match');
-      }
-      return form_errors;
-    });
-
-    let res = await _user.$findByUsername(user.username);
-    if (res.total_rows > 0) {
-      if (!user.id) {
-        form_errors = { username: $_('Username is already taken') };
-        return form_errors;
-      } else {
-        let vu = await _user.$get(user.id);
-        if (vu.username != user.username) {
-          form_errors = { username: $_('Username is already taken') };
-          return form_errors;
-        }
-      }
-    }
-
-    if (!Object.keys(form_errors).length) {
-      delete user.confirm;
-      let d = await _set_initial_data();
-      user.id = '_admin';
-      let res = await _user.$create(user);
-      if (res.id) {
-        notifications.success($_('Success!'), $_('User has been saved.'));
-        // replace('/login');
-        window.location.href = '/#/login';
-      } else {
-        console.log(res);
-        notifications.error($_('Error!'), res.message || JSON.stringify(res));
-      }
+    } else {
+      console.log(res);
+      notifications.error($_('Error!'), res.message || JSON.stringify(res));
     }
   }
 }
@@ -225,34 +165,31 @@ async function handleSubmit() {
     <Loading
       height="h-full"
       size="h-24 w-24"
-      message="{$_('Synchronizing data, please wait it may take few minutes depending on your internet speed.')}" />
+      message={$_('Synchronizing data, please wait it may take few minutes depending on your internet speed.')}
+    />
   {:else}
     <div
-      class="fixed top-(--titlebar-height) ltr:right-0 rtl:left-0 ltr:left-0 rtl:right-0 bottom-0 w-full bg-dark-100 dark:bg-dark-800 print:dark:bg-white flex items-center justify-center overflow-auto border-t dark:border-dark-700">
+      class="fixed top-(--titlebar-height) ltr:right-0 rtl:left-0 ltr:left-0 rtl:right-0 bottom-0 w-full bg-dark-100 dark:bg-dark-800 print:dark:bg-white flex items-center justify-center overflow-auto border-t dark:border-dark-700"
+    >
       <div class="container m-auto px-4 py-6">
         <Brand />
         <div class="w-full max-w-2xl mx-auto bg-white dark:bg-dark-900 print:dark:bg-white rounded-lg border dark:border-dark-700">
           <div class="pt-4 px-4 sm:px-6">
-            <form on:submit|preventDefault="{handleSubmit}" class="space-y-6 divide-y divide-dark-200 dark:divide-dark-700">
-              <div class="space-y-6 divide-y divide-dark-200 dark:divide-dark-700">
+            <form on:submit|preventDefault={handleSubmit} class="divide-y divide-dark-200 dark:divide-dark-700">
+              <div class="pb-6 divide-y divide-dark-200 dark:divide-dark-700">
                 <div>
                   <div class="mt-4 grid grid-cols-1 gap-y-6 gap-x-4 md:grid-cols-6">
                     <div class="col-span-full">
-                      {#if force}
-                        <h3 class="text-lg leading-6 font-medium">{$_('Reset user')}</h3>
-                        <p class="mt-1 text-sm">{$_('Please fill the form to reset.')}</p>
-                      {:else}
-                        <h3 class="text-lg leading-6 font-medium">{$_('Register')}</h3>
-                        <p class="mt-1 text-sm">{$_('Please fill the form to register.')}</p>
-                      {/if}
+                      <h3 class="text-lg leading-6 font-medium">{$_('Register')}</h3>
+                      <p class="mt-1 text-sm">{$_('Please fill the form to register.')}</p>
                     </div>
 
                     <div class="md:col-span-3">
                       <label for="name" class="label"> {$_('Name')} </label>
                       <div class="mt-1">
-                        <input type="text" bind:value="{user.name}" name="name" id="name" class="input" />
+                        <input type="text" bind:value={user.name} name="name" id="name" class="input" />
                       </div>
-                      <FormError errors="{form_errors}" key="name" />
+                      <FormError errors={form_errors} key="name" />
                     </div>
 
                     <div class="md:col-span-3">
@@ -267,25 +204,26 @@ async function handleSubmit() {
                           autoCorrect="off"
                           autocomplete="off"
                           autocapitalize="off"
-                          value="{user.username}" />
+                          value={user.username}
+                        />
                       </div>
-                      <FormError errors="{form_errors}" key="username" />
+                      <FormError errors={form_errors} key="username" />
                     </div>
 
                     <div class="md:col-span-3">
                       <label for="password" class="label"> {$_('Password')} </label>
                       <div class="mt-1">
-                        <input type="password" bind:value="{user.password}" name="password" id="password" class="input" />
+                        <input type="password" bind:value={user.password} name="password" id="password" class="input" />
                       </div>
-                      <FormError errors="{form_errors}" key="password" />
+                      <FormError errors={form_errors} key="password" />
                     </div>
 
                     <div class="md:col-span-3">
                       <label for="confirm" class="label"> {$_('Confirm Password')} </label>
                       <div class="mt-1">
-                        <input type="password" bind:value="{user.confirm}" name="confirm" id="confirm" class="input" />
+                        <input type="password" bind:value={user.confirm} name="confirm" id="confirm" class="input" />
                       </div>
-                      <FormError errors="{form_errors}" key="confirm" />
+                      <FormError errors={form_errors} key="confirm" />
                     </div>
 
                     <div class="col-span-full -mb-2">
@@ -296,28 +234,28 @@ async function handleSubmit() {
                     <div class="md:col-span-3">
                       <label for="question1" class="label"> {$_('Question 1')} </label>
                       <div class="mt-1">
-                        <input type="text" class="input" id="question1" name="question1" bind:value="{user.questions[0].question}" />
+                        <input type="text" class="input" id="question1" name="question1" bind:value={user.questions[0].question} />
                       </div>
                     </div>
 
                     <div class="md:col-span-3">
                       <label for="answer1" class="label"> {$_('Answer 1')} </label>
                       <div class="mt-1">
-                        <input type="text" id="answer1" class="input" name="answer1" bind:value="{user.questions[0].answer}" />
+                        <input type="text" id="answer1" class="input" name="answer1" bind:value={user.questions[0].answer} />
                       </div>
                     </div>
 
                     <div class="md:col-span-3">
                       <label for="question2" class="label"> {$_('Question 2')} </label>
                       <div class="mt-1">
-                        <input type="text" class="input" id="question2" name="question2" bind:value="{user.questions[1].question}" />
+                        <input type="text" class="input" id="question2" name="question2" bind:value={user.questions[1].question} />
                       </div>
                     </div>
 
                     <div class="md:col-span-3">
                       <label for="answer2" class="label"> {$_('Answer 2')} </label>
                       <div class="mt-1">
-                        <input type="text" class="input" id="answer2" name="answer2" bind:value="{user.questions[1].answer}" />
+                        <input type="text" class="input" id="answer2" name="answer2" bind:value={user.questions[1].answer} />
                       </div>
                     </div>
                   </div>
@@ -326,9 +264,6 @@ async function handleSubmit() {
 
               <div class="-mx-6 py-4 px-6">
                 <div class="flex justify-end">
-                  {#if force}
-                    <button type="button" class="mr-3 btn-seconadry" on:click="{() => push('/reset')}"> {$_('Cancel')} </button>
-                  {/if}
                   <button type="submit" class="ltr:ml-3 rtl:mr-3 btn-default"> {$_('Save')} </button>
                 </div>
               </div>

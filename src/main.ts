@@ -1,6 +1,13 @@
 import './app.css';
 import { mount } from 'svelte';
 import App from './App.svelte';
+import { error } from '@tauri-apps/plugin-log';
+
+// Record anything the Content Security Policy (tauri.conf.json) blocks in the app log, so a
+// legitimate feature broken by the policy shows up in "Open Logs" instead of failing silently.
+document.addEventListener('securitypolicyviolation', e => {
+  error(`CSP blocked ${e.effectiveDirective}: ${e.blockedURI || 'inline'} (${e.sourceFile || 'unknown'}:${e.lineNumber})`).catch(() => {});
+});
 
 import { Buffer as BufferPolyfill } from 'buffer';
 declare var Buffer: typeof BufferPolyfill;

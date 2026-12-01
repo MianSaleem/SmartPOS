@@ -62,27 +62,30 @@ function print() {
           <h3 class="text-lg leading-6 font-medium">
             {$_('Payment')} ({payment.reference || ''})
           </h3>
-          <p class="mt-1 max-w-2xl text-sm text-dark-500">
+          <p class="mt-1 max-w-2xl text-sm text-dark-500 dark:text-dark-400">
             {$_('Please review the payment details below.')}
           </p>
         </div>
         <div class="flex absolute top-0 ltr:right-0 rtl:left-0 pt-4 ltr:pr-4 rtl:pl-4 items-center gap-2">
           <button
             type="button"
-            on:click="{() => print()}"
-            class="print:hidden bg-white dark:bg-dark-900 rounded-md text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-500">
+            on:click={() => print()}
+            class="print:hidden bg-white dark:bg-dark-900 rounded-md text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-500"
+          >
             <span class="sr-only">{$_('Print')}</span>
             <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 20 20" fill="currentColor">
               <path
                 fill-rule="evenodd"
                 d="M5 4v3H4a2 2 0 00-2 2v3a2 2 0 002 2h1v2a2 2 0 002 2h6a2 2 0 002-2v-2h1a2 2 0 002-2V9a2 2 0 00-2-2h-1V4a2 2 0 00-2-2H7a2 2 0 00-2 2zm8 0H7v3h6V4zm0 8H7v4h6v-4z"
-                clip-rule="evenodd"></path>
+                clip-rule="evenodd"
+              ></path>
             </svg>
           </button>
           <button
             type="button"
-            on:click="{close}"
-            class="print:hidden bg-white dark:bg-dark-900 rounded-md text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-500">
+            on:click={close}
+            class="print:hidden bg-white dark:bg-dark-900 rounded-md text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-500"
+          >
             <span class="sr-only">{$_('Close')}</span>
             <svg
               class="h-6 w-6"
@@ -90,7 +93,8 @@ function print() {
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
-              aria-hidden="true">
+              aria-hidden="true"
+            >
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
             </svg>
           </button>
@@ -99,16 +103,13 @@ function print() {
       <div class="bg-dark-50 dark:bg-dark-800 print:dark:bg-white border-t border-dark-200 dark:border-dark-700 print:border-0">
         {#if $_app_settings.header_image}
           <div class="header_image">
-            <img
-              src="{URL.createObjectURL($_app_settings.header_image)}"
-              alt="{$_app_settings.company}"
-              class="max-h-[151px] w-full mx-auto" />
+            <img src={URL.createObjectURL($_app_settings.header_image)} alt={$_app_settings.company} class="max-h-[151px] w-full mx-auto" />
           </div>
         {:else}
           <div class="flex items-start justify-between gap-6 px-4 sm:px-6 py-2 border-b dark:border-dark-700">
             <div class="h-20 logo">
               {#if $_app_settings.logo}
-                <img src="{URL.createObjectURL($_app_settings.logo)}" alt="{$_app_settings.company}" class="max-h-full" />
+                <img src={URL.createObjectURL($_app_settings.logo)} alt={$_app_settings.company} class="max-h-full" />
               {/if}
             </div>
             <div class="flex-1 max-w-xs ltr:text-right rtl:text-left text-sm">
@@ -123,7 +124,7 @@ function print() {
                 {/if}
                 {#if $_app_settings.tax_number}
                   <li>
-                    {$_('Tax no.')}: <strong>{$_app_settings.tax_number}</strong>
+                    {$_('Tax No.')}: <strong>{$_app_settings.tax_number}</strong>
                   </li>
                 {/if}
                 <li>
@@ -170,7 +171,7 @@ function print() {
           </div>
           <div class="">
             <div id="qr-container" class="h-[100px] w-[100px] rounded-sm overflow-hidden bg-white">
-              <img src="{qrcode_text}" alt="" class="mx-w-full max-h-full" />
+              <img src={qrcode_text} alt="" class="mx-w-full max-h-full" />
             </div>
           </div>
         </div>

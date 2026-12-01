@@ -1,5 +1,6 @@
 import { ulid } from 'ulid';
 import { _db, _rdb } from './Setup';
+import { findByField } from './findBy';
 import { get, _app_settings } from './AppData';
 import { info, error } from '@tauri-apps/plugin-log';
 
@@ -39,17 +40,28 @@ export const _category = {
   },
 
   $findByName: async function (name: string, include_docs = false) {
-    return await _db
-      .createIndex({ index: { fields: ['data.name'] } })
-      .then(async res => {
-        let categories = await _db.find({ include_docs, use_index: [res.id], selector: { 'data.name': name } });
-        if (include_docs) {
-          let data = await _rdb.rel.parseRelDocs('category', categories.docs);
-          return data.categories[0];
-        }
-        return !!categories.docs.length;
-      })
-      .catch(err => error(err));
+    try {
+      const categories = await findByField('category', 'categories', 'name', name);
+      return include_docs ? categories[0] : !!categories.length;
+    } catch (err) {
+      error(String(err));
+    }
+  },
+
+  /**
+   * Category using `code`, or null. Limited to category docs, since products also have a `code` field.
+   * Pass `exceptId` to ignore the category being edited.
+   */
+  $findByCode: async function (code: string, exceptId: string = null) {
+    code = (code ?? '').toString().trim();
+    if (!code) return null;
+    try {
+      const categories = await findByField('category', 'categories', 'code', code);
+      return categories.find(c => c.id != exceptId) || null;
+    } catch (err) {
+      error(String(err));
+      return null;
+    }
   },
 
   $get: async function (id: any) {

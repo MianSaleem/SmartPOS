@@ -176,7 +176,7 @@ function print() {
   <title>{$_('Printers')} - {window.app_title}</title>
 </svelte:head>
 
-<div in:fly|global="{{ duration: 200, y: 25, delay: 100 }}" out:fly|global="{{ duration: 100, y: 25 }}" class="page" id="page">
+<div in:fly|global={{ duration: 200, y: 25, delay: 100 }} out:fly|global={{ duration: 100, y: 25 }} class="page" id="page">
   <div class="border-b border-dark-200 dark:border-dark-700 px-4 py-2 flex items-center justify-between sm:px-6">
     <div class="flex-1 min-w-0">
       <h1 class="text-lg font-medium leading-6 sm:truncate">{$_('Printers')}</h1>
@@ -184,18 +184,20 @@ function print() {
     <div class="flex ltr:ml-4 rtl:mr-4 print:hidden print:dark:hidden">
       <button
         type="button"
-        on:click="{() => print()}"
-        class="rounded-md text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-500 p-2">
+        on:click={() => print()}
+        class="rounded-md text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-500 px-2 py-1"
+      >
         <span class="sr-only">{$_('Print')}</span>
         <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 20 20" fill="currentColor">
           <path
             fill-rule="evenodd"
             d="M5 4v3H4a2 2 0 00-2 2v3a2 2 0 002 2h1v2a2 2 0 002 2h6a2 2 0 002-2v-2h1a2 2 0 002-2V9a2 2 0 00-2-2h-1V4a2 2 0 00-2-2H7a2 2 0 00-2 2zm8 0H7v3h6V4zm0 8H7v4h6v-4z"
-            clip-rule="evenodd"></path>
+            clip-rule="evenodd"
+          ></path>
         </svg>
       </button>
       {#if $AppUser.admin || $AppUser.manager}
-        <button on:click="{() => (showModal = true)}" type="button" class="order-0 btn-default sm:order-1 ltr:sm:ml-3 rtl:sm:mr-3">
+        <button on:click={() => (showModal = true)} type="button" class="order-0 btn-default sm:order-1 ltr:sm:ml-3 rtl:sm:mr-3">
           {$_('Create')}
         </button>
       {/if}
@@ -211,19 +213,23 @@ function print() {
           <thead class="relative z-20">
             <tr class="">
               <th
-                class="px-6 py-3 border-b border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 print:dark:bg-white ltr:text-left rtl:text-right text-xs font-medium uppercase tracking-wider">
+                class="px-6 py-3 border-b border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 print:dark:bg-white ltr:text-left rtl:text-right text-xs font-medium uppercase tracking-wider"
+              >
                 {$_('Name')}
               </th>
               <th
-                class="px-6 py-3 border-b border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 print:dark:bg-white ltr:text-left rtl:text-right text-xs font-medium uppercase tracking-wider">
+                class="px-6 py-3 border-b border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 print:dark:bg-white ltr:text-left rtl:text-right text-xs font-medium uppercase tracking-wider"
+              >
                 {$_('Type')}
               </th>
               <th
-                class="w-16 px-6 py-3 border-b border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 print:dark:bg-white ltr:text-left rtl:text-right text-xs font-medium uppercase tracking-wider">
+                class="w-16 px-6 py-3 border-b border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 print:dark:bg-white ltr:text-left rtl:text-right text-xs font-medium uppercase tracking-wider"
+              >
                 {$_('Default')}
               </th>
               <th
-                class="px-6 py-3 border-b border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 print:dark:bg-white ltr:text-left rtl:text-right text-xs font-medium uppercase tracking-wider">
+                class="px-6 py-3 border-b border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 print:dark:bg-white ltr:text-left rtl:text-right text-xs font-medium uppercase tracking-wider"
+              >
                 {$_('Encoding')}
               </th>
               <th
@@ -243,37 +249,49 @@ function print() {
                       {row.type || ''}
                       <div>
                         {#if row.type == 'Network'}
-                          <span class="text-dark-500">[</span><code class="text-xs"
-                            >{row.ip_address || ''}<span class="text-dark-500">:</span>{row.port || ''}</code
-                          ><span class="text-dark-500">]</span>
+                          <span class="text-dark-500 dark:text-dark-400">[</span><code class="text-xs">
+                            {row.ip_address || ''}<span class="text-dark-500 dark:text-dark-400">:</span>{row.port || ''}
+                          </code><span class="text-dark-500 dark:text-dark-400">]</span>
                         {/if}
                         {#if row.type == 'Shared'}
-                          <span class="text-dark-500">[</span><code class="text-xs">{row.shared_path || ''}</code><span
-                            class="text-dark-500">]</span>
+                          <span class="text-dark-500 dark:text-dark-400">[</span><code class="text-xs">{row.shared_path || ''}</code><span
+                            class="text-dark-500 dark:text-dark-400"
+                          >
+                            ]
+                          </span>
                         {/if}
                       </div>
                     </div>
                   </td>
                   <td class="px-6 py-3 whitespace-nowrap text-sm">
                     <div class="flex items-center justify-start gap-1 ltr:text-left rtl:text-right">
-                      <div class="w-6"><Boolean value="{row.order}" /></div>
-                      Order
+                      <div class="w-6"><Boolean value={row.order} /></div>
+                      {$_('Order')}
                     </div>
                     <div class="flex items-center justify-start gap-1 ltr:text-left rtl:text-right">
-                      <div class="w-6"><Boolean value="{row.receipt}" /></div>
-                      Receipt
+                      <div class="w-6"><Boolean value={row.receipt} /></div>
+                      {$_('Receipt')}
                     </div>
                   </td>
                   <td class="px-6 py-3 whitespace-nowrap text-sm">
                     <div class="flex items-start flex-col gap-1">
                       {#if row.chars_per_line}
-                        <div class="inline-block"><span class="text-dark-500">{$_('Line Length')}:</span> {row.chars_per_line}</div>
+                        <div class="inline-block">
+                          <span class="text-dark-500 dark:text-dark-400">{$_('Line Length')}:</span>
+                          {row.chars_per_line}
+                        </div>
                       {/if}
                       {#if row.codepage}
-                        <div class="inline-block"><span class="text-dark-500">{$_('CodePage')}:</span> {row.codepage}</div>
+                        <div class="inline-block">
+                          <span class="text-dark-500 dark:text-dark-400">{$_('CodePage')}:</span>
+                          {row.codepage}
+                        </div>
                       {/if}
                       {#if row.encoding}
-                        <div class="inline-block"><span class="text-dark-500">{$_('Encoding')}:</span> {row.encoding}</div>
+                        <div class="inline-block">
+                          <span class="text-dark-500 dark:text-dark-400">{$_('Encoding')}:</span>
+                          {row.encoding}
+                        </div>
                       {/if}
                     </div>
                   </td>
@@ -295,12 +313,7 @@ function print() {
                           </svg>
                         {/if}
                       </button> -->
-                      <Actions
-                        data="{row}"
-                        printing="{printing}"
-                        printData="{testPrint}"
-                        editData="{editPrinter}"
-                        deleteData="{deletePrinter}" />
+                      <Actions data={row} printing={printing} printData={testPrint} editData={editPrinter} deleteData={deletePrinter} />
                     </div>
                   </td>
                 </tr>
@@ -317,11 +330,11 @@ function print() {
       </div>
     {/if}
   </div>
-  <Pagination total="{data.total_rows}" page="{page}" on:change="{changePage}" />
+  <Pagination total={data.total_rows} page={page} on:change={changePage} />
 </div>
 
 {#if showModal}
-  <Modal on:close="{() => (showModal = false)}" maxWidth="max-w-2xl" closeable="{false}" backdrop="{false}">
-    <Form printer="{printer}" on:done="{() => getPrinters()}" on:close="{() => closeModal()}" />
+  <Modal on:close={() => (showModal = false)} maxWidth="max-w-2xl" closeable={false} backdrop={false}>
+    <Form printer={printer} on:done={() => getPrinters()} on:close={() => closeModal()} />
   </Modal>
 {/if}

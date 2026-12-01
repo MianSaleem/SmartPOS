@@ -29,11 +29,12 @@ function translate(locale, key, vars) {
       // Tauri v2's invoke() throws synchronously outside Tauri, which would break rendering in a browser.
       isTauri() ? error(message) : console.warn(message);
     }
+    text = key;
     Object.keys(vars).map(k => {
       const regex = new RegExp(`{{${k}}}`, 'g');
-      text = key.replace(regex, vars[k]);
+      text = text.replace(regex, vars[k]);
     });
-    return text || key;
+    return text;
   }
 
   Object.keys(vars).map(k => {

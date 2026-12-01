@@ -273,7 +273,7 @@ async function changeYear(y: any) {
         <h2 class="text-xs font-medium uppercase tracking-wide">
           <div class="flex items-center justify-between">
             {year.format('YYYY')}
-            <button type="button" class="focus:outline-hidden focus:ring-0" on:click="{() => (selectYear = true)}"> Change </button>
+            <button type="button" class="focus:outline-hidden focus:ring-0" on:click="{() => (selectYear = true)}"> {$_('Change')} </button>
           </div>
         </h2>
         <ul class="grid grid-cols-1 gap-4 sm:gap-6 sm:grid-cols-2 lg:grid-cols-4 my-3">
@@ -325,7 +325,7 @@ async function changeYear(y: any) {
           emptyColor="{emptyColor}"
           endDate="{year.endOf('year').toDate()}"
           startDate="{year.startOf('year').toDate()}"
-          tooltipUnit="{{ single: 'Sale', plural: 'Sales' }}" />
+          tooltipUnit="{{ single: $_('Sale'), plural: $_('Sales') }}" />
         <!-- tooltipUnit="{{ single: 'sale', plural: 'sales' }}" -->
         <!-- emptyColor="{'#404040'}" -->
         <!-- colors="{['#eef2ff', '#e0e7ff', '#c7d2fe', '#a5b4fc', '#818cf8', '#6366f1', '#4f46e5', '#4338ca', '#3730a3', '#312e81']}" -->
@@ -349,7 +349,7 @@ async function changeYear(y: any) {
             emptyColor="{emptyColor}"
             endDate="{year.endOf('year').toDate()}"
             startDate="{year.startOf('year').toDate()}"
-            tooltipUnit="{{ single: 'Purchase', plural: 'Purchases' }}" />
+            tooltipUnit="{{ single: $_('Purchase'), plural: $_('Purchases') }}" />
           <!-- <SvelteHeatmap
           allowOverflow="{true}"
           cellGap="{2}"
@@ -385,7 +385,7 @@ async function changeYear(y: any) {
             emptyColor="{emptyColor}"
             endDate="{year.endOf('year').toDate()}"
             startDate="{year.startOf('year').toDate()}"
-            tooltipUnit="{{ single: 'Expense', plural: 'Expenses' }}" />
+            tooltipUnit="{{ single: $_('Expense'), plural: $_('Expenses') }}" />
         </div>
 
         <div class="mt-6">
@@ -407,7 +407,7 @@ async function changeYear(y: any) {
             emptyColor="{emptyColor}"
             endDate="{year.endOf('year').toDate()}"
             startDate="{year.startOf('year').toDate()}"
-            tooltipUnit="{{ single: 'Payment', plural: 'Payments' }}" />
+            tooltipUnit="{{ single: $_('Payment'), plural: $_('Payments') }}" />
         </div>
       </div>
     {/if}

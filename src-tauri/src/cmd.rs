@@ -2,7 +2,7 @@ use std::fs::File;
 use std::io::prelude::*;
 use std::path::PathBuf;
 use dotenv_parser::parse_dotenv;
-use tauri::{ Emitter, Manager, Runtime, WebviewUrl, WebviewWindowBuilder };
+use tauri::{ webview::Color, Emitter, Manager, Runtime, Theme, WebviewUrl, WebviewWindowBuilder };
 
 /// `<app data dir>/co.smartpos.app/app.config`, creating the parent directory if needed.
 pub fn app_config_path<R: Runtime>(app: &tauri::AppHandle<R>) -> PathBuf {
@@ -84,6 +84,51 @@ pub async fn get_env_vars() -> String {
   }
 }
 
+/// Admin password recovery (Reset screen) for accounts without security questions. The person must
+/// save a one-time code shown in the app into this file, next to `smartpos.env`. That proves access
+/// to this computer's files, not just to the POS screen.
+const RECOVERY_FILE: &str = "smartpos-recovery.txt";
+
+fn recovery_paths() -> Result<[PathBuf; 2], String> {
+  let dir = dirs::config_dir().ok_or("No config directory")?;
+  // Windows hides known extensions, so Notepad users often end up with "….txt.txt".
+  Ok([dir.join(RECOVERY_FILE), dir.join(format!("{RECOVERY_FILE}.txt"))])
+}
+
+/// Keeps only ASCII letters and digits, so dashes, spaces, newlines, a BOM or UTF-16 zero bytes
+/// added by an editor don't matter.
+fn normalize_recovery_code(s: &str) -> String {
+  s.chars().filter(|c| c.is_ascii_alphanumeric()).map(|c| c.to_ascii_uppercase()).collect()
+}
+
+#[tauri::command]
+pub fn recovery_file_path() -> Result<String, String> {
+  let [path, _] = recovery_paths()?;
+  Ok(path.to_string_lossy().into_owned())
+}
+
+/// True when the recovery file holds `code`. The file is then deleted so it works only once.
+#[tauri::command]
+pub fn check_recovery_code(code: String) -> Result<bool, String> {
+  let expected = normalize_recovery_code(&code);
+  if expected.len() < 8 {
+    return Ok(false);
+  }
+  for path in recovery_paths()? {
+    let Ok(meta) = std::fs::metadata(&path) else { continue };
+    // The file should hold only the code.
+    if !meta.is_file() || meta.len() > 1024 {
+      continue;
+    }
+    let Ok(bytes) = std::fs::read(&path) else { continue };
+    if normalize_recovery_code(&String::from_utf8_lossy(&bytes)) == expected {
+      let _ = std::fs::remove_file(&path);
+      return Ok(true);
+    }
+  }
+  Ok(false)
+}
+
 #[tauri::command]
 pub async fn hide_cw_menu(window: tauri::Window) {
   // The customer view is created without a menu in Tauri v2, so only showing it is needed.
@@ -92,15 +137,25 @@ pub async fn hide_cw_menu(window: tauri::Window) {
 }
 
 #[tauri::command]
-pub async fn open_bill(title: String, window: tauri::Window) {
+pub async fn open_bill(title: String, dark: Option<bool>, window: tauri::Window) {
   if let Some(customer_view) = window.get_webview_window("customer_view") {
     customer_view.show().unwrap();
     customer_view.unminimize().unwrap();
   } else {
+    // Paint the native window/webview in the app's theme colour (matches the loading screen in
+    // index.html) so it doesn't flash white before the page renders.
+    let dark = dark.unwrap_or(false);
+    let (background, theme) = if dark {
+      (Color(38, 38, 38, 255), Theme::Dark)
+    } else {
+      (Color(245, 245, 245, 255), Theme::Light)
+    };
     let builder = WebviewWindowBuilder
       ::new(&window, "customer_view", WebviewUrl::App("/#/?view=customer_view".into()))
       // .decorations(false)
       .title(title.to_string())
+      .background_color(background)
+      .theme(Some(theme))
       .inner_size(400.0, 650.0)
       .min_inner_size(400.0, 650.0)
       .skip_taskbar(true)
@@ -151,5 +206,20 @@ pub async fn maximize_window(window: tauri::Window) {
     window.unmaximize().unwrap();
   } else {
     window.maximize().unwrap();
+  }
+}
+
+#[cfg(test)]
+mod tests {
+  use super::normalize_recovery_code as norm;
+
+  #[test]
+  fn recovery_code_ignores_editor_noise() {
+    assert_eq!(norm("ABCD-EFGH"), "ABCDEFGH");
+    assert_eq!(norm("\u{feff}abcd-efgh\r\n"), "ABCDEFGH");
+    // UTF-16LE with BOM, as some Windows editors save it
+    let utf16: Vec<u8> = [0xFF, 0xFE].into_iter().chain("ABCD-EFGH".encode_utf16().flat_map(|u| u.to_le_bytes())).collect();
+    assert_eq!(norm(&String::from_utf8_lossy(&utf16)), "ABCDEFGH");
+    assert_ne!(norm("ABCD-EFGX"), "ABCDEFGH");
   }
 }

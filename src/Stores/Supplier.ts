@@ -1,5 +1,6 @@
 import { ulid } from 'ulid';
 import { _db, _rdb } from './Setup';
+import { findByField } from './findBy';
 import { get, _app_settings } from './AppData';
 import { info, error } from '@tauri-apps/plugin-log';
 import { Account } from '@app/Models/AccountTransaction';
@@ -50,21 +51,20 @@ export const _supplier = {
     return result.suppliers.length == 1 ? result.suppliers[0] : result.suppliers;
   },
 
-  $findByPhone: async function (phone, include_docs = false) {
-    return await _db
-      .createIndex({ index: { fields: ['data.phone'] } })
-      .then(async res => {
-        let suppliers = await _db.find({ include_docs, use_index: [res.id], selector: { 'data.phone': phone } });
-        if (include_docs) {
-          let data = await _rdb.rel.parseRelDocs('supplier', suppliers.docs);
-          if (data.suppliers.length && data.suppliers[0]?.account) {
-            data.suppliers[0].account = new Account(data.suppliers[0].account);
-          }
-          return data.suppliers[0];
+  // exceptId skips the record being edited, so it does not count as a duplicate of itself.
+  $findByPhone: async function (phone, include_docs = false, exceptId: string = null) {
+    try {
+      const suppliers = (await findByField('supplier', 'suppliers', 'phone', phone)).filter(r => r.id != exceptId);
+      if (include_docs) {
+        if (suppliers.length && suppliers[0]?.account) {
+          suppliers[0].account = new Account(suppliers[0].account);
         }
-        return !!suppliers.docs.length;
-      })
-      .catch(err => error(err));
+        return suppliers[0];
+      }
+      return !!suppliers.length;
+    } catch (err) {
+      error(String(err));
+    }
   },
 
   $list: async function (page = 1) {

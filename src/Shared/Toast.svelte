@@ -57,12 +57,12 @@ export let themes = {
               <div class="ltr:ml-3 rtl:mr-3 w-0 flex-1 pt-0.5">
                 {#if notification.title}
                   <p class="text-sm font-medium">
-                    {@html notification.title}
+                    {notification.title}
                   </p>
                 {/if}
                 {#if notification.body}
                   <p class="mt-1 text-sm">
-                    {@html notification.body}
+                    {notification.body}
                   </p>
                 {/if}
               </div>

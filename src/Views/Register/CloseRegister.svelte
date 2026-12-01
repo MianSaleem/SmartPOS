@@ -207,18 +207,20 @@ async function printNow() {
 }
 </script>
 
-<Modal on:close="{handleClose}" closeable="{!loading}" maxWidth="max-w-2xl">
+<Modal on:close={handleClose} closeable={!loading} maxWidth="max-w-lg">
   <div class="absolute right-12 top-4">
     <button
       type="button"
-      on:click="{() => printNow()}"
-      class="print:hidden bg-white dark:bg-dark-900 rounded-md text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-500">
+      on:click={() => printNow()}
+      class="print:hidden bg-white dark:bg-dark-900 rounded-md text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-500"
+    >
       <span class="sr-only">{$_('Print')}</span>
       <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 20 20" fill="currentColor">
         <path
           fill-rule="evenodd"
           d="M5 4v3H4a2 2 0 00-2 2v3a2 2 0 002 2h1v2a2 2 0 002 2h6a2 2 0 002-2v-2h1a2 2 0 002-2V9a2 2 0 00-2-2h-1V4a2 2 0 00-2-2H7a2 2 0 00-2 2zm8 0H7v3h6V4zm0 8H7v4h6v-4z"
-          clip-rule="evenodd"></path>
+          clip-rule="evenodd"
+        ></path>
       </svg>
     </button>
   </div>
@@ -237,7 +239,8 @@ async function printNow() {
             <path
               class="opacity-75"
               fill="currentColor"
-              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+            ></path>
           </svg>
         </div>
       {:else if summary}
@@ -299,8 +302,9 @@ async function printNow() {
                 <h4 class="text-sm font-medium text-dark-900 dark:text-white">{$_('Payment Methods')}</h4>
                 <button
                   type="button"
-                  on:click="{() => (showDifferences = !showDifferences)}"
-                  class="text-xs text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300">
+                  on:click={() => (showDifferences = !showDifferences)}
+                  class="text-xs text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300"
+                >
                   {showDifferences ? $_('Hide') : $_('Show')}
                   {$_('Differences')}
                 </button>
@@ -319,26 +323,28 @@ async function printNow() {
                             ? 'text-green-600 dark:text-green-400'
                             : difference > 0
                               ? 'text-blue-600 dark:text-blue-400'
-                              : 'text-red-600 dark:text-red-400'}">
+                              : 'text-red-600 dark:text-red-400'}"
+                        >
                           {difference === 0 ? $_('Exact') : difference > 0 ? '+' + format_number(difference) : format_number(difference)}
                         </span>
                       {/if}
                     </div>
                     <div class="grid grid-cols-2 gap-3 text-sm">
                       <div>
-                        <span class="block text-xs text-dark-500 dark:text-dark-400 mb-1">{$_('Expected')}</span>
+                        <span class="block text-xs text-dark-500 dark:text-dark-400 dark:text-dark-400 mb-1">{$_('Expected')}</span>
                         <div class="px-3 py-2 border border-dark-300 dark:border-dark-600 rounded-md text-dark-900 dark:text-white">
                           {format_number(expectedAmount)}
                         </div>
                       </div>
                       <div>
-                        <span class="block text-xs text-dark-500 dark:text-dark-400 mb-1">{$_('Actual Amount')}</span>
+                        <span class="block text-xs text-dark-500 dark:text-dark-400 dark:text-dark-400 mb-1">{$_('Actual Amount')}</span>
                         {#if !loading}
                           <input
                             type="number"
-                            bind:value="{actualAmounts[total.method]}"
+                            bind:value={actualAmounts[total.method]}
                             class="input"
-                            disabled="{register.status == 'Closed'}" />
+                            disabled={register.status == 'Closed'}
+                          />
                         {:else}
                           <div class="px-2 py-1.5 bg-dark-100 dark:bg-dark-800 rounded-sm text-dark-900 dark:text-white">
                             {format_number(actualAmounts[total.method] || 0)}
@@ -373,16 +379,17 @@ async function printNow() {
               </label>
               <textarea
                 id="close_note"
-                bind:value="{note}"
+                bind:value={note}
                 rows="3"
-                disabled="{loading}"
-                placeholder="{$_('Add any notes about this register closing')}"
+                disabled={loading}
+                placeholder={$_('Add any notes about this register closing')}
                 class="w-full px-3 py-2 border border-dark-300 dark:border-dark-600 rounded-md focus:outline-hidden focus:ring-2 focus:ring-primary-500 dark:bg-dark-800 dark:text-white resize-none"
               ></textarea>
             </div>
           {:else if register.note}
             <div
-              class="whitespace-pre-wrap border border-dark-200 dark:border-dark-700 rounded-md p-4 bg-dark-50 dark:bg-dark-800 text-sm text-dark-900 dark:text-white">
+              class="whitespace-pre-wrap border border-dark-200 dark:border-dark-700 rounded-md p-4 bg-dark-50 dark:bg-dark-800 text-sm text-dark-900 dark:text-white"
+            >
               {register.note}
             </div>
           {/if}
@@ -395,10 +402,10 @@ async function printNow() {
       {/if}
       {#if register.status == 'Open'}
         <div class="flex justify-end space-x-3 px-6 pb-6 print:hidden">
-          <button type="button" on:click="{handleClose}" disabled="{loading}" class="btn-secondary">
+          <button type="button" on:click={handleClose} disabled={loading} class="btn-secondary">
             {$_('Cancel')}
           </button>
-          <button type="button" on:click="{closeRegister}" disabled="{loading || loadingSummary}" class="btn-default">
+          <button type="button" on:click={closeRegister} disabled={loading || loadingSummary} class="btn-default">
             {#if loading}
               <svg class="inline w-4 h-4 mr-2 animate-spin" fill="none" viewBox="0 0 24 24">
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>

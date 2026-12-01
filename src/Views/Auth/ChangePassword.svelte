@@ -39,7 +39,7 @@ async function handleSubmit() {
   <title>{$_('Change Password')} - {window.app_title}</title>
 </svelte:head>
 
-<div in:fly|global="{{ duration: 200, y: 25, delay: 100 }}" out:fly|global="{{ duration: 100, y: 25 }}" class="page" id="page">
+<div in:fly|global={{ duration: 200, y: 25, delay: 100 }} out:fly|global={{ duration: 100, y: 25 }} class="page" id="page">
   <div class="border-b border-dark-200 dark:border-dark-700 px-4 py-2 flex items-center justify-between sm:px-6">
     <div class="flex-1 min-w-0">
       <h1 class="text-lg font-medium leading-6 sm:truncate">{$_('Change Password')}</h1>
@@ -48,7 +48,8 @@ async function handleSubmit() {
       <a
         use:link
         href="/profile"
-        class="order-0 inline-flex items-center px-4 py-2 border border-transparent shadow-xs text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 sm:order-1 sm:ml-3">
+        class="order-0 inline-flex items-center px-4 py-2 border border-transparent shadow-xs text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 sm:order-1 sm:ml-3"
+      >
         {$_('Profile')}
       </a>
     </div>
@@ -56,8 +57,8 @@ async function handleSubmit() {
 
   <div class="w-full">
     <div class="px-4 sm:px-6">
-      <form on:submit|preventDefault="{handleSubmit}" autocomplete="off">
-        <div class="space-y-6 divide-y divide-dark-200 dark:divide-dark-700">
+      <form on:submit|preventDefault={handleSubmit} autocomplete="off">
+        <div class="pb-6 divide-y divide-dark-200 dark:divide-dark-700">
           <div class="mt-4 max-w-lg flex flex-col gap-6">
             <div class="col-span-full">
               <p class="mt-1 text-sm">{$_('Please fill the form to change password.')}</p>
@@ -66,28 +67,28 @@ async function handleSubmit() {
             <div class="md:col-span-3">
               <label for="current" class="label"> {$_('Current Password')} </label>
               <div class="mt-1">
-                <input type="password" bind:value="{password.current}" name="current" id="current" class="input" />
+                <input type="password" bind:value={password.current} name="current" id="current" class="input" />
               </div>
-              <FormError errors="{form_errors}" key="current" />
+              <FormError errors={form_errors} key="current" />
             </div>
 
             <div class="md:col-span-3">
               <label for="password" class="label"> {$_('New Password')} </label>
               <div class="mt-1">
-                <input type="password" bind:value="{password.password}" name="password" id="password" class="input" />
+                <input type="password" bind:value={password.password} name="password" id="password" class="input" />
               </div>
-              <FormError errors="{form_errors}" key="password" />
+              <FormError errors={form_errors} key="password" />
             </div>
 
             <div class="md:col-span-3">
               <label for="confirm" class="label"> {$_('Confirm Password')} </label>
               <div class="mt-1">
-                <input type="password" bind:value="{password.confirm}" name="confirm" id="confirm" class="input" />
+                <input type="password" bind:value={password.confirm} name="confirm" id="confirm" class="input" />
               </div>
-              <FormError errors="{form_errors}" key="confirm" />
+              <FormError errors={form_errors} key="confirm" />
             </div>
           </div>
-          <button type="submit" class="btn-default"> {$_('Change Password')} </button>
+          <button type="submit" class="btn-default mt-6"> {$_('Change Password')} </button>
         </div>
       </form>
     </div>

@@ -10,6 +10,17 @@ import { get, _app_settings } from './AppData';
 
 const APPKEY = 'soMeSecretKey';
 
+// Staff card login codes are random secrets. Older codes were sha256(user id), which anyone could
+// compute (the default admin's id is always "_admin"), so those are refused at login.
+function newCardToken(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(32));
+  return Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+}
+
+function hasLegacyCardToken(user: any): boolean {
+  return !user.hash || user.hash == sha256(user.id).toString();
+}
+
 let previous_page = null;
 let next_page_start_key = null;
 let previous_page_start_keys = [];
@@ -42,7 +53,7 @@ export const _user = {
       user.questions = [];
     }
 
-    user.hash = sha256(user.id).toString();
+    user.hash = newCardToken();
     user.password = sha1(user.password).toString();
     return await _rdb.rel.save('user', user);
   },
@@ -145,7 +156,7 @@ export const _user = {
     if (hashstring.includes(':::')) {
       let [username, hash] = hashstring.split(':::');
       let { users } = await _rdb.rel.find('user');
-      let user = users.find(u => u.hash == hash);
+      let user = hash && users.find(u => u.hash == hash && !hasLegacyCardToken(u));
       if (user) {
         if (!user.active) {
           return { success: false, message: 'User account is not active.' };
@@ -163,14 +174,43 @@ export const _user = {
     }
   },
 
+  // Returns the user's staff card code, first replacing a legacy (guessable) one.
+  $cardToken: async function (id: string) {
+    let { users } = await _rdb.rel.find('user', id);
+    if (!users.length) {
+      return null;
+    }
+    return hasLegacyCardToken(users[0]) ? await this.$regenerateCardToken(id) : users[0].hash;
+  },
+
+  // Issues a new staff card code; previously printed cards stop working.
+  $regenerateCardToken: async function (id: string) {
+    // Read the raw doc (not via $get) so the encrypted security answers are saved back unchanged.
+    let { users } = await _rdb.rel.find('user', id);
+    if (!users.length) {
+      return null;
+    }
+    let user = users[0];
+    user.hash = newCardToken();
+    user.updated_at = new Date().toISOString();
+    await _rdb.rel.save('user', user);
+    return user.hash;
+  },
+
   $total: async function () {
     return await _rdb.rel.find('user', { limit: 1 });
   },
 
   $update: async function (id: string, user: any) {
-    let u = await this.$get(id);
+    // Use the raw stored doc, not $get: $get decrypts the security answers, and copying those would
+    // save them back in plain text.
+    let { users } = await _rdb.rel.find('user', id);
+    let u = users[0];
     user.hash = u.hash;
     user.questions = u.questions;
+    // Latest revision, so an edit isn't rejected as a conflict when the doc changed after the list
+    // loaded (for example a new staff card code).
+    user.rev = u.rev;
     if (user.password) {
       user.password = sha1(user.password).toString();
     } else {

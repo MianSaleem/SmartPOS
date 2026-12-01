@@ -1,6 +1,7 @@
 <script lang="ts">
 import { pop } from 'svelte-spa-router';
 import { validate } from 'class-validator';
+import { notifyUnshownErrors } from '@helpers/formErrors';
 import { createEventDispatcher, onMount } from 'svelte';
 
 import { _ } from '@app/i18n';
@@ -9,10 +10,12 @@ import { _category } from '@stores/Category';
 import FormError from '@shared/FormError.svelte';
 import { notifications } from '@stores/Notifications';
 import { SubCategory } from '@app/Models/SubCategory';
+import { Category } from '@models/Category';
 
 const dispatch = createEventDispatcher();
 const close = () => dispatch('close');
-const done = () => dispatch('done');
+// Passes the saved category so embedding forms (e.g. Product) can select it.
+const done = (saved?: any) => dispatch('done', saved);
 
 let form_errors = {};
 export let category: any;
@@ -33,8 +36,16 @@ function removeSubcategory(i) {
   category.subcategories = [...category.subcategories];
 }
 
+const trimCode = (code: any) => (code == null ? code : String(code).trim() || null);
+
 async function handleSubmit() {
-  form_errors = await validate(category).then(errors => {
+  category.code = trimCode(category.code);
+  // Subcategory codes are left as stored: products reference subcategories by code.
+  category.subcategories = category.subcategories || [];
+
+  // Editing passes the stored (plain) object; class-validator only validates class instances and
+  // otherwise fails with an "unknownValue" error that has no field, so save silently did nothing.
+  form_errors = await validate(Object.assign(new Category(), category)).then(errors => {
     form_errors = {};
     if (errors.length > 0) {
       errors.map(
@@ -48,9 +59,14 @@ async function handleSubmit() {
 
     return form_errors;
   });
+  await notifyUnshownErrors(form_errors);
+
+  if (!form_errors.code && (await _category.$findByCode(category.code, category.id))) {
+    form_errors = { ...form_errors, code: $_('Code is already exists') };
+  }
 
   subcategory_errors = category.subcategories.map(async s => {
-    let subcategory = await validate(s).then(errors => {
+    let subcategory = await validate(Object.assign(new SubCategory(), s)).then(errors => {
       let subcategory = {};
       if (errors.length > 0) {
         errors.map(
@@ -66,6 +82,18 @@ async function handleSubmit() {
     return subcategory;
   });
   subcategory_errors = await Promise.all(subcategory_errors).then(async values => values);
+
+  // Subcategory codes must be unique within this category (products store the subcategory by code)
+  const seen = new Set();
+  category.subcategories.forEach((s, i) => {
+    const code = trimCode(s.code);
+    if (!code || subcategory_errors[i].code) return;
+    if (seen.has(code)) {
+      subcategory_errors[i] = { ...subcategory_errors[i], code: $_('Code is already exists') };
+    }
+    seen.add(code);
+  });
+
   let error = subcategory_errors.find(e => {
     if (Object.keys(e).length) {
       return true;
@@ -76,7 +104,7 @@ async function handleSubmit() {
     let res = category.id ? await _category.$update(category.id, category) : await _category.$create(category);
     if (res.id) {
       notifications.success($_('Success!'), $_('Category has been saved.'));
-      done();
+      done(res);
       close();
     } else {
       console.log(res);
@@ -97,8 +125,9 @@ async function handleSubmit() {
     </h1>
     <button
       type="button"
-      on:click="{close}"
-      class="bg-white dark:bg-dark-900 rounded-md text-dark-400 hover:text-dark-500 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-500">
+      on:click={close}
+      class="bg-white dark:bg-dark-900 rounded-md text-dark-400 hover:text-dark-500 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-500"
+    >
       <span class="sr-only">{$_('Close')}</span>
       <svg class="h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
@@ -107,11 +136,8 @@ async function handleSubmit() {
   </div>
 
   <div class="pt-4 px-4 sm:px-6">
-    <form
-      on:submit|preventDefault="{handleSubmit}"
-      autocomplete="off"
-      class="space-y-6 divide-y divide-dark-200 dark:divide-dark-700">
-      <div class="space-y-6 divide-y divide-dark-200 dark:divide-dark-700">
+    <form on:submit|preventDefault={handleSubmit} autocomplete="off" class="divide-y divide-dark-200 dark:divide-dark-700">
+      <div class="pb-6 divide-y divide-dark-200 dark:divide-dark-700">
         <div>
           <p class="mt-1 text-sm">{$_('Please fill the form to add new category.')}</p>
 
@@ -119,17 +145,17 @@ async function handleSubmit() {
             <div class="sm:col-span-3">
               <label for="name" class="label"> {$_('Name')} </label>
               <div class="mt-1">
-                <input type="text" bind:value="{category.name}" name="name" id="name" class="input" />
+                <input type="text" bind:value={category.name} name="name" id="name" class="input" />
               </div>
-              <FormError errors="{form_errors}" key="name" />
+              <FormError errors={form_errors} key="name" />
             </div>
 
             <div class="sm:col-span-3">
               <label for="code" class="label"> {$_('Code')} </label>
               <div class="mt-1">
-                <input type="text" bind:value="{category.code}" name="code" id="code" class="input" />
+                <input type="text" bind:value={category.code} name="code" id="code" class="input" />
               </div>
-              <FormError errors="{form_errors}" key="code" />
+              <FormError errors={form_errors} key="code" />
             </div>
           </div>
 
@@ -141,35 +167,38 @@ async function handleSubmit() {
                   <button
                     type="button"
                     class="focus:outline-hidden focus:ring-0"
-                    on:click="{() => {
+                    on:click={() => {
                       removeSubcategory(index);
-                    }}">
+                    }}
+                  >
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-5 -mr-1 pr-1" viewBox="0 0 20 20" fill="currentColor">
                       <path
                         fill-rule="evenodd"
                         d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
-                        clip-rule="evenodd"></path>
+                        clip-rule="evenodd"
+                      ></path>
                     </svg>
                   </button>
                 </h3>
               </span>
 
               <div
-                class="-mt-3 grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-6 border border-dark-200 dark:border-dark-800 rounded-lg px-4 pb-4 pt-8">
+                class="-mt-3 grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-6 border border-dark-200 dark:border-dark-800 rounded-lg px-4 pb-4 pt-8"
+              >
                 <div class="sm:col-span-3">
                   <label for="name" class="label"> {$_('Name')} </label>
                   <div class="mt-1">
-                    <input type="text" bind:value="{subcategory.name}" name="name" id="name" class="input" />
+                    <input type="text" bind:value={subcategory.name} name="name" id="name" class="input" />
                   </div>
-                  <FormError errors="{subcategory_errors && subcategory_errors[index] ? subcategory_errors[index] : {}}" key="name" />
+                  <FormError errors={subcategory_errors && subcategory_errors[index] ? subcategory_errors[index] : {}} key="name" />
                 </div>
 
                 <div class="sm:col-span-3">
                   <label for="code" class="label"> {$_('Code')} </label>
                   <div class="mt-1">
-                    <input type="text" bind:value="{subcategory.code}" name="code" id="code" class="input" />
+                    <input type="text" bind:value={subcategory.code} name="code" id="code" class="input" />
                   </div>
-                  <FormError errors="{subcategory_errors && subcategory_errors[index] ? subcategory_errors[index] : {}}" key="code" />
+                  <FormError errors={subcategory_errors && subcategory_errors[index] ? subcategory_errors[index] : {}} key="code" />
                 </div>
               </div>
             </div>
@@ -179,9 +208,9 @@ async function handleSubmit() {
 
       <div class="-mx-6 py-4 px-6">
         <div class="flex justify-between">
-          <button type="button" class="btn-secondary" on:click="{addSubcategory}"> {$_('Add Subcategory')} </button>
+          <button type="button" class="btn-secondary" on:click={addSubcategory}> {$_('Add Subcategory')} </button>
           <div class="flex justify-end">
-            <button type="button" class="btn-secondary" on:click="{close}"> {$_('Cancel')} </button>
+            <button type="button" class="btn-secondary" on:click={close}> {$_('Cancel')} </button>
             <button type="submit" class="ltr:ml-3 rtl:mr-3 btn-default"> {$_('Save')} </button>
           </div>
         </div>

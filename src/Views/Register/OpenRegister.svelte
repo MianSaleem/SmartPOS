@@ -49,7 +49,7 @@ function handleClose() {
 }
 </script>
 
-<Modal on:close="{handleClose}" closeable="{!loading}" maxWidth="max-w-sm">
+<Modal on:close={handleClose} closeable={!loading} maxWidth="max-w-sm">
   <div class="">
     <div class="flex items-center justify-between">
       <h3 class="text-lg font-medium leading-6 text-dark-900 dark:text-white">
@@ -68,7 +68,7 @@ function handleClose() {
           <label for="cash_in_hand" class="block text-sm font-medium text-dark-700 dark:text-dark-300 mb-1">
             {$_('Cash in Hand')}
           </label>
-          <input type="number" id="cash_in_hand" name="cash_in_hand" bind:value="{cash_in_hand}" class="input" />
+          <input type="number" id="cash_in_hand" name="cash_in_hand" bind:value={cash_in_hand} class="input" />
           <!-- <InputNumber bind:value="{cash_in_hand}" width="w-full" /> -->
           {#if errors.cash_in_hand}
             <p class="mt-1 text-sm text-red-600 dark:text-red-400">{errors.cash_in_hand}</p>
@@ -95,23 +95,26 @@ function handleClose() {
     <div class="flex justify-end space-x-4">
       <button
         type="button"
-        on:click="{handleClose}"
-        disabled="{loading}"
-        class="px-4 py-2 text-sm font-medium text-dark-700 dark:text-dark-300 bg-white dark:bg-dark-800 border border-dark-300 dark:border-dark-600 rounded-md hover:bg-dark-50 dark:hover:bg-dark-700 focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 disabled:opacity-50">
+        on:click={handleClose}
+        disabled={loading}
+        class="px-4 py-2 text-sm font-medium text-dark-700 dark:text-dark-300 bg-white dark:bg-dark-800 border border-dark-300 dark:border-dark-600 rounded-md hover:bg-dark-50 dark:hover:bg-dark-700 focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 disabled:opacity-50"
+      >
         {$_('Cancel')}
       </button>
       <button
         type="button"
-        on:click="{openRegister}"
-        disabled="{loading}"
-        class="px-4 py-2 text-sm font-medium text-white bg-primary-600 border border-transparent rounded-md hover:bg-primary-700 focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 disabled:opacity-50">
+        on:click={openRegister}
+        disabled={loading}
+        class="px-4 py-2 text-sm font-medium text-white bg-primary-600 border border-transparent rounded-md hover:bg-primary-700 focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 disabled:opacity-50"
+      >
         {#if loading}
           <svg class="inline w-4 h-4 mr-2 animate-spin" fill="none" viewBox="0 0 24 24">
             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
             <path
               class="opacity-75"
               fill="currentColor"
-              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+            ></path>
           </svg>
         {/if}
         {$_('Open Register')}

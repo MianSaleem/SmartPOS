@@ -93,7 +93,8 @@ export const weekData = {
   },
 };
 
-export const _set_initial_data = async () => {
+// The records every installation starts with: Walk-in Customer, General category and Piece unit.
+const _create_default_records = async () => {
   let customer = {
     id: '01FK69WY2AQSK2PZTEY5CYXN1A',
     name: 'Walk-in Customer',
@@ -133,7 +134,12 @@ export const _set_initial_data = async () => {
     updated_at: '2022-04-01T00:00:00.000Z',
     table: 'units',
   };
-  let du = await _rdb.rel.save('unit', unit);
+  await _rdb.rel.save('unit', unit);
+  return { cust, cate };
+};
+
+export const _set_initial_data = async () => {
+  const { cust, cate } = await _create_default_records();
 
   let settings = {
     id: 'app_settings',
@@ -178,4 +184,41 @@ export const _set_initial_data = async () => {
   };
   let res = await _settings.$update(settings);
   return res;
+};
+
+// Record types kept by _reset_data. Everything else (products, sales, customers, ...) is deleted.
+const KEPT_TYPES = ['user', 'group', 'setting', 'printer'];
+
+/**
+ * Deletes all business data but keeps users, user groups, settings and printers, then re-creates the
+ * default customer, category and unit. Records are deleted (not the database destroyed) so the
+ * deletions also reach a synced CouchDB. Returns the number of deleted records.
+ */
+export const _reset_data = async () => {
+  const { rows } = await _db.allDocs();
+  const kept = (id: string) => id.startsWith('_design/') || KEPT_TYPES.some(type => id.startsWith(type + '_'));
+  const docs = rows.filter((r: any) => !kept(r.id)).map((r: any) => ({ _id: r.id, _rev: r.value.rev, _deleted: true }));
+
+  for (let i = 0; i < docs.length; i += 250) {
+    const results = await _db.bulkDocs(docs.slice(i, i + 250));
+    const failed = results.find((r: any) => r.error);
+    if (failed) {
+      throw new Error(failed.message || failed.reason || 'Unable to delete ' + failed.id);
+    }
+  }
+
+  const { cust, cate } = await _create_default_records();
+
+  // Point the settings at the re-created defaults; the order tax no longer exists. The settings doc is
+  // edited directly so the logo and header image attachments are left as they are.
+  const settingsRow = rows.find((r: any) => r.id.startsWith('setting_'));
+  if (settingsRow) {
+    const doc = await _db.get(settingsRow.id);
+    doc.data = { ...doc.data, default_customer: cust.id, default_category: cate.id, default_order_tax: null, updated_at: new Date().toISOString() };
+    await _db.put(doc);
+    await _settings.$get();
+  }
+
+  _db.compact().catch(() => {});
+  return docs.length;
 };

@@ -1,55 +1,3 @@
-<style global>
-:root {
-  --oheight: '206px';
-  --dheight: '65px';
-}
-
-.pos-items {
-  min-height: 200px;
-  max-height: 100vh;
-  height: calc(100vh - var(--oheight)) !important;
-}
-.h-page {
-  height: calc(100vh - var(--dheight));
-}
-.min-h-page {
-  min-height: calc(100vh - var(--dheight));
-}
-@media (min-width: 640px) {
-  .sm\:h-page {
-    height: calc(100vh - var(--dheight));
-  }
-  .sm\:min-h-page {
-    min-height: calc(100vh - var(--dheight));
-  }
-  .sm\:max-h-page {
-    max-height: calc(100vh - var(--dheight));
-  }
-}
-@media (min-width: 768px) {
-  .md\:h-page {
-    height: calc(100vh - var(--dheight));
-  }
-  .md\:min-h-page {
-    min-height: calc(100vh - var(--dheight));
-  }
-  .md\:max-h-page {
-    max-height: calc(100vh - var(--dheight));
-  }
-}
-@media (min-width: 1024px) {
-  .lg\:h-page {
-    height: calc(100vh - var(--dheight));
-  }
-  .lg\:min-h-page {
-    min-height: calc(100vh - var(--dheight));
-  }
-  .lg\:max-h-page {
-    max-height: calc(100vh - var(--dheight));
-  }
-}
-</style>
-
 <script lang="ts">
 // Tauri
 import { platform } from '@tauri-apps/plugin-os';
@@ -88,7 +36,7 @@ import CustomerView from '@views/POS/CustomerView.svelte';
 import { _page, _state, _app_printers, _win } from '@stores/AppState';
 import { openLogs, openNative, backupDatabase } from '@helpers/helpers';
 import { _settings, _app_settings, _sync_status } from '@stores/AppData';
-import { APP_WEBSITE, APP_DOCS } from '@app/config';
+import { APP_WEBSITE, APP_DOCS, APP_LICENSE_URL } from '@app/config';
 // getCurrentWebviewWindow() throws outside Tauri (e.g. `pnpm dev` in a browser)
 const appWindow = isTauri() ? getCurrentWebviewWindow() : null;
 
@@ -369,6 +317,9 @@ onMount(async () => {
         }
       } else if (res.payload == 'logs') {
         await openLogs();
+      } else if ((res.payload == 'restore' || res.payload == 'backup') && !loggedUser?.admin) {
+        // A backup holds every record (including password hashes) and a restore replaces them all.
+        notifications.info($_('Only an admin can back up or restore data.'));
       } else if (res.payload == 'restore') {
         _state.update(s => ({ ...s, restore: true }));
       } else if (res.payload == 'backup') {
@@ -467,21 +418,47 @@ function zoom(node, { duration, delay }) {
 }
 
 async function restoreBackup() {
+  if (!loggedUser?.admin) {
+    _state.update(s => ({ ...s, restore: false }));
+    return;
+  }
+  form_errors = {};
   saving = true;
-  let bk = await prepareAttachment(restore_file);
-  let data = JSON.parse(bk.data);
-  let docs = data.rows.filter(r => r.doc.data).map(r => r.doc);
-  // console.log(restore_file, docs);
-  if (docs) {
+  try {
+    if (!restore_file) {
+      form_errors = { restore: $_('Please select the backup file to restore.') };
+      return;
+    }
+    let docs = [];
+    try {
+      let bk: any = await prepareAttachment(restore_file);
+      let data = JSON.parse(bk.data);
+      docs = Array.isArray(data?.rows) ? data.rows.filter(r => r?.doc?.data).map(r => r.doc) : [];
+    } catch (e) {
+      error(String(e));
+    }
+    // Only fixed messages here: FormError renders HTML, and parser errors can quote the file.
+    // Refuse files that would leave the app without an admin who can log in.
+    if (!docs.some(d => d.data.table == 'users' && d.data.admin && d.data.active)) {
+      form_errors = { restore: $_('This file is not a valid backup.') };
+      return;
+    }
+    // reloadDB deletes the current database before importing, so keep a copy of it first.
+    const safety = await backupDatabase(false, '', null, true);
+    if (!safety?.done) {
+      form_errors = { restore: $_('Could not back up the current data, restore cancelled.') };
+      return;
+    }
     let result = await reloadDB(docs);
-    if (result.success) {
-      _state.update(s => ({ ...s, restore: false }));
+    _state.update(s => ({ ...s, restore: false }));
+    if (result?.success) {
       notifications.success($_('Success!'), $_('Backup restored! relaunching the application in 2 seconds.'));
       setTimeout(() => relaunch(), 2000);
-    } else if (result.error) {
-      _state.update(s => ({ ...s, restore: false }));
-      notifications.error($_('Error!'), $_('Backup restored failed.'));
+    } else {
+      notifications.error($_('Error!'), $_('Backup restored failed.') + ' ' + $_('Your previous data was saved to the Backups folder.'));
     }
+  } finally {
+    saving = false;
   }
 }
 
@@ -527,7 +504,7 @@ async function loginWithHash(hash) {
   let res = await _user.$loginWithHash(hash);
   if (res && res.success) {
     AppUser.update(() => res.user);
-    notifications.success($_('Success!'), $_(`You are logged in as ${res.user.username}.`));
+    notifications.success($_('Success!'), $_('You are logged in as {{username}}.', { username: res.user.username }));
     replace('/');
     // replace($location);
     // window.location.reload();
@@ -617,9 +594,9 @@ function setCssVariables(node, variables) {
         : 'translate-y-0'}"
     >
       <div
-        class="flex items-center justify-between {$_win.is_focused
-          ? 'bg-white dark:bg-dark-900'
-          : 'bg-white dark:bg-dark-700'} text-dark-900 dark:text-dark-100"
+        class="flex items-center justify-between border-b border-dark-200 dark:border-dark-700 {$_win.is_focused
+          ? 'bg-dark-100 dark:bg-dark-800'
+          : 'bg-dark-100 dark:bg-dark-700'} text-dark-900 dark:text-dark-100"
       >
         {#if $_win.is_mac}
           <!-- <div class="w-[4.2rem]"></div> -->
@@ -751,7 +728,7 @@ function setCssVariables(node, variables) {
   {/if}
 </div>
 
-{#if $_state.restore}
+{#if $_state.restore && loggedUser?.admin}
   <div
     transition:fade|global={{ duration: 100 }}
     class="modal fixed z-50 top-(--titlebar-height) left-0 right-0 bottom-0 flex items-center justify-center p-6 bg-dark-100 dark:bg-dark-800 overflow-y-auto border-t dark:border-dark-700"
@@ -896,12 +873,12 @@ function setCssVariables(node, variables) {
 {#if confirmUpdate}
   <Modal on:close={() => (confirmUpdate = false)} maxWidth="max-w-xs" closeable={true} backdrop={true}>
     <div class="-mt-2 mb-4">
-      <h4 class="text-lg font-bold mb-2">Update available</h4>
+      <h4 class="text-lg font-bold mb-2">{$_('Update available')}</h4>
       <p class="text-sm mb-2">
-        You are using older version <code class="text-black text-xs font-bold">{updateData.current}</code>, a new version
-        <code class="text-black text-xs font-bold">{updateData.new.version}</code> is available.
+        {$_('You are using older version')} <code class="text-black text-xs font-bold">{updateData.current}</code>, {$_('a new version')}
+        <code class="text-black text-xs font-bold">{updateData.new.version}</code> {$_('is available.')}
       </p>
-      <p class="text-sm mb-2">Do you want to install update now?</p>
+      <p class="text-sm mb-2">{$_('Do you want to install update now?')}</p>
     </div>
     <div slot="footer" class="flex flex-row-reverse">
       <button
@@ -909,14 +886,14 @@ function setCssVariables(node, variables) {
         on:click={() => installUpdateNow()}
         class="inline-flex justify-center rounded-md border border-transparent shadow-xs print:shadow-none px-4 py-2 bg-primary-600 font-bold text-white hover:bg-primary-700 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-300 ml-3 w-auto text-sm"
       >
-        Yes, install now
+        {$_('Yes, install now')}
       </button>
       <button
         type="button"
         on:click={() => (confirmUpdate = false)}
         class="inline-flex justify-center rounded-md border border-dark-300 shadow-xs print:shadow-none px-4 py-2 bg-white print:dark:bg-white font-bold text-dark-700 hover:text-dark-500 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-300 mt-0 w-auto text-sm"
       >
-        No
+        {$_('No')}
       </button>
     </div>
   </Modal>
@@ -933,8 +910,17 @@ function setCssVariables(node, variables) {
         </button>
       </div>
       <pre class="text-sm text-center"><span class="bg-dark-200 dark:bg-dark-800 px-4 py-2 rounded-md"
-          >Version: <span class="font-bold">{version}</span></span
+          >{$_('Version')}: <span class="font-bold">{version}</span></span
         ></pre>
+      <!-- GPL-3.0 §5(d): interactive UIs should show copyright, no-warranty and licence notices -->
+      <div class="mt-5 text-xs text-center text-dark-500 dark:text-dark-400 space-y-0.5">
+        <p>&copy; SmartPOS contributors</p>
+        <p>
+          {$_('Licensed under')}
+          <button type="button" class="underline hover:text-primary-700" on:click={() => openNative(APP_LICENSE_URL)}>GPL-3.0</button>
+          &middot; {$_('No warranty')}
+        </p>
+      </div>
     </div>
   </Modal>
 {/if}

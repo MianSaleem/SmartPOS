@@ -207,7 +207,11 @@ export async function backupDatabase(dataDir = false, action = '', days = 7, for
     }
   } else {
     if (force) {
-      filePath = await join(await appDataDir(), 'Backups', 'Backup-' + dayjs().format('YYYY-MM-DD-HH-mm-ss-SSS') + '.db');
+      const backupDir = await join(await appDataDir(), 'Backups');
+      if (!(await exists(backupDir))) {
+        await mkdir(backupDir, { recursive: true });
+      }
+      filePath = await join(backupDir, 'Backup-' + dayjs().format('YYYY-MM-DD-HH-mm-ss-SSS') + '.db');
     } else {
       const downloadDirPath = await downloadDir();
       filePath = await save({

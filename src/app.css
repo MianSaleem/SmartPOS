@@ -5,53 +5,53 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme {
-  --color-error-50: #fef2f2;
-  --color-error-100: #fee2e2;
-  --color-error-200: #fecaca;
-  --color-error-300: #fca5a5;
-  --color-error-400: #f87171;
-  --color-error-500: #ef4444;
-  --color-error-600: #dc2626;
-  --color-error-700: #b91c1c;
-  --color-error-800: #991b1b;
-  --color-error-900: #7f1d1d;
-  --color-error-950: #450a0a;
+  --color-dark-50: var(--color-neutral-50);
+  --color-dark-100: var(--color-neutral-100);
+  --color-dark-200: var(--color-neutral-200);
+  --color-dark-300: var(--color-neutral-300);
+  --color-dark-400: var(--color-neutral-400);
+  --color-dark-500: var(--color-neutral-500);
+  --color-dark-600: var(--color-neutral-600);
+  --color-dark-700: var(--color-neutral-700);
+  --color-dark-800: var(--color-neutral-800);
+  --color-dark-900: var(--color-neutral-900);
+  --color-dark-950: var(--color-neutral-950);
 
-  --color-dark-50: #fafafa;
-  --color-dark-100: #f5f5f5;
-  --color-dark-200: #e5e5e5;
-  --color-dark-300: #d4d4d4;
-  --color-dark-400: #a3a3a3;
-  --color-dark-500: #737373;
-  --color-dark-600: #525252;
-  --color-dark-700: #404040;
-  --color-dark-800: #262626;
-  --color-dark-900: #171717;
-  --color-dark-950: #0a0a0a;
+  --color-error-50: var(--color-red-50);
+  --color-error-100: var(--color-red-100);
+  --color-error-200: var(--color-red-200);
+  --color-error-300: var(--color-red-300);
+  --color-error-400: var(--color-red-400);
+  --color-error-500: var(--color-red-500);
+  --color-error-600: var(--color-red-600);
+  --color-error-700: var(--color-red-700);
+  --color-error-800: var(--color-red-800);
+  --color-error-900: var(--color-red-900);
+  --color-error-950: var(--color-red-950);
 
-  --color-primary-50: #eff6ff;
-  --color-primary-100: #dbeafe;
-  --color-primary-200: #bfdbfe;
-  --color-primary-300: #93c5fd;
-  --color-primary-400: #60a5fa;
-  --color-primary-500: #3b82f6;
-  --color-primary-600: #2563eb;
-  --color-primary-700: #1d4ed8;
-  --color-primary-800: #1e40af;
-  --color-primary-900: #1e3a8a;
-  --color-primary-950: #172554;
+  --color-primary-50: var(--color-blue-50);
+  --color-primary-100: var(--color-blue-100);
+  --color-primary-200: var(--color-blue-200);
+  --color-primary-300: var(--color-blue-300);
+  --color-primary-400: var(--color-blue-400);
+  --color-primary-500: var(--color-blue-500);
+  --color-primary-600: var(--color-blue-600);
+  --color-primary-700: var(--color-blue-700);
+  --color-primary-800: var(--color-blue-800);
+  --color-primary-900: var(--color-blue-900);
+  --color-primary-950: var(--color-blue-950);
 
-  --color-secondary-50: #fafafa;
-  --color-secondary-100: #f5f5f5;
-  --color-secondary-200: #e5e5e5;
-  --color-secondary-300: #d4d4d4;
-  --color-secondary-400: #a3a3a3;
-  --color-secondary-500: #737373;
-  --color-secondary-600: #525252;
-  --color-secondary-700: #404040;
-  --color-secondary-800: #262626;
-  --color-secondary-900: #171717;
-  --color-secondary-950: #0a0a0a;
+  --color-secondary-50: var(--color-sky-50);
+  --color-secondary-100: var(--color-sky-100);
+  --color-secondary-200: var(--color-sky-200);
+  --color-secondary-300: var(--color-sky-300);
+  --color-secondary-400: var(--color-sky-400);
+  --color-secondary-500: var(--color-sky-500);
+  --color-secondary-600: var(--color-sky-600);
+  --color-secondary-700: var(--color-sky-700);
+  --color-secondary-800: var(--color-sky-800);
+  --color-secondary-900: var(--color-sky-900);
+  --color-secondary-950: var(--color-sky-950);
 }
 
 /*
@@ -68,7 +68,7 @@
   ::before,
   ::backdrop,
   ::file-selector-button {
-    border-color: var(--color-gray-200, currentcolor);
+    border-color: var(--color-dark-200, currentcolor);
   }
 
   /*
@@ -80,7 +80,17 @@
   ::after {
     cursor: default;
   }
-  input:not([type='button'], [type='submit'], [type='reset'], [type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='file'], [type='image']):not(:disabled, [readonly]),
+  input:not(
+      [type='button'],
+      [type='submit'],
+      [type='reset'],
+      [type='checkbox'],
+      [type='radio'],
+      [type='range'],
+      [type='color'],
+      [type='file'],
+      [type='image']
+    ):not(:disabled, [readonly]),
   textarea:not(:disabled, [readonly]),
   [contenteditable='true'] {
     cursor: text;
@@ -100,6 +110,30 @@
   transition: --titlebar-height 300ms ease-in-out;
 }
 
+/*
+  Page heights. --dheight / --oheight are overridden from App.svelte (use:cssVariables) to
+  account for the title bar; these are the browser fallbacks. Defined as Tailwind utilities so
+  responsive/print variants (sm:h-page, lg:min-h-page, ...) are generated automatically.
+*/
+:root {
+  --oheight: 206px;
+  --dheight: 65px;
+}
+@utility h-page {
+  height: calc(100vh - var(--dheight));
+}
+@utility min-h-page {
+  min-height: calc(100vh - var(--dheight));
+}
+@utility max-h-page {
+  max-height: calc(100vh - var(--dheight));
+}
+.pos-items {
+  min-height: 200px;
+  max-height: 100vh;
+  height: calc(100vh - var(--oheight)) !important;
+}
+
 html,
 body,
 #app {
@@ -112,35 +146,62 @@ body,
   /* Lets native controls, including macOS/Windows scrollbars, draw their dark variants. */
   color-scheme: dark;
 }
+/* svelty-picker v6 theme variables (see node_modules/svelty-picker/dist/components/*.svelte) */
 .sdt-calendar-colors {
-  --sdt-primary: var(--color-primary-600);
   --sdt-color: var(--color-dark-600);
-  --sdt-bg-main: #ffffff;
-  --sdt-bg-today: var(--color-primary-500);
-  --sdt-bg-clear: var(--color-error-600);
-  --sdt-today-bg: var(--color-primary-500);
+  --sdt-header-color: var(--color-dark-700);
+  --sdt-bg-main: var(--color-white);
+  --sdt-bg-selected: var(--color-primary-600);
+  --sdt-color-selected: var(--color-white);
+  --sdt-table-data-bg-hover: var(--color-dark-100);
+  --sdt-header-btn-bg-hover: var(--color-dark-100);
+  --sdt-table-today-indicator: var(--color-dark-300);
+  --sdt-table-disabled-date: var(--color-dark-300);
+  --sdt-table-disabled-date-bg: transparent;
+  --sdt-today-bg: var(--color-primary-600);
+  --sdt-today-color: var(--color-white);
   --sdt-clear-color: var(--color-error-600);
-  --sdt-btn-bg-hover: var(--color-dark-100);
-  --sdt-btn-header-bg-hover: var(--color-dark-100);
+  --sdt-clear-bg: transparent;
+  --sdt-clear-hover-bg: var(--color-error-600);
+  --sdt-clear-hover-color: var(--color-white);
   --sdt-clock-bg: var(--color-dark-100);
-  --sdt-clock-bg-minute: var(--color-dark-50);
-  --sdt-clock-bg-shadow: 0 0 128px 2px var(--color-dark-200) inset;
-  --sdt-shadow: var(--color-dark-200);
+  --sdt-clock-color: var(--color-dark-700);
+  --sdt-clock-color-hover: var(--color-dark-900);
+  --sdt-clock-time-bg: transparent;
+  --sdt-clock-time-bg-hover: var(--color-dark-200);
+  --sdt-clock-selected-bg: var(--color-primary-600);
+  --sdt-clock-disabled: var(--color-dark-300);
+  --sdt-clock-disabled-bg: transparent;
+  --sdt-shadow-color: var(--color-dark-200);
   --sdt-radius: var(--radius-md);
 }
 .dark .sdt-calendar-colors {
-  --sdt-primary: var(--color-primary-500);
   --sdt-color: var(--color-dark-100);
+  --sdt-header-color: var(--color-dark-100);
   --sdt-bg-main: var(--color-dark-700);
-  --sdt-bg-today: var(--color-primary-500);
+  --sdt-bg-selected: var(--color-primary-500);
+  --sdt-color-selected: var(--color-white);
+  --sdt-table-data-bg-hover: var(--color-dark-800);
+  --sdt-header-btn-bg-hover: var(--color-dark-800);
+  --sdt-table-today-indicator: var(--color-dark-500);
+  --sdt-table-disabled-date: var(--color-dark-500);
   --sdt-today-bg: var(--color-primary-500);
-  --sdt-today-color: var(--color-white);
-  --sdt-btn-bg-hover: var(--color-dark-800);
-  --sdt-btn-header-bg-hover: var(--color-dark-800);
+  --sdt-clear-color: var(--color-error-400);
+  --sdt-clear-hover-bg: var(--color-error-600);
   --sdt-clock-bg: var(--color-dark-800);
-  --sdt-clock-bg-minute: var(--color-dark-900);
-  --sdt-clock-bg-shadow: 0 0 128px 2px var(--color-dark-900) inset;
-  --sdt-shadow: var(--color-dark-900);
+  --sdt-clock-color: var(--color-dark-100);
+  --sdt-clock-color-hover: var(--color-white);
+  --sdt-clock-time-bg-hover: var(--color-dark-600);
+  --sdt-clock-selected-bg: var(--color-primary-500);
+  --sdt-clock-disabled: var(--color-dark-500);
+  --sdt-shadow-color: var(--color-dark-900);
+}
+/* The picker hard-codes these to black-ish/initial, which is unreadable on the dark popup. */
+.dark .sdt-calendar-wrap .value-dirty {
+  color: var(--color-dark-400);
+}
+.dark .sdt-calendar-wrap .sdt-time-icon svg {
+  stroke: currentColor !important;
 }
 .sdt-calendar-wrap {
   @apply bg-white! text-dark-700! dark:bg-dark-700! dark:text-dark-100! border! dark:border-dark-600! shadow-lg! rounded-md! p-1! -mt-9!;
@@ -154,6 +215,9 @@ body,
 }
 .sdt-today-btn {
   @apply text-white! bg-primary-600! hover:bg-primary-700!;
+}
+.sdt-component-wrap {
+  @apply w-full!;
 }
 
 /*
@@ -191,7 +255,7 @@ body,
 }
 
 :focus {
-  @apply focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-300 focus:border-primary-300;
+  @apply focus:outline-hidden focus:ring-0;
 }
 
 input[type='number'] {
@@ -257,20 +321,20 @@ form {
   @apply border-error-500! dark:border-error-500!;
 }
 .input.disabled {
-  @apply focus:ring-0! focus:border-dark-200! bg-dark-50! text-dark-500! border-dark-200! dark:bg-dark-800! dark:text-dark-500! dark:border-dark-700! dark:focus:border-dark-700!;
+  @apply focus:ring-0! focus:border-dark-200! bg-dark-50! text-dark-500! dark:text-dark-400! border-dark-200! dark:bg-dark-800! dark:text-dark-500! dark:border-dark-700! dark:focus:border-dark-700!;
 }
 
 .checkbox {
   @apply rounded-sm text-dark-600 border border-dark-200 dark:border-dark-700 bg-white dark:bg-dark-700 ltr:ml-1 rtl:mr-1 w-5 h-5 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-300;
 }
 .btn-default {
-  @apply inline-flex justify-center py-2 px-4 border border-transparent text-sm rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-300 disabled:bg-primary-600/50 disabled:text-white/50;
+  @apply inline-flex justify-center py-1.5 px-3 border border-transparent text-sm rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-300 disabled:bg-primary-600/50 disabled:text-white/50;
 }
 .btn-danger {
-  @apply inline-flex justify-center py-2 px-4 border border-transparent text-sm rounded-md text-white bg-error-600 hover:bg-error-700 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-error-300 disabled:bg-error-600/50 disabled:text-white/50;
+  @apply inline-flex justify-center py-1.5 px-3 border border-transparent text-sm rounded-md text-white bg-error-600 hover:bg-error-700 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-error-300 disabled:bg-error-600/50 disabled:text-white/50;
 }
 .btn-secondary {
-  @apply inline-flex justify-center py-2 px-4 border border-transparent text-sm rounded-md text-white bg-dark-700 hover:bg-dark-600 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-300 disabled:bg-dark-700/50 disabled:text-white/50;
+  @apply inline-flex justify-center py-1.5 px-3 border border-transparent text-sm rounded-md text-white bg-dark-700 hover:bg-dark-600 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-300 disabled:bg-dark-700/50 disabled:text-white/50;
 }
 #page {
   padding-bottom: 45px;
@@ -303,8 +367,8 @@ form {
 }
 @media print {
   :root {
-    --oheight: '0px';
-    --dheight: '0px';
+    --oheight: 0px;
+    --dheight: 0px;
   }
   html,
   body {
@@ -334,10 +398,12 @@ form {
     max-height: 100%;
   }
   .h-page {
-    height: 100% !important;
+    /*height: 100% !important;*/
+    height: calc(100dvh - 64px) !important;
   }
   .min-h-page {
-    min-height: 100% !important;
+    /*min-height: 100% !important;*/
+    min-height: calc(100dvh - 64px) !important;
   }
   thead,
   tfoot {
@@ -392,7 +458,7 @@ form {
   /* --spinner-width: */
   /* --spinner-height */
   --clear-icon-color: var(--color-dark-400);
-  --multi-item-bg: var(--color-dark-100);
+  --multi-item-bg: var(--color-dark-200);
   --multi-item-border-radius: var(--radius-md);
   --multi-item-clear-icon-color: var(--color-dark-400);
   --multi-item-disabled-hover-bg: var(--color-dark-50);
@@ -409,7 +475,7 @@ form {
   --item-hover-bg: var(--color-blue-500);
   --placeholderColor: var(--color-dark-600);
   --clear-icon-color: var(--color-dark-600);
-  --multi-item-bg: var(--color-dark-700);
+  --multi-item-bg: var(--color-dark-800);
   --multi-item-clear-icon-color: var(--color-dark-400);
   --multi-item-disabled-hover-bg: var(--color-dark-800);
   --multi-item-disabled-hover-color: var(--color-dark-600);
@@ -431,7 +497,7 @@ form {
   @apply self-stretch! rounded-lg! bg-transparent! border-0! m-0! p-0! sm:text-sm!;
 }
 .svelte-select .value-container input {
-  @apply m-0! p-0!;
+  @apply m-0! p-0! border-0!;
 }
 .svelte-select .selected-item {
   @apply border-0 m-0 p-0 sm:text-sm;
@@ -440,7 +506,7 @@ form {
   @apply outline-solid! outline-dark-300! dark:outline-dark-700!;
 }
 .svelte-select.multi input {
-  @apply focus:ring-0!;
+  @apply border-0! focus:ring-0!;
 }
 .select {
   height: 38px !important;
@@ -451,7 +517,7 @@ form {
 .multi-select input {
   height: 37px !important;
   line-height: 37px !important;
-  @apply px-3! py-0! focus:ring-2! focus:ring-primary-300! focus:border-primary-300! block! w-full! sm:text-sm! border! border-dark-200! dark:border-dark-700! rounded-md! text-dark-800! dark:text-dark-100! placeholder-dark-400! dark:placeholder-dark-500!;
+  @apply px-3! py-0! focus:ring-2! focus:ring-primary-300! focus:border-primary-300! block! w-full! sm:text-sm! border! border-dark-200! dark:border-dark-700! rounded-md! text-dark-800! dark:text-dark-100! placeholder-dark-400! dark:placeholder-dark-500! border-0!;
 }
 .select.square,
 .select.square input {
@@ -496,7 +562,7 @@ form {
 }
 .select-container .clear-select,
 .select-container.focused .clear-select {
-  @apply text-dark-500!;
+  @apply text-dark-500! dark:text-dark-400!;
 }
 [dir='rtl'] .select-container .clear-select,
 [dir='rtl'] .select-container.focused .clear-select {
@@ -506,7 +572,7 @@ form {
 .select .chevron {
   height: 38px !important;
   line-height: 38px !important;
-  @apply w-4! top-0! right-3! text-dark-500!;
+  @apply w-4! top-0! right-3! text-dark-500! dark:text-dark-400!;
 }
 [dir='rtl'] .select .chevron {
   @apply right-auto! left-3!;

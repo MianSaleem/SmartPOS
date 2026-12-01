@@ -5,6 +5,8 @@ import { parse } from 'qs';
 import { fly } from 'svelte/transition';
 import SveltyPicker from 'svelty-picker';
 import { validate } from 'class-validator';
+import { notifyUnshownErrors } from '@helpers/formErrors';
+import { Payment } from '@models/Payment';
 import { createEventDispatcher, onMount } from 'svelte';
 import { replace, querystring, location } from '@helpers/router';
 
@@ -22,6 +24,11 @@ import FormError from '@shared/FormError.svelte';
 import { notifications } from '@stores/Notifications';
 import { format_decimal, format_number } from '@helpers/helpers';
 import Loading from '@app/Shared/Loading.svelte';
+import Modal from '@shared/Modal.svelte';
+import { Customer } from '@models/Customer';
+import CustomerForm from '../Customer/Form.svelte';
+import { Supplier } from '@models/Supplier';
+import SupplierForm from '../Supplier/Form.svelte';
 
 const dispatch = createEventDispatcher();
 const close = () => dispatch('close');
@@ -105,7 +112,6 @@ onMount(async () => {
       if (parsed.type == 'Customer' && parsed.customer) {
         customer = customers.find(c => c.id == parsed.customer);
         payment.type = parsed.type;
-        balance = customer?.balance;
         payment.customer = parsed.customer;
         payment.amount = parsed.amount || customer?.balance;
         payment.amount = format_decimal(payment.amount);
@@ -113,7 +119,6 @@ onMount(async () => {
       } else if (parsed.type == 'Supplier' && parsed.supplier) {
         supplier = suppliers.find(c => c.id == parsed.supplier);
         payment.type = parsed.type;
-        balance = supplier?.balance;
         payment.supplier = parsed.supplier;
         payment.amount = parsed.amount || supplier?.balance;
         payment.amount = format_decimal(payment.amount);
@@ -122,18 +127,63 @@ onMount(async () => {
     }
   }
 
-  balance = null;
-  if (payment.customer) {
-    let cId = payment.customer?.id || payment.customer;
-    let cus = customers.find(c => c.id == cId);
-    balance = cus?.balance;
-  } else if (payment.supplier) {
-    let sId = payment.supplier?.id || payment.supplier;
-    let sup = suppliers.find(c => c.id == sId);
-    balance = sup?.balance;
-  }
   loading = false;
 });
+
+// Due/advance amount of the selected customer or supplier; recalculated whenever the type,
+// customer or supplier changes (it used to be set only when the form opened).
+function partyBalance(type, customerId, supplierId, customerList, supplierList) {
+  if (type == 'Customer' && customerId) {
+    const id = customerId?.id || customerId;
+    return customerList.find(c => c.id == id)?.balance || null;
+  }
+  if (type == 'Supplier' && supplierId) {
+    const id = supplierId?.id || supplierId;
+    return supplierList.find(s => s.id == id)?.balance || null;
+  }
+  return null;
+}
+$: balance = payment ? partyBalance(payment.type, payment.customer, payment.supplier, customers, suppliers) : null;
+
+let addCustomer = false;
+let newCustomer = new Customer();
+let selectedCustomer: any = null; // forces the Select to show a customer added from the modal
+
+function openAddCustomer() {
+  newCustomer = new Customer();
+  addCustomer = true;
+}
+
+async function customerAdded(e: CustomEvent<any>) {
+  // rel.save() only returns { id, rev }, so load the full record to show it
+  const saved = e.detail?.id ? await _customer.$get(e.detail.id) : null;
+  if (!saved?.id) return;
+  customers = [...customers.filter(c => c.id != saved.id), saved];
+  customer = saved;
+  selectedCustomer = saved;
+  payment.customer = saved.id;
+}
+
+// Suppliers can be added inline; the Supplier form itself is limited to admins/managers.
+$: canAddSupplier = $AppUser.admin || $AppUser.manager;
+let addSupplier = false;
+let newSupplier = new Supplier();
+let selectedSupplier: any = null; // forces the Select to show a supplier added from the modal
+
+function openAddSupplier() {
+  newSupplier = new Supplier();
+  addSupplier = true;
+}
+
+async function supplierAdded(e: CustomEvent<any>) {
+  // rel.save() only returns { id, rev }, so load the full record to show it
+  const saved = e.detail?.id ? await _supplier.$get(e.detail.id) : null;
+  if (!saved?.id) return;
+  suppliers = [...suppliers.filter(s => s.id != saved.id), saved];
+  supplier = saved;
+  selectedSupplier = saved;
+  payment.supplier = saved.id;
+}
 
 async function giftcardNumberUpdated() {
   gift_card = null;
@@ -157,7 +207,8 @@ async function handleSubmit() {
   if (!payment.reference) {
     payment.reference = ulid();
   }
-  form_errors = await validate(payment).then(errors => {
+  // class-validator only validates class instances; stored records are plain objects (see Category/Form)
+  form_errors = await validate(Object.assign(new Payment(), payment)).then(errors => {
     form_errors = {};
     if (errors.length > 0) {
       errors.map(
@@ -170,6 +221,7 @@ async function handleSubmit() {
     }
     return form_errors;
   });
+  await notifyUnshownErrors(form_errors);
 
   if (payment.type == 'Customer' && !payment.customer) {
     form_errors.customer = $_('Please select {{x}}', { x: $_('Customer') });
@@ -243,8 +295,9 @@ async function handleSubmit() {
     </h1>
     <button
       type="button"
-      on:click="{close}"
-      class="bg-white dark:bg-dark-900 rounded-md text-dark-400 hover:text-dark-500 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-500">
+      on:click={close}
+      class="bg-white dark:bg-dark-900 rounded-md text-dark-400 hover:text-dark-500 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-500"
+    >
       <span class="sr-only">{$_('Close')}</span>
       <svg class="h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
@@ -256,11 +309,8 @@ async function handleSubmit() {
     {#if loading}
       <Loading />
     {:else}
-      <form
-        on:submit|preventDefault="{handleSubmit}"
-        autocomplete="off"
-        class="space-y-6 divide-y divide-dark-200 dark:divide-dark-700">
-        <div class="space-y-6 divide-y divide-dark-200 dark:divide-dark-700">
+      <form on:submit|preventDefault={handleSubmit} autocomplete="off" class="divide-y divide-dark-200 dark:divide-dark-700">
+        <div class="pb-6 divide-y divide-dark-200 dark:divide-dark-700">
           <div>
             <p class="mt-1 text-sm">{$_('Please fill the form to add new payment.')}</p>
 
@@ -268,26 +318,78 @@ async function handleSubmit() {
               <div class="sm:col-span-2">
                 <label for="type" class="label"> {$_('Type')} </label>
                 <div class="mt-1">
-                  <Select id="type" clearable="{false}" bind:value="{payment.type}" suggestions="{['Customer', 'Supplier']}" />
+                  <Select id="type" clearable={false} bind:value={payment.type} suggestions={['Customer', 'Supplier']} />
                 </div>
-                <FormError errors="{form_errors}" key="type" />
+                <FormError errors={form_errors} key="type" />
               </div>
 
               {#if payment.type == 'Customer'}
                 <div class="sm:col-span-4">
                   <label for="customer" class="label"> {$_('Customer')} </label>
-                  <div class="mt-1">
-                    <Select id="customer" valueKey="id" labelKey="name" suggestions="{customers}" bind:value="{payment.customer}" />
+                  <div class="mt-1 flex">
+                    <div class="relative flex items-stretch grow focus-within:z-10">
+                      <Select
+                        id="customer"
+                        valueKey="id"
+                        labelKey="name"
+                        extraClass="input-group"
+                        suggestions={customers}
+                        bind:value={payment.customer}
+                        updateCurrent={selectedCustomer}
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      title={$_('Add Customer')}
+                      on:click={openAddCustomer}
+                      class="-ml-px relative inline-flex items-center justify-center px-2.5 border border-dark-200 dark:border-dark-700 bg-white dark:bg-dark-700 text-dark-500 dark:text-dark-400 hover:bg-dark-100 dark:hover:bg-dark-800 focus:outline-hidden focus:z-10 focus:ring-2 focus:ring-offset-0 focus:ring-primary-300 ltr:rounded-r-md rtl:rounded-l-md"
+                    >
+                      <span class="sr-only">{$_('Add Customer')}</span>
+                      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                        <path
+                          fill-rule="evenodd"
+                          d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v2H7a1 1 0 100 2h2v2a1 1 0 102 0v-2h2a1 1 0 100-2h-2V7z"
+                          clip-rule="evenodd"
+                        ></path>
+                      </svg>
+                    </button>
                   </div>
-                  <FormError errors="{form_errors}" key="customer" />
+                  <FormError errors={form_errors} key="customer" />
                 </div>
               {:else if payment.type == 'Supplier'}
                 <div class="sm:col-span-4">
                   <label for="supplier" class="label"> {$_('Supplier')} </label>
-                  <div class="mt-1">
-                    <Select id="supplier" valueKey="id" labelKey="name" suggestions="{suppliers}" bind:value="{payment.supplier}" />
+                  <div class="mt-1 flex">
+                    <div class="relative flex items-stretch grow focus-within:z-10">
+                      <Select
+                        id="supplier"
+                        valueKey="id"
+                        labelKey="name"
+                        extraClass={canAddSupplier ? 'input-group' : ''}
+                        suggestions={suppliers}
+                        bind:value={payment.supplier}
+                        updateCurrent={selectedSupplier}
+                      />
+                    </div>
+                    {#if canAddSupplier}
+                      <button
+                        type="button"
+                        title={$_('Add Supplier')}
+                        on:click={openAddSupplier}
+                        class="-ml-px relative inline-flex items-center justify-center px-2.5 border border-dark-200 dark:border-dark-700 bg-white dark:bg-dark-700 text-dark-500 dark:text-dark-400 hover:bg-dark-100 dark:hover:bg-dark-800 focus:outline-hidden focus:z-10 focus:ring-2 focus:ring-offset-0 focus:ring-primary-300 ltr:rounded-r-md rtl:rounded-l-md"
+                      >
+                        <span class="sr-only">{$_('Add Supplier')}</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                          <path
+                            fill-rule="evenodd"
+                            d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v2H7a1 1 0 100 2h2v2a1 1 0 102 0v-2h2a1 1 0 100-2h-2V7z"
+                            clip-rule="evenodd"
+                          ></path>
+                        </svg>
+                      </button>
+                    {/if}
                   </div>
-                  <FormError errors="{form_errors}" key="supplier" />
+                  <FormError errors={form_errors} key="supplier" />
                 </div>
               {/if}
 
@@ -295,34 +397,34 @@ async function handleSubmit() {
                 <label for="date" class="label"> {$_('Date')} </label>
                 <div class="mt-1">
                   <!-- <input type="date" bind:value="{payment.date}" name="date" id="date" class="input" /> -->
-                  <SveltyPicker inputClasses="input" format="yyyy-mm-dd" bind:value="{payment.date}" />
+                  <SveltyPicker inputClasses="input" format="yyyy-mm-dd" bind:value={payment.date} />
                 </div>
-                <FormError errors="{form_errors}" key="date" />
+                <FormError errors={form_errors} key="date" />
               </div>
 
               <div class="sm:col-span-3">
                 <label for="reference" class="label"> {$_('Reference')} </label>
                 <div class="mt-1">
-                  <input type="text" bind:value="{payment.reference}" name="reference" id="reference" class="input" />
+                  <input type="text" bind:value={payment.reference} name="reference" id="reference" class="input" />
                 </div>
-                <FormError errors="{form_errors}" key="reference" />
+                <FormError errors={form_errors} key="reference" />
               </div>
 
               <div class="sm:col-span-3">
                 <label for="amount" class="label"> {$_('Amount')} </label>
                 <div class="mt-1">
-                  <input type="number" step="0.01" bind:value="{payment.amount}" name="amount" id="amount" class="input" />
+                  <input type="number" step="0.01" bind:value={payment.amount} name="amount" id="amount" class="input" />
                 </div>
                 {#if balance}
                   {#if balance > 0}
-                    <div transition:fly|global="{{ duration: 100, y: -25 }}" class="text-sm text-yellow-500">
+                    <div transition:fly|global={{ duration: 100, y: -25 }} class="text-sm text-yellow-500">
                       {$_('Due Amount: {{x}}', { x: format_number(balance) })}
                       {#if old_payment && payment.id}
                         + {format_number(old_payment.amount)}
                       {/if}
                     </div>
                   {:else}
-                    <div transition:fly|global="{{ duration: 100, y: -25 }}" class="text-sm text-green-500">
+                    <div transition:fly|global={{ duration: 100, y: -25 }} class="text-sm text-green-500">
                       {$_('Advance Amount: {{x}}', { x: format_number(balance) })}
                       {#if old_payment && payment.id}
                         - {format_number(old_payment.amount)}
@@ -330,7 +432,7 @@ async function handleSubmit() {
                     </div>
                   {/if}
                 {/if}
-                <FormError errors="{form_errors}" key="amount" />
+                <FormError errors={form_errors} key="amount" />
               </div>
 
               <div class="sm:col-span-3">
@@ -341,9 +443,9 @@ async function handleSubmit() {
                     <option value="{payment_method}">{payment_method}</option>
                   {/each}
                 </select> -->
-                  <Select id="method" bind:value="{payment.method}" suggestions="{[...$_app_settings.payment_methods, 'Gift Card']}" />
+                  <Select id="method" bind:value={payment.method} suggestions={[...$_app_settings.payment_methods, 'Gift Card']} />
                 </div>
-                <FormError errors="{form_errors}" key="method" />
+                <FormError errors={form_errors} key="method" />
               </div>
 
               {#if payment.method == 'Gift Card'}
@@ -357,22 +459,23 @@ async function handleSubmit() {
                       name="card_number"
                       inputmode="numeric"
                       pattern="[-+]?[0-9]*[.,]?[0-9]+"
-                      bind:value="{payment.card_number}"
-                      on:change="{() => giftcardNumberUpdated()}" />
+                      bind:value={payment.card_number}
+                      on:change={() => giftcardNumberUpdated()}
+                    />
                   </div>
                   {#if gift_card}
                     <span class="text-sm">{$_('Balance')}: {format_number(gift_card.balance)}</span>
                   {/if}
-                  <FormError errors="{form_errors}" key="card_number" />
+                  <FormError errors={form_errors} key="card_number" />
                 </div>
               {/if}
 
               <div class="sm:col-span-6">
                 <label for="note" class="label"> {$_('Note')} </label>
                 <div class="mt-1">
-                  <textarea rows="3" bind:value="{payment.note}" name="note" id="note" class="input"></textarea>
+                  <textarea rows="3" bind:value={payment.note} name="note" id="note" class="input"></textarea>
                 </div>
-                <FormError errors="{form_errors}" key="note" />
+                <FormError errors={form_errors} key="note" />
               </div>
             </div>
           </div>
@@ -380,7 +483,7 @@ async function handleSubmit() {
 
         <div class="-mx-6 py-4 px-6">
           <div class="flex justify-end">
-            <button type="button" class="btn-secondary" on:click="{close}"> {$_('Cancel')} </button>
+            <button type="button" class="btn-secondary" on:click={close}> {$_('Cancel')} </button>
             <button type="submit" class="ltr:ml-3 rtl:mr-3 btn-default"> {$_('Save')} </button>
           </div>
         </div>
@@ -388,3 +491,15 @@ async function handleSubmit() {
     {/if}
   </div>
 </div>
+
+{#if addCustomer}
+  <Modal on:close={() => (addCustomer = false)} maxWidth="max-w-2xl" closeable={false} backdrop={false}>
+    <CustomerForm customer={newCustomer} on:done={customerAdded} on:close={() => (addCustomer = false)} />
+  </Modal>
+{/if}
+
+{#if addSupplier}
+  <Modal on:close={() => (addSupplier = false)} maxWidth="max-w-2xl" closeable={false} backdrop={false}>
+    <SupplierForm supplier={newSupplier} on:done={supplierAdded} on:close={() => (addSupplier = false)} />
+  </Modal>
+{/if}

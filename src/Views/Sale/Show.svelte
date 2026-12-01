@@ -67,27 +67,30 @@ function print() {
           <h3 class="text-lg leading-6 font-medium">
             {$_('Sale')} ({sale.reference || ''})
           </h3>
-          <p class="mt-1 max-w-2xl text-sm text-dark-500">
+          <p class="mt-1 max-w-2xl text-sm text-dark-500 dark:text-dark-400">
             {$_('Please review the sale details below.')}
           </p>
         </div>
         <div class="flex absolute top-0 ltr:right-0 rtl:left-0 pt-4 ltr:pr-4 rtl:pl-4 items-center gap-2">
           <button
             type="button"
-            on:click="{() => print()}"
-            class="print:hidden bg-white dark:bg-dark-900 rounded-md text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-500">
+            on:click={() => print()}
+            class="print:hidden bg-white dark:bg-dark-900 rounded-md text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-500"
+          >
             <span class="sr-only">{$_('Print')}</span>
             <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 20 20" fill="currentColor">
               <path
                 fill-rule="evenodd"
                 d="M5 4v3H4a2 2 0 00-2 2v3a2 2 0 002 2h1v2a2 2 0 002 2h6a2 2 0 002-2v-2h1a2 2 0 002-2V9a2 2 0 00-2-2h-1V4a2 2 0 00-2-2H7a2 2 0 00-2 2zm8 0H7v3h6V4zm0 8H7v4h6v-4z"
-                clip-rule="evenodd"></path>
+                clip-rule="evenodd"
+              ></path>
             </svg>
           </button>
           <button
             type="button"
-            on:click="{close}"
-            class="print:hidden bg-white dark:bg-dark-900 rounded-md text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-500">
+            on:click={close}
+            class="print:hidden bg-white dark:bg-dark-900 rounded-md text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-500"
+          >
             <span class="sr-only">{$_('Close')}</span>
             <svg
               class="h-6 w-6"
@@ -95,7 +98,8 @@ function print() {
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
-              aria-hidden="true">
+              aria-hidden="true"
+            >
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
             </svg>
           </button>
@@ -104,16 +108,13 @@ function print() {
       <div class="bg-dark-50 dark:bg-dark-800 print:dark:bg-white border-t border-dark-200 dark:border-dark-700 print:border-0">
         {#if $_app_settings.header_image}
           <div class="header_image">
-            <img
-              src="{URL.createObjectURL($_app_settings.header_image)}"
-              alt="{$_app_settings.company}"
-              class="max-h-[151px] w-full mx-auto" />
+            <img src={URL.createObjectURL($_app_settings.header_image)} alt={$_app_settings.company} class="max-h-[151px] w-full mx-auto" />
           </div>
         {:else}
           <div class="flex items-start justify-between gap-6 px-4 sm:px-6 py-2 border-b dark:border-dark-700">
             <div class="logo">
               {#if $_app_settings.logo}
-                <img src="{URL.createObjectURL($_app_settings.logo)}" alt="{$_app_settings.company}" class="max-h-full max-w-full" />
+                <img src={URL.createObjectURL($_app_settings.logo)} alt={$_app_settings.company} class="max-h-full max-w-full" />
               {/if}
             </div>
             <div class="flex-1 max-w-xs ltr:text-right rtl:text-left text-sm">
@@ -128,7 +129,7 @@ function print() {
                 {/if}
                 {#if $_app_settings.tax_number}
                   <li>
-                    {$_('Tax no.')}: <strong>{$_app_settings.tax_number}</strong>
+                    {$_('Tax No.')}: <strong>{$_app_settings.tax_number}</strong>
                   </li>
                 {/if}
                 <li>
@@ -169,7 +170,7 @@ function print() {
           </div>
           <div class="">
             <div id="qr-container" class="h-[100px] w-[100px] rounded-sm overflow-hidden bg-white">
-              <img src="{qrcode_text}" alt="" class="mx-w-full max-h-full" />
+              <img src={qrcode_text} alt="" class="mx-w-full max-h-full" />
             </div>
             <!-- <div class="flex dark:hidden print:hidden print:dark:hidden w-full items-center justify-between gap-4">
               <QRcode value="{qrcode_text}" size="{96}" color="#404040" background="#FAFAFA" />
@@ -185,7 +186,8 @@ function print() {
 
         {#if sale.status != 'Completed'}
           <div
-            class="rounded-md bg-yellow-50 dark:bg-yellow-900 print:border print:border-yellow-500 print:dark:border print:dark:border-yellow-500 print:dark:bg-yellow-50 p-4 mt-4 mx-4 sm:mx-6">
+            class="rounded-md bg-yellow-50 dark:bg-yellow-900 print:border print:border-yellow-500 print:dark:border print:dark:border-yellow-500 print:dark:bg-yellow-50 p-4 mt-4 mx-4 sm:mx-6"
+          >
             <div class="flex">
               <div class="shrink-0">
                 <svg
@@ -193,11 +195,13 @@ function print() {
                   xmlns="http://www.w3.org/2000/svg"
                   viewBox="0 0 20 20"
                   fill="currentColor"
-                  aria-hidden="true">
+                  aria-hidden="true"
+                >
                   <path
                     fill-rule="evenodd"
                     d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z"
-                    clip-rule="evenodd"></path>
+                    clip-rule="evenodd"
+                  ></path>
                 </svg>
               </div>
               <div class="ml-3">
@@ -260,7 +264,7 @@ function print() {
                           {#if item.items && item.items.length}
                             {#each item.items as ci, cii}
                               <div>
-                                <span class="text-dark-500">{cii + 1}.</span>
+                                <span class="text-dark-500 dark:text-dark-400">{cii + 1}.</span>
                                 {ci.name}
                                 <span class="text-dark-500 text-xs">&rarr;</span>
                                 {format_quantity(ci.quantity * item.base_quantity)}
@@ -284,7 +288,8 @@ function print() {
                     {/each}
                   </tbody>
                   <tfoot
-                    class="stripe divide-y divide-dark-200 dark:divide-dark-700 text-dark-900 print:dark:text-black dark:text-dark-100">
+                    class="stripe divide-y divide-dark-200 dark:divide-dark-700 text-dark-900 print:dark:text-black dark:text-dark-100"
+                  >
                     <tr>
                       <td colspan="4" class="px-4 py-2 font-medium text-dark-900 print:dark:text-black dark:text-dark-100">
                         {$_('Total')}
@@ -345,7 +350,8 @@ function print() {
                         <th
                           scope="col"
                           colspan="5"
-                          class="px-4 py-2 ltr:text-left rtl:text-right text-xs font-medium uppercase tracking-wider">
+                          class="px-4 py-2 ltr:text-left rtl:text-right text-xs font-medium uppercase tracking-wider"
+                        >
                           {$_('Tax Summary')}
                         </th>
                       </tr>

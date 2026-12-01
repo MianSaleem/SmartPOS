@@ -87,12 +87,15 @@ async function close() {
   {#if !loading && order}
     <div id="topView" class="relative z-20 text-sm bg-dark-100 dark:bg-dark-900">
       <div class="flex items-start justify-between gap-6">
-        <div class="px-2 pt-2 pb-1 flex rounded-md">Date: {format_date(order.date)}</div>
-        <div class="px-2 pt-2 pb-1 flex rounded-md">Reference: {order.order_ref}</div>
+        <div class="px-2 pt-2 pb-1 flex rounded-md">{$_('Date')}: {format_date(order.date)}</div>
+        <div class="px-2 pt-2 pb-1 flex rounded-md">{$_('Reference')}: {order.order_ref}</div>
       </div>
 
-      <div class="px-2 py-1 flex rounded-md">Customer: {customer ? customer.name : ''}</div>
-      <div class="px-2 pt-1 pb-2 flex rounded-md">Serving by: {user ? user.name : ''}</div>
+      <div class="px-2 py-1 flex flex-wrap gap-x-1 rounded-md">
+        {$_('Customer')}: <span class="font-medium">{customer?.name || ''}</span>
+        {#if customer?.company}<span class="text-dark-500 dark:text-dark-400">({customer.company})</span>{/if}
+      </div>
+      <div class="px-2 pt-1 pb-2 flex rounded-md">{$_('Serving by')}: {user ? user.name : ''}</div>
     </div>
     <div bind:this={itemDiv} class="overflow-y-auto bg-white dark:bg-dark-800">
       <div class="relative w-full border-t border-b dark:border-dark-700">
@@ -124,7 +127,9 @@ async function close() {
               </div>
             {/each}
           {:else}
-            <h1 class="w-full bg-white dark:bg-dark-800 text-center px-4 py-8 -mb-px text-lg font-extralight text-dark-500">
+            <h1
+              class="w-full bg-white dark:bg-dark-800 text-center px-4 py-8 -mb-px text-lg font-extralight text-dark-500 dark:text-dark-400"
+            >
               {$_('Order is empty!')}<br />
               {$_('Please add at least one item.')}
             </h1>
@@ -154,7 +159,7 @@ async function close() {
     </div>
   {:else}
     <div class="w-full h-full flex flex-col items-center justify-center">
-      <h1 class="text-xl font-extralight text-dark-500">{$_('Waiting')}...</h1>
+      <h1 class="text-xl font-extralight text-dark-500 dark:text-dark-400">{$_('Waiting')}...</h1>
     </div>
   {/if}
 </div>

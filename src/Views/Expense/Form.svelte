@@ -3,6 +3,8 @@ import { ulid } from 'ulid';
 import dayjs from 'dayjs';
 import SveltyPicker from 'svelty-picker';
 import { validate } from 'class-validator';
+import { notifyUnshownErrors } from '@helpers/formErrors';
+import { Expense } from '@models/Expense';
 import { replace } from 'svelte-spa-router';
 import { createEventDispatcher, onMount } from 'svelte';
 
@@ -66,7 +68,8 @@ async function handleSubmit() {
   if (!expense.reference) {
     expense.reference = ulid();
   }
-  form_errors = await validate(expense).then(errors => {
+  // class-validator only validates class instances; stored records are plain objects (see Category/Form)
+  form_errors = await validate(Object.assign(new Expense(), expense)).then(errors => {
     form_errors = {};
     if (errors.length > 0) {
       errors.map(
@@ -79,6 +82,7 @@ async function handleSubmit() {
     }
     return form_errors;
   });
+  await notifyUnshownErrors(form_errors);
 
   if (!Object.keys(form_errors).length) {
     let res = expense.id ? await _expense.$update(expense.id, expense) : await _expense.$create(expense);
@@ -101,8 +105,9 @@ async function handleSubmit() {
     </h1>
     <button
       type="button"
-      on:click="{close}"
-      class="bg-white dark:bg-dark-900 rounded-md text-dark-400 hover:text-dark-500 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-500">
+      on:click={close}
+      class="bg-white dark:bg-dark-900 rounded-md text-dark-400 hover:text-dark-500 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-500"
+    >
       <span class="sr-only">{$_('Close')}</span>
       <svg class="h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
@@ -111,11 +116,8 @@ async function handleSubmit() {
   </div>
 
   <div class="pt-4 px-4 sm:px-6">
-    <form
-      on:submit|preventDefault="{handleSubmit}"
-      autocomplete="off"
-      class="space-y-6 divide-y divide-dark-200 dark:divide-dark-700">
-      <div class="space-y-6 divide-y divide-dark-200 dark:divide-dark-700">
+    <form on:submit|preventDefault={handleSubmit} autocomplete="off" class="divide-y divide-dark-200 dark:divide-dark-700">
+      <div class="pb-6 divide-y divide-dark-200 dark:divide-dark-700">
         <div>
           <p class="mt-1 text-sm">{$_('Please fill the form to add new expense.')}</p>
 
@@ -124,25 +126,25 @@ async function handleSubmit() {
               <label for="date" class="label"> {$_('Date')} </label>
               <div class="mt-1">
                 <!-- <input type="date" bind:value="{expense.date}" name="date" id="date" class="input" /> -->
-                <SveltyPicker inputClasses="input" format="yyyy-mm-dd" bind:value="{expense.date}" />
+                <SveltyPicker inputClasses="input" format="yyyy-mm-dd" bind:value={expense.date} />
               </div>
-              <FormError errors="{form_errors}" key="date" />
+              <FormError errors={form_errors} key="date" />
             </div>
 
             <div class="sm:col-span-3">
               <label for="reference" class="label"> {$_('Reference')} </label>
               <div class="mt-1">
-                <input type="text" bind:value="{expense.reference}" name="reference" id="reference" class="input" />
+                <input type="text" bind:value={expense.reference} name="reference" id="reference" class="input" />
               </div>
-              <FormError errors="{form_errors}" key="reference" />
+              <FormError errors={form_errors} key="reference" />
             </div>
 
             <div class="sm:col-span-6">
               <label for="amount" class="label"> {$_('Amount')} </label>
               <div class="mt-1">
-                <input type="number" step="0.01" bind:value="{expense.amount}" name="amount" id="amount" class="input" />
+                <input type="number" step="0.01" bind:value={expense.amount} name="amount" id="amount" class="input" />
               </div>
-              <FormError errors="{form_errors}" key="amount" />
+              <FormError errors={form_errors} key="amount" />
             </div>
 
             <!-- <div class="sm:col-span-3">
@@ -156,17 +158,17 @@ async function handleSubmit() {
             <div class="sm:col-span-3">
               <label for="company" class="label"> {$_('Company')} </label>
               <div class="mt-1">
-                <input type="text" bind:value="{expense.company}" name="company" id="company" class="input" />
+                <input type="text" bind:value={expense.company} name="company" id="company" class="input" />
               </div>
-              <FormError errors="{form_errors}" key="company" />
+              <FormError errors={form_errors} key="company" />
             </div>
 
             <div class="sm:col-span-3">
               <label for="tax_number" class="label"> {$_('Tax Number')} </label>
               <div class="mt-1">
-                <input type="text" bind:value="{expense.tax_number}" name="tax_number" id="tax_number" class="input" />
+                <input type="text" bind:value={expense.tax_number} name="tax_number" id="tax_number" class="input" />
               </div>
-              <FormError errors="{form_errors}" key="tax_number" />
+              <FormError errors={form_errors} key="tax_number" />
             </div>
 
             {#if expense.tax_number}
@@ -178,20 +180,21 @@ async function handleSubmit() {
                     valueKey="id"
                     placeholder=""
                     labelKey="name"
-                    multiple="{true}"
-                    clearable="{false}"
-                    searchable="{false}"
-                    suggestions="{taxes}"
-                    bind:value="{expense.taxes}" />
+                    multiple={true}
+                    clearable={false}
+                    searchable={false}
+                    suggestions={taxes}
+                    bind:value={expense.taxes}
+                  />
                 </div>
               </div>
 
               <div class="sm:col-span-2">
                 <label for="tax_method" class="label"> {$_('Tax Method')} </label>
                 <div class="mt-1">
-                  <Select placeholder="" id="tax_method" bind:value="{expense.tax_method}" suggestions="{['Inclusive', 'Exclusive']}" />
+                  <Select placeholder="" id="tax_method" bind:value={expense.tax_method} suggestions={['Inclusive', 'Exclusive']} />
                 </div>
-                <FormError errors="{form_errors}" key="tax_method" />
+                <FormError errors={form_errors} key="tax_method" />
               </div>
 
               <div class="sm:col-span-6 font-mono text-sm">
@@ -204,9 +207,9 @@ async function handleSubmit() {
             <div class="sm:col-span-6">
               <label for="note" class="label"> {$_('Note')} </label>
               <div class="mt-1">
-                <textarea rows="3" bind:value="{expense.note}" name="note" id="note" class="input"></textarea>
+                <textarea rows="3" bind:value={expense.note} name="note" id="note" class="input"></textarea>
               </div>
-              <FormError errors="{form_errors}" key="note" />
+              <FormError errors={form_errors} key="note" />
             </div>
           </div>
         </div>
@@ -214,7 +217,7 @@ async function handleSubmit() {
 
       <div class="-mx-6 py-4 px-6">
         <div class="flex justify-end">
-          <button type="button" class="btn-secondary" on:click="{close}"> {$_('Cancel')} </button>
+          <button type="button" class="btn-secondary" on:click={close}> {$_('Cancel')} </button>
           <button type="submit" class="ltr:ml-3 rtl:mr-3 btn-default"> {$_('Save')} </button>
         </div>
       </div>

@@ -222,33 +222,37 @@ async function printNow() {
       {#if type == 'Receipt'}
         <button
           type="button"
-          on:click="{() => openCashDrawer()}"
-          class="print:hidden bg-white dark:bg-dark-900 rounded-md text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-500">
-          <!-- <span class="sr-only">{$_('Open Cash Drawer')}</span> -->
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 20 20"
-            ><path
+          on:click={() => openCashDrawer()}
+          class="print:hidden bg-white dark:bg-dark-900 rounded-md text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-500"
+        >
+          <span class="sr-only">{$_('Open Cash Drawer')}</span>
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 20 20">
+            <path
               fill="currentColor"
               d="M7.16 3a2 2 0 0 0-1.736 1.008l-1.16 2.03A2 2 0 0 0 4 7.032V9a1 1 0 0 0 1 1h.071l-.716 2.007A1.5 1.5 0 0 0 3 13.5v2A1.5 1.5 0 0 0 4.5 17h11a1.5 1.5 0 0 0 1.5-1.5v-2a1.5 1.5 0 0 0-1.355-1.493L14.93 10H15a1 1 0 0 0 1-1V7.031a2 2 0 0 0-.264-.992l-1.16-2.031A2 2 0 0 0 12.839 3zm7.412 6l-.715-2H15v2zm-1.777-2l1.786 5H5.419l1.786-5zM6.143 7l-.714 2H5V7zM8.5 14h3a.5.5 0 0 1 0 1h-3a.5.5 0 0 1 0-1"
-            ></path
-            ></svg>
+            ></path>
+          </svg>
         </button>
       {/if}
       <button
         type="button"
-        on:click="{() => printNow()}"
-        class="print:hidden bg-white dark:bg-dark-900 rounded-md text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-500">
+        on:click={() => printNow()}
+        class="print:hidden bg-white dark:bg-dark-900 rounded-md text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-500"
+      >
         <span class="sr-only">{$_('Print')}</span>
         <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 20 20" fill="currentColor">
           <path
             fill-rule="evenodd"
             d="M5 4v3H4a2 2 0 00-2 2v3a2 2 0 002 2h1v2a2 2 0 002 2h6a2 2 0 002-2v-2h1a2 2 0 002-2V9a2 2 0 00-2-2h-1V4a2 2 0 00-2-2H7a2 2 0 00-2 2zm8 0H7v3h6V4zm0 8H7v4h6v-4z"
-            clip-rule="evenodd"></path>
+            clip-rule="evenodd"
+          ></path>
         </svg>
       </button>
       <button
         type="button"
-        on:click="{() => close()}"
-        class="print:hidden bg-white dark:bg-dark-900 rounded-md text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-500">
+        on:click={() => close()}
+        class="print:hidden bg-white dark:bg-dark-900 rounded-md text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-500"
+      >
         <span class="sr-only">{$_('Close')}</span>
         <svg class="h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
@@ -262,7 +266,7 @@ async function printNow() {
       <div class="px-6 mt-4 mb-2 max-w-xs mx-auto print:mt-0">
         {#if $_app_settings.logo}
           <div class="h-16 text-center mb-6" style="max-width: 300px;">
-            <img src="{URL.createObjectURL($_app_settings.logo)}" alt="{$_app_settings.company}" class="max-h-full mx-auto" />
+            <img src={URL.createObjectURL($_app_settings.logo)} alt={$_app_settings.company} class="max-h-full mx-auto" />
           </div>
         {/if}
         <div class="text-center">
@@ -272,7 +276,7 @@ async function printNow() {
               <li class="text-xs">{$_('Reg.')}: {$_app_settings.company_no}</li>
             {/if}
             {#if $_app_settings.tax_number}
-              <li class="text-xs">{$_('Tax no.')}: {$_app_settings.tax_number}</li>
+              <li class="text-xs">{$_('Tax No.')}: {$_app_settings.tax_number}</li>
             {/if}
             <li>{$_app_settings.email}</li>
             <li>{$_app_settings.phone}</li>
@@ -369,7 +373,7 @@ async function printNow() {
     {#if type == 'Receipt'}
       <div class="flex items-center justify-center mb-6">
         <div id="qr-container" class="h-[100px] w-[100px] rounded-sm overflow-hidden bg-white">
-          <img src="{qrcode_text}" alt="" class="mx-w-full max-h-full" />
+          <img src={qrcode_text} alt="" class="mx-w-full max-h-full" />
         </div>
       </div>
     {/if}

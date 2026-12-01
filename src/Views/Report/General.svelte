@@ -80,7 +80,7 @@ function print() {
   <title>{$_('Tax & Total')} - {window.app_title}</title>
 </svelte:head>
 
-<div in:fly|global="{{ duration: 200, y: 25, delay: 100 }}" out:fly|global="{{ duration: 100, y: 25 }}" class="page">
+<div in:fly|global={{ duration: 200, y: 25, delay: 100 }} out:fly|global={{ duration: 100, y: 25 }} class="page">
   <div class="border-b border-dark-200 dark:border-dark-700 px-4 py-2 block sm:flex items-center justify-between sm:px-6">
     <div class="flex-1 min-w-0">
       <h1 class="text-lg font-medium leading-6 sm:truncate">
@@ -91,17 +91,19 @@ function print() {
     <div class="flex justify-center ml-auto mt-2 sm:mt-0 sm:ml-4 print:hidden print:dark:hidden">
       <button
         type="button"
-        on:click="{() => print()}"
-        class="rounded-md text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-indigo-500 p-2">
+        on:click={() => print()}
+        class="rounded-md text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-indigo-500 p-2"
+      >
         <span class="sr-only">{$_('Print')}</span>
         <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 20 20" fill="currentColor">
           <path
             fill-rule="evenodd"
             d="M5 4v3H4a2 2 0 00-2 2v3a2 2 0 002 2h1v2a2 2 0 002 2h6a2 2 0 002-2v-2h1a2 2 0 002-2V9a2 2 0 00-2-2h-1V4a2 2 0 00-2-2H7a2 2 0 00-2 2zm8 0H7v3h6V4zm0 8H7v4h6v-4z"
-            clip-rule="evenodd"></path>
+            clip-rule="evenodd"
+          ></path>
         </svg>
       </button>
-      <button on:click="{() => (form = true)}" class="order-0 btn-default sm:order-1 ltr:sm:ml-3 rtl:sm:mr-3">
+      <button on:click={() => (form = true)} class="order-0 btn-default sm:order-1 ltr:sm:ml-3 rtl:sm:mr-3">
         {$_('Customize')}
       </button>
     </div>
@@ -117,13 +119,15 @@ function print() {
             <a
               use:link
               href="/reports/sales?start_date={sdate}&end_date={edate}"
-              class="w-28 h-28 flex items-center justify-center bg-indigo-500 shrink-0 mx-auto rounded-full">
+              class="w-28 h-28 flex items-center justify-center bg-indigo-500 shrink-0 mx-auto rounded-full"
+            >
               <svg
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
                 xmlns="http://www.w3.org/2000/svg"
-                class="w-16 h-16 shrink-0 mx-auto rounded-full text-white">
+                class="w-16 h-16 shrink-0 mx-auto rounded-full text-white"
+              >
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
               </svg>
             </a>
@@ -147,13 +151,15 @@ function print() {
             <a
               use:link
               href="/reports/purchases?start_date={sdate}&end_date={edate}"
-              class="w-28 h-28 flex items-center justify-center bg-yellow-500 shrink-0 mx-auto rounded-full">
+              class="w-28 h-28 flex items-center justify-center bg-yellow-500 shrink-0 mx-auto rounded-full"
+            >
               <svg
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
                 xmlns="http://www.w3.org/2000/svg"
-                class="w-16 h-16 shrink-0 mx-auto rounded-full text-white">
+                class="w-16 h-16 shrink-0 mx-auto rounded-full text-white"
+              >
                 <path
                   stroke-linecap="round"
                   stroke-linejoin="round"
@@ -182,13 +188,15 @@ function print() {
             <a
               use:link
               href="/reports/expenses?start_date={sdate}&end_date={edate}"
-              class="w-28 h-28 flex items-center justify-center bg-purple-500 shrink-0 mx-auto rounded-full">
+              class="w-28 h-28 flex items-center justify-center bg-purple-500 shrink-0 mx-auto rounded-full"
+            >
               <svg
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
                 xmlns="http://www.w3.org/2000/svg"
-                class="w-16 h-16 shrink-0 mx-auto rounded-full text-white">
+                class="w-16 h-16 shrink-0 mx-auto rounded-full text-white"
+              >
                 <path
                   stroke-linecap="round"
                   stroke-linejoin="round"
@@ -217,13 +225,15 @@ function print() {
             <a
               use:link
               href="/reports/payments?start_date={sdate}&end_date={edate}"
-              class="w-28 h-28 flex items-center justify-center bg-green-500 shrink-0 mx-auto rounded-full">
+              class="w-28 h-28 flex items-center justify-center bg-green-500 shrink-0 mx-auto rounded-full"
+            >
               <svg
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
                 xmlns="http://www.w3.org/2000/svg"
-                class="w-16 h-16 shrink-0 mx-auto rounded-full text-white">
+                class="w-16 h-16 shrink-0 mx-auto rounded-full text-white"
+              >
                 <path
                   stroke-linecap="round"
                   stroke-linejoin="round"
@@ -252,16 +262,19 @@ function print() {
             <a
               use:link
               href="/reports/keepings?start_date={sdate}&end_date={edate}&type=Return Sale"
-              class="w-28 h-28 flex items-center justify-center bg-pink-500 shrink-0 mx-auto rounded-full">
+              class="w-28 h-28 flex items-center justify-center bg-pink-500 shrink-0 mx-auto rounded-full"
+            >
               <svg
                 fill="currentColor"
                 viewBox="0 0 20 20"
                 xmlns="http://www.w3.org/2000/svg"
-                class="w-16 h-16 shrink-0 mx-auto rounded-full text-white">
+                class="w-16 h-16 shrink-0 mx-auto rounded-full text-white"
+              >
                 <path
                   fill-rule="evenodd"
                   d="M5 2a1 1 0 011 1v1h1a1 1 0 010 2H6v1a1 1 0 01-2 0V6H3a1 1 0 010-2h1V3a1 1 0 011-1zm0 10a1 1 0 011 1v1h1a1 1 0 110 2H6v1a1 1 0 11-2 0v-1H3a1 1 0 110-2h1v-1a1 1 0 011-1zM12 2a1 1 0 01.967.744L14.146 7.2 17.5 9.134a1 1 0 010 1.732l-3.354 1.935-1.18 4.455a1 1 0 01-1.933 0L9.854 12.8 6.5 10.866a1 1 0 010-1.732l3.354-1.935 1.18-4.455A1 1 0 0112 2z"
-                  clip-rule="evenodd"></path>
+                  clip-rule="evenodd"
+                ></path>
               </svg>
             </a>
             <h3 class="my-6 font-bold">
@@ -284,16 +297,19 @@ function print() {
             <a
               use:link
               href="/reports/keepings?start_date={sdate}&end_date={edate}&type=Return Purchase"
-              class="w-28 h-28 flex items-center justify-center bg-pink-500 shrink-0 mx-auto rounded-full">
+              class="w-28 h-28 flex items-center justify-center bg-pink-500 shrink-0 mx-auto rounded-full"
+            >
               <svg
                 fill="currentColor"
                 viewBox="0 0 20 20"
                 xmlns="http://www.w3.org/2000/svg"
-                class="w-16 h-16 shrink-0 mx-auto rounded-full text-white">
+                class="w-16 h-16 shrink-0 mx-auto rounded-full text-white"
+              >
                 <path
                   fill-rule="evenodd"
                   d="M5 2a1 1 0 011 1v1h1a1 1 0 010 2H6v1a1 1 0 01-2 0V6H3a1 1 0 010-2h1V3a1 1 0 011-1zm0 10a1 1 0 011 1v1h1a1 1 0 110 2H6v1a1 1 0 11-2 0v-1H3a1 1 0 110-2h1v-1a1 1 0 011-1zM12 2a1 1 0 01.967.744L14.146 7.2 17.5 9.134a1 1 0 010 1.732l-3.354 1.935-1.18 4.455a1 1 0 01-1.933 0L9.854 12.8 6.5 10.866a1 1 0 010-1.732l3.354-1.935 1.18-4.455A1 1 0 0112 2z"
-                  clip-rule="evenodd"></path>
+                  clip-rule="evenodd"
+                ></path>
               </svg>
             </a>
             <h3 class="my-6 font-bold">
@@ -316,16 +332,19 @@ function print() {
             <a
               use:link
               href="/reports/keepings?start_date={sdate}&end_date={edate}&type=Damage Stock"
-              class="w-28 h-28 flex items-center justify-center bg-red-500 shrink-0 mx-auto rounded-full">
+              class="w-28 h-28 flex items-center justify-center bg-red-500 shrink-0 mx-auto rounded-full"
+            >
               <svg
                 fill="currentColor"
                 viewBox="0 0 20 20"
                 xmlns="http://www.w3.org/2000/svg"
-                class="w-16 h-16 shrink-0 mx-auto rounded-full text-white">
+                class="w-16 h-16 shrink-0 mx-auto rounded-full text-white"
+              >
                 <path
                   fill-rule="evenodd"
                   d="M5 2a1 1 0 011 1v1h1a1 1 0 010 2H6v1a1 1 0 01-2 0V6H3a1 1 0 010-2h1V3a1 1 0 011-1zm0 10a1 1 0 011 1v1h1a1 1 0 110 2H6v1a1 1 0 11-2 0v-1H3a1 1 0 110-2h1v-1a1 1 0 011-1zM12 2a1 1 0 01.967.744L14.146 7.2 17.5 9.134a1 1 0 010 1.732l-3.354 1.935-1.18 4.455a1 1 0 01-1.933 0L9.854 12.8 6.5 10.866a1 1 0 010-1.732l3.354-1.935 1.18-4.455A1 1 0 0112 2z"
-                  clip-rule="evenodd"></path>
+                  clip-rule="evenodd"
+                ></path>
               </svg>
             </a>
             <h3 class="my-6 font-bold">
@@ -348,16 +367,19 @@ function print() {
             <a
               use:link
               href="/reports/keepings?start_date={sdate}&end_date={edate}&type=Expired Stock"
-              class="w-28 h-28 flex items-center justify-center bg-red-500 shrink-0 mx-auto rounded-full">
+              class="w-28 h-28 flex items-center justify-center bg-red-500 shrink-0 mx-auto rounded-full"
+            >
               <svg
                 fill="currentColor"
                 viewBox="0 0 20 20"
                 xmlns="http://www.w3.org/2000/svg"
-                class="w-16 h-16 shrink-0 mx-auto rounded-full text-white">
+                class="w-16 h-16 shrink-0 mx-auto rounded-full text-white"
+              >
                 <path
                   fill-rule="evenodd"
                   d="M5 2a1 1 0 011 1v1h1a1 1 0 010 2H6v1a1 1 0 01-2 0V6H3a1 1 0 010-2h1V3a1 1 0 011-1zm0 10a1 1 0 011 1v1h1a1 1 0 110 2H6v1a1 1 0 11-2 0v-1H3a1 1 0 110-2h1v-1a1 1 0 011-1zM12 2a1 1 0 01.967.744L14.146 7.2 17.5 9.134a1 1 0 010 1.732l-3.354 1.935-1.18 4.455a1 1 0 01-1.933 0L9.854 12.8 6.5 10.866a1 1 0 010-1.732l3.354-1.935 1.18-4.455A1 1 0 0112 2z"
-                  clip-rule="evenodd"></path>
+                  clip-rule="evenodd"
+                ></path>
               </svg>
             </a>
             <h3 class="my-6 font-bold">
@@ -380,16 +402,19 @@ function print() {
             <a
               use:link
               href="/reports/keepings?start_date={sdate}&end_date={edate}&type=Found Unknown"
-              class="w-28 h-28 flex items-center justify-center bg-teal-500 shrink-0 mx-auto rounded-full">
+              class="w-28 h-28 flex items-center justify-center bg-teal-500 shrink-0 mx-auto rounded-full"
+            >
               <svg
                 fill="currentColor"
                 viewBox="0 0 20 20"
                 xmlns="http://www.w3.org/2000/svg"
-                class="w-16 h-16 shrink-0 mx-auto rounded-full text-white">
+                class="w-16 h-16 shrink-0 mx-auto rounded-full text-white"
+              >
                 <path
                   fill-rule="evenodd"
                   d="M5 2a1 1 0 011 1v1h1a1 1 0 010 2H6v1a1 1 0 01-2 0V6H3a1 1 0 010-2h1V3a1 1 0 011-1zm0 10a1 1 0 011 1v1h1a1 1 0 110 2H6v1a1 1 0 11-2 0v-1H3a1 1 0 110-2h1v-1a1 1 0 011-1zM12 2a1 1 0 01.967.744L14.146 7.2 17.5 9.134a1 1 0 010 1.732l-3.354 1.935-1.18 4.455a1 1 0 01-1.933 0L9.854 12.8 6.5 10.866a1 1 0 010-1.732l3.354-1.935 1.18-4.455A1 1 0 0112 2z"
-                  clip-rule="evenodd"></path>
+                  clip-rule="evenodd"
+                ></path>
               </svg>
             </a>
             <h3 class="my-6 font-bold">
@@ -413,17 +438,18 @@ function print() {
 </div>
 
 {#if form}
-  <Modal on:close="{() => (form = false)}" closeable="{false}" maxWidth="max-w-xl">
+  <Modal on:close={() => (form = false)} closeable={false} maxWidth="max-w-xl">
     <div class="print:hidden flex items-start justify-between -mx-6 -mt-6 mb-4 px-4 py-5 sm:px-6 border-b dark:border-dark-700">
       <div>
         <h3 class="text-lg leading-6 font-medium">{$_('Report Form')}</h3>
-        <p class="mt-1 max-w-2xl text-sm text-dark-500">{$_('Please fill the form to customize report.')}</p>
+        <p class="mt-1 max-w-2xl text-sm text-dark-500 dark:text-dark-400">{$_('Please fill the form to customize report.')}</p>
       </div>
 
       <button
         type="button"
-        on:click="{() => (form = false)}"
-        class="print:hidden bg-white dark:bg-dark-900 rounded-md text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-indigo-500">
+        on:click={() => (form = false)}
+        class="print:hidden bg-white dark:bg-dark-900 rounded-md text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-indigo-500"
+      >
         <span class="sr-only">{$_('Close')}</span>
         <svg class="h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
@@ -433,37 +459,30 @@ function print() {
     <div class="relative z-30">
       <div class="mt-6 grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-6">
         <div class="col-span-full">
-          <Select
-            id="user"
-            label="User"
-            labelKey="name"
-            valueKey="id"
-            searchable="{true}"
-            suggestions="{users}"
-            bind:value="{form_data.user}" />
-          <FormError errors="{form_errors}" key="user" />
+          <Select id="user" label="User" labelKey="name" valueKey="id" searchable={true} suggestions={users} bind:value={form_data.user} />
+          <FormError errors={form_errors} key="user" />
         </div>
 
         <div class="sm:col-span-3">
           <label for="date" class="label"> {$_('Start Date')} </label>
           <div class="mt-1">
-            <SveltyPicker inputClasses="input" format="yyyy-mm-dd" bind:value="{form_data.start_date}" />
+            <SveltyPicker inputClasses="input" format="yyyy-mm-dd" bind:value={form_data.start_date} />
           </div>
-          <FormError errors="{form_errors}" key="start_date" />
+          <FormError errors={form_errors} key="start_date" />
         </div>
 
         <div class="sm:col-span-3">
           <label for="date" class="label"> {$_('End Date')} </label>
           <div class="mt-1">
-            <SveltyPicker inputClasses="input" format="yyyy-mm-dd" bind:value="{form_data.end_date}" />
+            <SveltyPicker inputClasses="input" format="yyyy-mm-dd" bind:value={form_data.end_date} />
           </div>
-          <FormError errors="{form_errors}" key="end_date" />
+          <FormError errors={form_errors} key="end_date" />
         </div>
 
         <div class="col-span-full">
           <div class="flex items-center justify-between">
-            <button type="button" on:click="{() => getReport()}" class="btn-default mr-3"> {$_('Get Report')} </button>
-            <button type="button" on:click="{() => (form = false)}" class="btn-secondary"> {$_('Cancel')} </button>
+            <button type="button" on:click={() => getReport()} class="btn-default mr-3"> {$_('Get Report')} </button>
+            <button type="button" on:click={() => (form = false)} class="btn-secondary"> {$_('Cancel')} </button>
           </div>
         </div>
       </div>

@@ -18,6 +18,7 @@
     "core:window:allow-set-focus",
     "core:window:allow-set-fullscreen",
     "core:window:allow-start-dragging",
+    "core:webview:allow-print",
     "log:default",
     "os:default",
     "dialog:default",

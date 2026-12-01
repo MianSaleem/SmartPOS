@@ -112,6 +112,6 @@ function selected(selection) {
     {/snippet}
   </Select>
   {#if error}
-    <p class="mt-1 text-sm text-error-600" id="email-error">{@html error}</p>
+    <p class="mt-1 text-sm text-error-600" id="email-error">{String(error).split(/<br\s*\/?>/)[0]}</p>
   {/if}
 </div>

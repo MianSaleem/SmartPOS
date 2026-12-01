@@ -104,7 +104,7 @@ function getStatusColor(status) {
 }
 </script>
 
-<div in:fly|global="{{ duration: 200, y: 25, delay: 100 }}" out:fly|global="{{ duration: 100, y: 25 }}" class="page" id="page">
+<div in:fly|global={{ duration: 200, y: 25, delay: 100 }} out:fly|global={{ duration: 100, y: 25 }} class="page" id="page">
   <div class="border-b border-dark-200 dark:border-dark-700 px-4 py-2 flex items-center justify-between sm:px-6">
     <div class="flex-1 min-w-0">
       <h1 class="text-lg font-medium leading-6 sm:truncate">{$_('Registers')}</h1>
@@ -133,14 +133,16 @@ function getStatusColor(status) {
     <div class="flex ltr:ml-4 rtl:mr-4 print:hidden print:dark:hidden">
       <button
         type="button"
-        on:click="{() => print()}"
-        class="rounded-md text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-500 p-2">
+        on:click={() => print()}
+        class="rounded-md text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-500 px-2 py-1"
+      >
         <span class="sr-only">{$_('Print')}</span>
         <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 20 20" fill="currentColor">
           <path
             fill-rule="evenodd"
             d="M5 4v3H4a2 2 0 00-2 2v3a2 2 0 002 2h1v2a2 2 0 002 2h6a2 2 0 002-2v-2h1a2 2 0 002-2V9a2 2 0 00-2-2h-1V4a2 2 0 00-2-2H7a2 2 0 00-2 2zm8 0H7v3h6V4zm0 8H7v4h6v-4z"
-            clip-rule="evenodd"></path>
+            clip-rule="evenodd"
+          ></path>
         </svg>
       </button>
       {#if $AppUser.admin || $AppUser.manager}
@@ -175,9 +177,10 @@ function getStatusColor(status) {
                 <input
                   id="dateFrom"
                   type="date"
-                  bind:value="{dateFrom}"
-                  on:change="{filterRegisters}"
-                  class="w-full px-3 py-2 border border-dark-300 dark:border-dark-600 rounded-md focus:outline-hidden focus:ring-2 focus:ring-primary-500 dark:bg-dark-700 dark:text-white" />
+                  bind:value={dateFrom}
+                  on:change={filterRegisters}
+                  class="w-full px-3 py-2 border border-dark-300 dark:border-dark-600 rounded-md focus:outline-hidden focus:ring-2 focus:ring-primary-500 dark:bg-dark-700 dark:text-white"
+                />
               </div>
               <div>
                 <label for="dateTo" class="block text-sm font-medium text-dark-700 dark:text-dark-300 mb-1">
@@ -186,14 +189,16 @@ function getStatusColor(status) {
                 <input
                   id="dateTo"
                   type="date"
-                  bind:value="{dateTo}"
-                  on:change="{filterRegisters}"
-                  class="w-full px-3 py-2 border border-dark-300 dark:border-dark-600 rounded-md focus:outline-hidden focus:ring-2 focus:ring-primary-500 dark:bg-dark-700 dark:text-white" />
+                  bind:value={dateTo}
+                  on:change={filterRegisters}
+                  class="w-full px-3 py-2 border border-dark-300 dark:border-dark-600 rounded-md focus:outline-hidden focus:ring-2 focus:ring-primary-500 dark:bg-dark-700 dark:text-white"
+                />
               </div>
               <div class="flex items-end">
                 <button
-                  on:click="{filterRegisters}"
-                  class="w-full px-4 py-2 bg-primary-600 text-white rounded-md hover:bg-primary-700 focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-primary-500">
+                  on:click={filterRegisters}
+                  class="w-full px-4 py-2 bg-primary-600 text-white rounded-md hover:bg-primary-700 focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                >
                   {$_('Filter')}
                 </button>
               </div>
@@ -216,31 +221,38 @@ function getStatusColor(status) {
           <thead class="relative z-20">
             <tr class="">
               <th
-                class="px-6 py-3 border-b border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 print:dark:bg-white ltr:text-left rtl:text-right text-xs font-medium uppercase tracking-wider">
+                class="px-6 py-3 border-b border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 print:dark:bg-white ltr:text-left rtl:text-right text-xs font-medium uppercase tracking-wider"
+              >
                 {$_('Opened At')}
               </th>
               <th
-                class="px-6 py-3 border-b border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 print:dark:bg-white ltr:text-left rtl:text-right text-xs font-medium uppercase tracking-wider">
+                class="px-6 py-3 border-b border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 print:dark:bg-white ltr:text-left rtl:text-right text-xs font-medium uppercase tracking-wider"
+              >
                 {$_('Closed At')}
               </th>
               <th
-                class="px-6 py-3 border-b border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 print:dark:bg-white ltr:text-left rtl:text-right text-xs font-medium uppercase tracking-wider">
+                class="px-6 py-3 border-b border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 print:dark:bg-white ltr:text-left rtl:text-right text-xs font-medium uppercase tracking-wider"
+              >
                 {$_('User')}
               </th>
               <th
-                class="px-6 py-3 border-b border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 print:dark:bg-white text-center text-xs font-medium uppercase tracking-wider">
+                class="px-6 py-3 border-b border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 print:dark:bg-white text-center text-xs font-medium uppercase tracking-wider"
+              >
                 {$_('Opening Cash')}
               </th>
               <th
-                class="px-6 py-3 border-b border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 print:dark:bg-white text-center text-xs font-medium uppercase tracking-wider">
+                class="px-6 py-3 border-b border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 print:dark:bg-white text-center text-xs font-medium uppercase tracking-wider"
+              >
                 {$_('Total Sales')}
               </th>
               <th
-                class="px-6 py-3 border-b border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 print:dark:bg-white text-center text-xs font-medium uppercase tracking-wider">
+                class="px-6 py-3 border-b border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 print:dark:bg-white text-center text-xs font-medium uppercase tracking-wider"
+              >
                 {$_('Status')}
               </th>
               <th
-                class="px-6 py-3 border-b border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 print:dark:bg-white text-center text-xs font-medium uppercase tracking-wider">
+                class="px-6 py-3 border-b border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 print:dark:bg-white text-center text-xs font-medium uppercase tracking-wider"
+              >
               </th>
             </tr>
           </thead>
@@ -261,7 +273,7 @@ function getStatusColor(status) {
                     {format_number(register.cash_in_hand)}
                   </td>
                   <td class="px-6 py-3 max-w-xs whitespace-nowrap text-sm text-right">
-                    <button type="button" on:click="{() => handleCloseRegister(register)}" class="link ltr:text-left rtl:text-right">
+                    <button type="button" on:click={() => handleCloseRegister(register)} class="link ltr:text-left rtl:text-right">
                       {register.total ? format_number(register.total) : ''}
                     </button>
                   </td>
@@ -273,8 +285,9 @@ function getStatusColor(status) {
                   <td class="px-6 py-2 whitespace-nowrap text-right text-sm font-medium">
                     {#if register.status === 'Open'}
                       <button
-                        on:click="{() => handleCloseRegister(register)}"
-                        class="text-red-600 hover:text-red-900 dark:text-red-400 dark:hover:text-red-300">
+                        on:click={() => handleCloseRegister(register)}
+                        class="text-red-600 hover:text-red-900 dark:text-red-400 dark:hover:text-red-300"
+                      >
                         {$_('Close')}
                       </button>
                     {/if}
@@ -283,7 +296,7 @@ function getStatusColor(status) {
               {/each}
             {:else}
               <tr>
-                <td colspan="7" class="px-6 py-4 text-center text-sm text-dark-500 dark:text-dark-400">
+                <td colspan="7" class="px-6 py-4 text-center text-sm text-dark-500 dark:text-dark-400 dark:text-dark-400">
                   {$_('No registers found')}
                 </td>
               </tr>
@@ -293,14 +306,14 @@ function getStatusColor(status) {
       </div>
     {/if}
   </div>
-  <Pagination total="{data.total_rows}" page="{page}" on:change="{changePage}" />
+  <Pagination total={data.total_rows} page={page} on:change={changePage} />
 </div>
 
 <!-- Modals -->
 {#if showOpenModal}
-  <OpenRegister on:opened="{onRegisterOpened}" on:close="{() => (showOpenModal = false)}" />
+  <OpenRegister on:opened={onRegisterOpened} on:close={() => (showOpenModal = false)} />
 {/if}
 
 {#if showCloseModal && selectedRegister}
-  <CloseRegister register="{selectedRegister}" on:closed="{onRegisterClosed}" on:close="{() => (showCloseModal = false)}" />
+  <CloseRegister register={selectedRegister} on:closed={onRegisterClosed} on:close={() => (showCloseModal = false)} />
 {/if}

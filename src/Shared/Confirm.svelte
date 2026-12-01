@@ -61,30 +61,32 @@ const handle_keydown = e => {
 };
 </script>
 
-<slot confirm="{confirm}" />
-<svelte:window on:keydown="{handle_keydown}" />
+<slot confirm={confirm} />
+<svelte:window on:keydown={handle_keydown} />
 
 {#if showDialog}
   <div class="fixed z-40 inset-0 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
     <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
       <div
-        on:click="{close}"
-        transition:fade|global="{{ duration: 200 }}"
-        class="fixed inset-0 bg-dark-500/50 backdrop-blur-sm transition-opacity">
-      </div>
+        on:click={close}
+        transition:fade|global={{ duration: 200 }}
+        class="fixed inset-0 bg-dark-500/50 backdrop-blur-sm transition-opacity"
+      ></div>
 
       <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
 
       <div
-        in:zoom|global="{{ duration: 500 }}"
-        out:fade|global="{{ duration: 200 }}"
-        class="inline-block align-bottom bg-white dark:bg-dark-900 rounded-lg px-4 pt-5 pb-4 text-left overflow-hidden shadow-xl relative z-10 transition-all sm:my-8 sm:align-middle max-w-sm sm:w-full sm:p-6 ltr:text-left rtl:text-right">
+        in:zoom|global={{ duration: 500 }}
+        out:fade|global={{ duration: 200 }}
+        class="inline-block align-bottom bg-white dark:bg-dark-900 rounded-lg px-4 pt-5 pb-4 text-left overflow-hidden shadow-xl relative z-10 transition-all sm:my-8 sm:align-middle max-w-sm sm:w-full sm:p-6 ltr:text-left rtl:text-right"
+      >
         {#if closeable}
           <div class="hidden sm:block absolute top-0 right-0 pt-4 ltr:pr-4 rtl:pl-4">
             <button
               type="button"
-              on:click="{close}"
-              class="bg-white dark:bg-dark-900 rounded-md text-dark-400 hover:text-dark-500 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-500">
+              on:click={close}
+              class="bg-white dark:bg-dark-900 rounded-md text-dark-400 hover:text-dark-500 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-500"
+            >
               <span class="sr-only">
                 {$_('Close')}
               </span>
@@ -94,7 +96,8 @@ const handle_keydown = e => {
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
-                aria-hidden="true">
+                aria-hidden="true"
+              >
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
               </svg>
             </button>
@@ -109,7 +112,8 @@ const handle_keydown = e => {
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
-              aria-hidden="true">
+              aria-hidden="true"
+            >
               <path
                 stroke-linecap="round"
                 stroke-linejoin="round"
@@ -125,7 +129,7 @@ const handle_keydown = e => {
               </slot>
             </h3>
             <div class="mt-2">
-              <p class="text-sm text-dark-500 dark:text-dark-400">
+              <p class="text-sm text-dark-500 dark:text-dark-400 dark:text-dark-400">
                 <slot name="description">
                   {$_('This action can not be undone!')}
                 </slot>
@@ -135,12 +139,12 @@ const handle_keydown = e => {
         </div>
 
         <div class="mt-5 flex flex-row-reverse gap-2">
-          <button type="button" on:click="{action}" class="btn-danger" id="confirm-button">
+          <button type="button" on:click={action} class="btn-danger" id="confirm-button">
             <slot name="confirm">
               {confirmText}
             </slot>
           </button>
-          <button type="button" on:click="{close}" class="btn-secondary">
+          <button type="button" on:click={close} class="btn-secondary">
             <slot name="cancel">
               {cancelText}
             </slot>

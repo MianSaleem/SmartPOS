@@ -58,24 +58,21 @@ let reportMenus = [
 </script>
 
 <div class="z-0 flex shrink-0 print:hidden print:dark:hidden">
-  <div
-    class="sidebar flex flex-col {$_order_data?.miniSidebar
-      ? 'w-16 mini'
-      : 'w-16 xl:w-56'} ltr:border-r rtl:border-l border-dark-200 dark:border-dark-700 bg-white dark:bg-dark-800"
-  >
-    <div class="bg-white dark:bg-dark-800 shrink-0 border-b border-dark-200 dark:border-dark-700">
-      <div class="flex justify-start items-center h-16 px-1">
+  <div class="sidebar flex flex-col {$_order_data?.miniSidebar ? 'w-16 mini' : 'w-16 xl:w-56'} bg-dark-50 dark:bg-dark-900">
+    <div class="bg-dark-50 dark:bg-dark-900 border-b ltr:border-r rtl:border-l border-dark-200 dark:border-dark-700 shrink-0">
+      <div class="flex justify-start items-center h-16 px-1 xl:px-3 xl:gap-2">
         <!-- {#if $_app_settings.logo}
           <div class="max-h-12 w-36 mx-auto rounded-md overflow-hidden">
             <img src="{URL.createObjectURL($_app_settings.logo)}" alt="{$_app_settings?.company}" class="max-h-full max-w-full" />
           </div>
         {:else} -->
-        <div class="{$_order_data?.miniSidebar ? 'flex' : 'flex xl:hidden'} w-full items-center justify-center">
+        <!-- {$_order_data?.miniSidebar ? 'flex' : 'flex xl:hidden'} -->
+        <div class="flex w-full xl:w-auto shrink-0 items-center justify-center">
           <img src="/icon-dark.png" alt={window.app_title} class="block dark:hidden h-10 w-10 select-none" draggable="false" />
           <img src="/icon.png" alt={window.app_title} class="hidden dark:block h-10 w-10 select-none" draggable="false" />
         </div>
         <div class="{$_order_data?.miniSidebar ? 'hidden' : 'hidden xl:flex'} w-full items-center px-1">
-          <img
+          <!-- <img
             src={window.app_logo.light}
             alt={window.app_title}
             class="block dark:hidden h-auto w-full max-w-48 select-none"
@@ -86,13 +83,14 @@ let reportMenus = [
             alt={window.app_title}
             class="hidden dark:block h-auto w-full max-w-48 select-none"
             draggable="false"
-          />
+          /> -->
+          <span class="font-extrabold text-lg"><span class="tracking-tight">Smart</span>POS</span>
         </div>
         <!-- {/if} -->
       </div>
     </div>
 
-    <div class="-mb-3 flex-1 flex flex-col overflow-y-auto">
+    <div class="flex-1 flex flex-col overflow-y-auto ltr:border-r rtl:border-l border-dark-200 dark:border-dark-700">
       <!-- <div use:clickOutside on:click_outside="{closeUserMenu}" class="px-3 mt-6 relative inline-block text-left">
         <div>
           <button
@@ -114,7 +112,7 @@ let reportMenus = [
                 </span>
               </span>
               <svg
-                class="shrink-0 h-5 w-5 text-dark-500 dark:text-dark-400 group-hover:text-dark-600 dark:group-hover:text-dark-200"
+                class="shrink-0 h-5 w-5 text-dark-500 dark:text-dark-400 dark:text-dark-400 group-hover:text-dark-600 dark:group-hover:text-dark-200"
                 xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 0 20 20"
                 fill="currentColor"
@@ -206,24 +204,22 @@ let reportMenus = [
 
       <!-- Navigation -->
       <nav class="px-2 mt-4">
-        <div class="space-y-1 flex flex-col justify-center">
+        <div class="flex flex-col justify-center gap-1">
           <!-- Current: "bg-dark-200 text-dark-900 dark:bg-dark-900 dark:text-dark-100", Default: "text-dark-700 dark:text-dark-300 hover:text-dark-900 dark:hover:text-dark-100 hover:bg-dark-50 dark:hover:bg-dark-700" -->
           <a
             href="/"
             use:link
             use:active={{
               path: '/',
-              className: 'bg-dark-100 text-dark-900 dark:bg-dark-900 dark:text-dark-100',
+              className: 'bg-dark-50 text-dark-900 dark:bg-dark-700 dark:text-dark-100',
               inactiveClassName:
                 'text-dark-700 dark:text-dark-300 hover:text-dark-900 dark:hover:text-dark-100 hover:bg-dark-50 dark:hover:bg-dark-700',
             }}
             use:shortcut={{ control: true, shift: true, code: 'KeyH' }}
-            class="group flex items-center justify-center xl:justify-start px-2 py-2 text-sm font-medium rounded-md"
+            class="group flex items-center justify-center xl:justify-start mx-1 p-2 text-sm font-medium rounded-md"
           >
             <svg
-              class="text-dark-500 dark:text-dark-400 group-hover:text-dark-600 dark:group-hover:text-dark-200 {$_order_data?.miniSidebar
-                ? 'mx-auto'
-                : 'ltr:xl:mr-3 rtl:xl:ml-3'} shrink-0 h-6 w-6"
+              class="{$_order_data?.miniSidebar ? 'mx-auto' : 'ltr:xl:mr-3 rtl:xl:ml-3'} shrink-0 h-6 w-6"
               xmlns="http://www.w3.org/2000/svg"
               fill="none"
               viewBox="0 0 24 24"
@@ -244,18 +240,16 @@ let reportMenus = [
             use:link
             use:active={{
               path: '/sales',
-              className: 'bg-dark-100 text-dark-900 dark:bg-dark-900 dark:text-dark-100',
+              className: 'bg-dark-50 text-dark-900 dark:bg-dark-700 dark:text-dark-100',
               inactiveClassName:
                 'text-dark-700 dark:text-dark-300 hover:text-dark-900 dark:hover:text-dark-100 hover:bg-dark-50 dark:hover:bg-dark-700',
             }}
             href="/sales"
             use:shortcut={{ control: true, shift: true, code: 'KeyS' }}
-            class="group flex items-center justify-center xl:justify-start px-2 py-2 text-sm font-medium rounded-md"
+            class="group flex items-center justify-center xl:justify-start mx-1 p-2 text-sm font-medium rounded-md"
           >
             <svg
-              class="text-dark-500 dark:text-dark-400 group-hover:text-dark-600 dark:group-hover:text-dark-200 {$_order_data?.miniSidebar
-                ? 'mx-auto'
-                : 'ltr:xl:mr-3 rtl:xl:ml-3'} shrink-0 h-6 w-6"
+              class="{$_order_data?.miniSidebar ? 'mx-auto' : 'ltr:xl:mr-3 rtl:xl:ml-3'} shrink-0 h-6 w-6"
               xmlns="http://www.w3.org/2000/svg"
               fill="none"
               viewBox="0 0 24 24"
@@ -270,19 +264,17 @@ let reportMenus = [
             use:link
             use:active={{
               path: '/registers',
-              className: 'bg-dark-100 text-dark-900 dark:bg-dark-900 dark:text-dark-100',
+              className: 'bg-dark-50 text-dark-900 dark:bg-dark-700 dark:text-dark-100',
               inactiveClassName:
                 'text-dark-700 dark:text-dark-300 hover:text-dark-900 dark:hover:text-dark-100 hover:bg-dark-50 dark:hover:bg-dark-700',
             }}
             href="/registers"
             use:shortcut={{ control: true, shift: true, code: 'KeyR' }}
-            class="group flex items-center justify-center xl:justify-start px-2 py-2 text-sm font-medium rounded-md"
+            class="group flex items-center justify-center xl:justify-start mx-1 px-1 py-2 text-sm font-medium rounded-md"
           >
             <svg
               xmlns="http://www.w3.org/2000/svg"
-              class="text-dark-500 dark:text-dark-400 group-hover:text-dark-600 dark:group-hover:text-dark-200 {$_order_data?.miniSidebar
-                ? 'mx-auto'
-                : 'ltr:xl:mr-3 rtl:xl:ml-3'} shrink-0 size-7"
+              class="{$_order_data?.miniSidebar ? 'mx-auto' : 'ltr:xl:mr-3 rtl:xl:ml-3'} shrink-0 size-7 -my-0.5"
               viewBox="0 0 20 20"
             >
               <path
@@ -298,18 +290,16 @@ let reportMenus = [
             use:link
             use:active={{
               path: '/customers',
-              className: 'bg-dark-100 text-dark-900 dark:bg-dark-900 dark:text-dark-100',
+              className: 'bg-dark-50 text-dark-900 dark:bg-dark-700 dark:text-dark-100',
               inactiveClassName:
                 'text-dark-700 dark:text-dark-300 hover:text-dark-900 dark:hover:text-dark-100 hover:bg-dark-50 dark:hover:bg-dark-700',
             }}
             href="/customers"
             use:shortcut={{ control: true, shift: true, code: 'KeyC' }}
-            class="group flex items-center justify-center xl:justify-start px-2 py-2 text-sm font-medium rounded-md"
+            class="group flex items-center justify-center xl:justify-start mx-1 p-2 text-sm font-medium rounded-md"
           >
             <svg
-              class="text-dark-500 dark:text-dark-400 group-hover:text-dark-600 dark:group-hover:text-dark-200 {$_order_data?.miniSidebar
-                ? 'mx-auto'
-                : 'ltr:xl:mr-3 rtl:xl:ml-3'} shrink-0 h-6 w-6"
+              class="{$_order_data?.miniSidebar ? 'mx-auto' : 'ltr:xl:mr-3 rtl:xl:ml-3'} shrink-0 h-6 w-6"
               xmlns="http://www.w3.org/2000/svg"
               fill="none"
               viewBox="0 0 24 24"
@@ -331,18 +321,16 @@ let reportMenus = [
               use:link
               use:active={{
                 path: '/purchases',
-                className: 'bg-dark-100 text-dark-900 dark:bg-dark-900 dark:text-dark-100',
+                className: 'bg-dark-50 text-dark-900 dark:bg-dark-700 dark:text-dark-100',
                 inactiveClassName:
                   'text-dark-700 dark:text-dark-300 hover:text-dark-900 dark:hover:text-dark-100 hover:bg-dark-50 dark:hover:bg-dark-700',
               }}
               href="/purchases"
               use:shortcut={{ control: true, shift: true, code: 'KeyP' }}
-              class="group flex items-center justify-center xl:justify-start px-2 py-2 text-sm font-medium rounded-md"
+              class="group flex items-center justify-center xl:justify-start mx-1 p-2 text-sm font-medium rounded-md"
             >
               <svg
-                class="text-dark-500 dark:text-dark-400 group-hover:text-dark-600 dark:group-hover:text-dark-200 {$_order_data?.miniSidebar
-                  ? 'mx-auto'
-                  : 'ltr:xl:mr-3 rtl:xl:ml-3'} shrink-0 h-6 w-6"
+                class="{$_order_data?.miniSidebar ? 'mx-auto' : 'ltr:xl:mr-3 rtl:xl:ml-3'} shrink-0 h-6 w-6"
                 xmlns="http://www.w3.org/2000/svg"
                 fill="none"
                 viewBox="0 0 24 24"
@@ -363,30 +351,27 @@ let reportMenus = [
               use:link
               use:active={{
                 path: '/suppliers',
-                className: 'bg-dark-100 text-dark-900 dark:bg-dark-900 dark:text-dark-100',
+                className: 'bg-dark-50 text-dark-900 dark:bg-dark-700 dark:text-dark-100',
                 inactiveClassName:
                   'text-dark-700 dark:text-dark-300 hover:text-dark-900 dark:hover:text-dark-100 hover:bg-dark-50 dark:hover:bg-dark-700',
               }}
               href="/suppliers"
               use:shortcut={{ control: true, shift: true, code: 'KeyX' }}
-              class="group flex items-center justify-center xl:justify-start px-2 py-2 text-sm font-medium rounded-md"
+              class="group flex items-center justify-center xl:justify-start mx-1 p-2 text-sm font-medium rounded-md"
             >
               <svg
-                class="text-dark-500 dark:text-dark-400 group-hover:text-dark-600 dark:group-hover:text-dark-200 {$_order_data?.miniSidebar
-                  ? 'mx-auto'
-                  : 'ltr:xl:mr-3 rtl:xl:ml-3'} shrink-0 h-6 w-6"
+                class="{$_order_data?.miniSidebar ? 'mx-auto' : 'ltr:xl:mr-3 rtl:xl:ml-3'} shrink-0 h-6 w-6"
                 xmlns="http://www.w3.org/2000/svg"
-                fill="none"
                 viewBox="0 0 24 24"
+                fill="none"
                 stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
               >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
-                >
-                </path>
+                <path d="M17 21a5 5 0 00-10 0" /><path d="M22 10.5a3.5 3.5 0 00-5.507-2.868" /><path
+                  d="M7.507 7.632A3.5 3.5 0 002 10.5"
+                /><circle cx="12" cy="13" r="3" /><circle cx="18.5" cy="4.5" r="2.5" /><circle cx="5.5" cy="4.5" r="2.5" />
               </svg>
               <span class={$_order_data?.miniSidebar ? 'hidden' : 'hidden xl:block'}>{$_('Suppliers')}</span>
             </a>
@@ -396,18 +381,16 @@ let reportMenus = [
             use:link
             use:active={{
               path: '/payments',
-              className: 'bg-dark-100 text-dark-900 dark:bg-dark-900 dark:text-dark-100',
+              className: 'bg-dark-50 text-dark-900 dark:bg-dark-700 dark:text-dark-100',
               inactiveClassName:
                 'text-dark-700 dark:text-dark-300 hover:text-dark-900 dark:hover:text-dark-100 hover:bg-dark-50 dark:hover:bg-dark-700',
             }}
             href="/payments"
             use:shortcut={{ control: true, shift: true, code: 'KeyP' }}
-            class="group flex items-center justify-center xl:justify-start px-2 py-2 text-sm font-medium rounded-md"
+            class="group flex items-center justify-center xl:justify-start mx-1 p-2 text-sm font-medium rounded-md"
           >
             <svg
-              class="text-dark-500 dark:text-dark-400 group-hover:text-dark-600 dark:group-hover:text-dark-200 {$_order_data?.miniSidebar
-                ? 'mx-auto'
-                : 'ltr:xl:mr-3 rtl:xl:ml-3'} shrink-0 h-6 w-6"
+              class="{$_order_data?.miniSidebar ? 'mx-auto' : 'ltr:xl:mr-3 rtl:xl:ml-3'} shrink-0 h-6 w-6"
               xmlns="http://www.w3.org/2000/svg"
               fill="none"
               viewBox="0 0 24 24"
@@ -428,18 +411,16 @@ let reportMenus = [
             use:link
             use:active={{
               path: '/expenses',
-              className: 'bg-dark-100 text-dark-900 dark:bg-dark-900 dark:text-dark-100',
+              className: 'bg-dark-50 text-dark-900 dark:bg-dark-700 dark:text-dark-100',
               inactiveClassName:
                 'text-dark-700 dark:text-dark-300 hover:text-dark-900 dark:hover:text-dark-100 hover:bg-dark-50 dark:hover:bg-dark-700',
             }}
             href="/expenses"
             use:shortcut={{ control: true, shift: true, code: 'KeyE' }}
-            class="group flex items-center justify-center xl:justify-start px-2 py-2 text-sm font-medium rounded-md"
+            class="group flex items-center justify-center xl:justify-start mx-1 p-2 text-sm font-medium rounded-md"
           >
             <svg
-              class="text-dark-500 dark:text-dark-400 group-hover:text-dark-600 dark:group-hover:text-dark-200 {$_order_data?.miniSidebar
-                ? 'mx-auto'
-                : 'ltr:xl:mr-3 rtl:xl:ml-3'} shrink-0 h-6 w-6"
+              class="{$_order_data?.miniSidebar ? 'mx-auto' : 'ltr:xl:mr-3 rtl:xl:ml-3'} shrink-0 h-6 w-6"
               xmlns="http://www.w3.org/2000/svg"
               fill="none"
               viewBox="0 0 24 24"
@@ -461,18 +442,16 @@ let reportMenus = [
               use:link
               use:active={{
                 path: '/keepings',
-                className: 'bg-dark-100 text-dark-900 dark:bg-dark-900 dark:text-dark-100',
+                className: 'bg-dark-50 text-dark-900 dark:bg-dark-700 dark:text-dark-100',
                 inactiveClassName:
                   'text-dark-700 dark:text-dark-300 hover:text-dark-900 dark:hover:text-dark-100 hover:bg-dark-50 dark:hover:bg-dark-700',
               }}
               href="/keepings"
               use:shortcut={{ control: true, shift: true, code: 'KeyK' }}
-              class="group flex items-center justify-center xl:justify-start px-2 py-2 text-sm font-medium rounded-md"
+              class="group flex items-center justify-center xl:justify-start mx-1 p-2 text-sm font-medium rounded-md"
             >
               <svg
-                class="text-dark-500 dark:text-dark-400 group-hover:text-dark-600 dark:group-hover:text-dark-200 {$_order_data?.miniSidebar
-                  ? 'mx-auto'
-                  : 'ltr:xl:mr-3 rtl:xl:ml-3'} shrink-0 h-6 w-6"
+                class="{$_order_data?.miniSidebar ? 'mx-auto' : 'ltr:xl:mr-3 rtl:xl:ml-3'} shrink-0 h-6 w-6"
                 xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 0 20 20"
                 fill="currentColor"
@@ -492,18 +471,16 @@ let reportMenus = [
             use:link
             use:active={{
               path: '/products',
-              className: 'bg-dark-100 text-dark-900 dark:bg-dark-900 dark:text-dark-100',
+              className: 'bg-dark-50 text-dark-900 dark:bg-dark-700 dark:text-dark-100',
               inactiveClassName:
                 'text-dark-700 dark:text-dark-300 hover:text-dark-900 dark:hover:text-dark-100 hover:bg-dark-50 dark:hover:bg-dark-700',
             }}
             href="/products"
             use:shortcut={{ control: true, shift: true, code: 'KeyI' }}
-            class="group flex items-center justify-center xl:justify-start px-2 py-2 text-sm font-medium rounded-md"
+            class="group flex items-center justify-center xl:justify-start mx-1 p-2 text-sm font-medium rounded-md"
           >
             <svg
-              class="text-dark-500 dark:text-dark-400 group-hover:text-dark-600 dark:group-hover:text-dark-200 {$_order_data?.miniSidebar
-                ? 'mx-auto'
-                : 'ltr:xl:mr-3 rtl:xl:ml-3'} shrink-0 h-6 w-6"
+              class="{$_order_data?.miniSidebar ? 'mx-auto' : 'ltr:xl:mr-3 rtl:xl:ml-3'} shrink-0 h-6 w-6"
               xmlns="http://www.w3.org/2000/svg"
               viewBox="0 0 20 20"
               fill="currentColor"
@@ -526,18 +503,16 @@ let reportMenus = [
             use:link
             use:active={{
               path: '/gift_cards',
-              className: 'bg-dark-100 text-dark-900 dark:bg-dark-900 dark:text-dark-100',
+              className: 'bg-dark-50 text-dark-900 dark:bg-dark-700 dark:text-dark-100',
               inactiveClassName:
                 'text-dark-700 dark:text-dark-300 hover:text-dark-900 dark:hover:text-dark-100 hover:bg-dark-50 dark:hover:bg-dark-700',
             }}
             href="/gift_cards"
             use:shortcut={{ control: true, shift: true, code: 'KeyG' }}
-            class="group flex items-center justify-center xl:justify-start px-2 py-2 text-sm font-medium rounded-md"
+            class="group flex items-center justify-center xl:justify-start mx-1 p-2 text-sm font-medium rounded-md"
           >
             <svg
-              class="text-dark-500 dark:text-dark-400 group-hover:text-dark-600 dark:group-hover:text-dark-200 {$_order_data?.miniSidebar
-                ? 'mx-auto'
-                : 'ltr:xl:mr-3 rtl:xl:ml-3'} shrink-0 h-6 w-6"
+              class="{$_order_data?.miniSidebar ? 'mx-auto' : 'ltr:xl:mr-3 rtl:xl:ml-3'} shrink-0 h-6 w-6"
               xmlns="http://www.w3.org/2000/svg"
               fill="none"
               viewBox="0 0 24 24"
@@ -558,18 +533,16 @@ let reportMenus = [
             use:link
             use:active={{
               path: '/categories',
-              className: 'bg-dark-100 text-dark-900 dark:bg-dark-900 dark:text-dark-100',
+              className: 'bg-dark-50 text-dark-900 dark:bg-dark-700 dark:text-dark-100',
               inactiveClassName:
                 'text-dark-700 dark:text-dark-300 hover:text-dark-900 dark:hover:text-dark-100 hover:bg-dark-50 dark:hover:bg-dark-700',
             }}
             href="/categories"
             use:shortcut={{ control: true, shift: true, code: 'KeyF' }}
-            class="group flex items-center justify-center xl:justify-start px-2 py-2 text-sm font-medium rounded-md"
+            class="group flex items-center justify-center xl:justify-start mx-1 p-2 text-sm font-medium rounded-md"
           >
             <svg
-              class="text-dark-500 dark:text-dark-400 group-hover:text-dark-600 dark:group-hover:text-dark-200 {$_order_data?.miniSidebar
-                ? 'mx-auto'
-                : 'ltr:xl:mr-3 rtl:xl:ml-3'} shrink-0 h-6 w-6"
+              class="{$_order_data?.miniSidebar ? 'mx-auto' : 'ltr:xl:mr-3 rtl:xl:ml-3'} shrink-0 h-6 w-6"
               xmlns="http://www.w3.org/2000/svg"
               fill="none"
               viewBox="0 0 24 24"
@@ -590,18 +563,16 @@ let reportMenus = [
             use:link
             use:active={{
               path: '/units',
-              className: 'bg-dark-100 text-dark-900 dark:bg-dark-900 dark:text-dark-100',
+              className: 'bg-dark-50 text-dark-900 dark:bg-dark-700 dark:text-dark-100',
               inactiveClassName:
                 'text-dark-700 dark:text-dark-300 hover:text-dark-900 dark:hover:text-dark-100 hover:bg-dark-50 dark:hover:bg-dark-700',
             }}
             href="/units"
             use:shortcut={{ control: true, shift: true, code: 'KeyM' }}
-            class="group flex items-center justify-center xl:justify-start px-2 py-2 text-sm font-medium rounded-md"
+            class="group flex items-center justify-center xl:justify-start mx-1 p-2 text-sm font-medium rounded-md"
           >
             <svg
-              class="text-dark-500 dark:text-dark-400 group-hover:text-dark-600 dark:group-hover:text-dark-200 {$_order_data?.miniSidebar
-                ? 'mx-auto'
-                : 'ltr:xl:mr-3 rtl:xl:ml-3'} shrink-0 h-6 w-6"
+              class="{$_order_data?.miniSidebar ? 'mx-auto' : 'ltr:xl:mr-3 rtl:xl:ml-3'} shrink-0 h-6 w-6"
               xmlns="http://www.w3.org/2000/svg"
               viewBox="0 0 20 20"
               fill="currentColor"
@@ -621,18 +592,16 @@ let reportMenus = [
               use:link
               use:active={{
                 path: '/taxes',
-                className: 'bg-dark-100 text-dark-900 dark:bg-dark-900 dark:text-dark-100',
+                className: 'bg-dark-50 text-dark-900 dark:bg-dark-700 dark:text-dark-100',
                 inactiveClassName:
                   'text-dark-700 dark:text-dark-300 hover:text-dark-900 dark:hover:text-dark-100 hover:bg-dark-50 dark:hover:bg-dark-700',
               }}
               href="/taxes"
               use:shortcut={{ control: true, shift: true, code: 'KeyT' }}
-              class="group flex items-center justify-center xl:justify-start px-2 py-2 text-sm font-medium rounded-md"
+              class="group flex items-center justify-center xl:justify-start mx-1 p-2 text-sm font-medium rounded-md"
             >
               <svg
-                class="text-dark-500 dark:text-dark-400 group-hover:text-dark-600 dark:group-hover:text-dark-200 {$_order_data?.miniSidebar
-                  ? 'mx-auto'
-                  : 'ltr:xl:mr-3 rtl:xl:ml-3'} shrink-0 h-6 w-6"
+                class="{$_order_data?.miniSidebar ? 'mx-auto' : 'ltr:xl:mr-3 rtl:xl:ml-3'} shrink-0 h-6 w-6"
                 xmlns="http://www.w3.org/2000/svg"
                 fill="none"
                 viewBox="0 0 24 24"
@@ -654,19 +623,17 @@ let reportMenus = [
               use:link
               use:active={{
                 path: '/users',
-                className: 'bg-dark-100 text-dark-900 dark:bg-dark-900 dark:text-dark-100',
+                className: 'bg-dark-50 text-dark-900 dark:bg-dark-700 dark:text-dark-100',
                 inactiveClassName:
                   'text-dark-700 dark:text-dark-300 hover:text-dark-900 dark:hover:text-dark-100 hover:bg-dark-50 dark:hover:bg-dark-700',
               }}
               href="/users"
               use:shortcut={{ control: true, shift: true, code: 'KeyU' }}
-              class="group flex items-center justify-center xl:justify-start px-2 py-2 text-sm font-medium rounded-md"
+              class="group flex items-center justify-center xl:justify-start mx-1 p-2 text-sm font-medium rounded-md"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
-                class="text-dark-500 dark:text-dark-400 group-hover:text-dark-600 dark:group-hover:text-dark-200 {$_order_data?.miniSidebar
-                  ? 'mx-auto'
-                  : 'ltr:xl:mr-3 rtl:xl:ml-3'} shrink-0 h-6 w-6"
+                class="{$_order_data?.miniSidebar ? 'mx-auto' : 'ltr:xl:mr-3 rtl:xl:ml-3'} shrink-0 h-6 w-6"
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
@@ -685,19 +652,17 @@ let reportMenus = [
               use:link
               use:active={{
                 path: '/printers',
-                className: 'bg-dark-100 text-dark-900 dark:bg-dark-900 dark:text-dark-100',
+                className: 'bg-dark-50 text-dark-900 dark:bg-dark-700 dark:text-dark-100',
                 inactiveClassName:
                   'text-dark-700 dark:text-dark-300 hover:text-dark-900 dark:hover:text-dark-100 hover:bg-dark-50 dark:hover:bg-dark-700',
               }}
               href="/printers"
               use:shortcut={{ control: true, shift: true, code: 'KeyU' }}
-              class="group flex items-center justify-center xl:justify-start px-2 py-2 text-sm font-medium rounded-md"
+              class="group flex items-center justify-center xl:justify-start mx-1 p-2 text-sm font-medium rounded-md"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
-                class="text-dark-500 dark:text-dark-400 group-hover:text-dark-600 dark:group-hover:text-dark-200 {$_order_data?.miniSidebar
-                  ? 'mx-auto'
-                  : 'ltr:xl:mr-3 rtl:xl:ml-3'} shrink-0 h-6 w-6"
+                class="{$_order_data?.miniSidebar ? 'mx-auto' : 'ltr:xl:mr-3 rtl:xl:ml-3'} shrink-0 h-6 w-6"
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
@@ -717,9 +682,9 @@ let reportMenus = [
 
           <!-- <a
             href="/#"
-            class="text-dark-700 dark:text-dark-300 hover:text-dark-900 dark:hover:text-dark-100 hover:bg-dark-50 dark:hover:bg-dark-700 group flex items-center justify-center xl:justify-start px-2 py-2 text-sm font-medium rounded-md">
+            class="text-dark-700 dark:text-dark-300 hover:text-dark-900 dark:hover:text-dark-100 hover:bg-dark-50 dark:hover:bg-dark-700 group flex items-center justify-center xl:justify-start mx-1 p-2 text-sm font-medium rounded-md">
             <svg
-              class="text-dark-500 dark:text-dark-400 group-hover:text-dark-600 dark:group-hover:text-dark-200 {$_order_data?.miniSidebar ? 'mx-auto' : 'ltr:xl:mr-3 rtl:xl:ml-3'} shrink-0 h-6 w-6"
+              class="{$_order_data?.miniSidebar ? 'mx-auto' : 'ltr:xl:mr-3 rtl:xl:ml-3'} shrink-0 h-6 w-6"
               xmlns="http://www.w3.org/2000/svg"
               fill="none"
               viewBox="0 0 24 24"
@@ -749,7 +714,7 @@ let reportMenus = [
           </div>
         </div>
         <!-- <div class="{$_order_data?.miniSidebar ? 'hidden' : 'mt-4 hidden lg:block'} ">
-          <h3 class="hidden lg:block px-3 text-xs font-semibold text-dark-500 uppercase tracking-wider" id="desktop-teams-headline">
+          <h3 class="hidden lg:block px-3 text-xs font-semibold text-dark-500 dark:text-dark-400 uppercase tracking-wider" id="desktop-teams-headline">
             {$_('Reports')}
           </h3>
           <div class="mt-1 space-y-1" role="group" aria-labelledby="desktop-teams-headline">

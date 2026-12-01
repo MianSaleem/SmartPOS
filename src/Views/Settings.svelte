@@ -17,7 +17,7 @@ import Modal from '@shared/Modal.svelte';
 import { Setting } from '@models/Setting';
 import { AppUser } from '@stores/AppUser';
 import Select from '@shared/Select.svelte';
-import { _settings } from '@stores/AppData';
+import { _settings, _reset_data } from '@stores/AppData';
 import Confirm from '@shared/Confirm.svelte';
 import Loading from '@shared/Loading.svelte';
 import { _category } from '@stores/Category';
@@ -29,6 +29,7 @@ import countries from '@helpers/countries_states.json';
 import CountryOption from '@shared/CountryOption.svelte';
 import { clickOutside } from '@app/Helpers/clickOutside.js';
 import { openNative, backupDatabase } from '@helpers/helpers';
+import { addDemoPhotos, isDemoDataLoaded, loadDemoData } from '@helpers/DemoData';
 
 let timer;
 let interval;
@@ -39,6 +40,10 @@ let country: {};
 let logo = null;
 let dark = false;
 let deleting = 0;
+let demo_progress: number | null = null;
+let reset_modal = false;
+let reset_text = '';
+let resetting = false;
 let loading = true;
 let customers = [];
 let categories = [];
@@ -72,6 +77,10 @@ onMount(async () => {
   if (window.localStorage.getItem('settings_saved')) {
     notifications.success($_('Success!'), $_('Settings has been saved.'));
     window.localStorage.removeItem('settings_saved');
+  }
+  if (window.localStorage.getItem('data_reset')) {
+    notifications.success($_('Success!'), $_('Data has been reset. A backup was saved in the Backups folder.'));
+    window.localStorage.removeItem('data_reset');
   }
   taxes = await _tax.$all();
   customers = await _customer.$all();
@@ -123,6 +132,59 @@ async function deleteDatabase() {
     setTimeout(() => push('/login'), 100);
     setTimeout(() => (deleting = 0), 200);
   }, 5000);
+}
+
+async function addDemoData() {
+  if (await isDemoDataLoaded()) {
+    const photos = await addDemoPhotos();
+    if (photos) {
+      notifications.success($_('Success!'), $_('Product images have been added to {{x}} demo products.', { x: photos }));
+    } else {
+      notifications.info($_('Demo data'), $_('Demo data has already been loaded.'));
+    }
+    return;
+  }
+  demo_progress = 0;
+  try {
+    await loadDemoData($AppUser, p => (demo_progress = p));
+    notifications.success($_('Success!'), $_('Demo data has been loaded.'));
+    push('/');
+  } catch (err) {
+    console.error(err);
+    notifications.error(
+      $_('Error!'),
+      ((err as Error)?.message || String(err)) + ' ' + $_('The demo data is incomplete, use Reset Data and load it again.')
+    );
+  } finally {
+    demo_progress = null;
+  }
+}
+
+const RESET_PHRASE = 'RESET DATA';
+
+function openResetModal() {
+  reset_text = '';
+  reset_modal = true;
+}
+
+async function resetData() {
+  if (reset_text.trim() !== RESET_PHRASE || resetting) return;
+  reset_modal = false;
+  resetting = true;
+  try {
+    const backup = await backupDatabase(false, '', null, true);
+    if (!backup?.done) {
+      throw new Error($_('Unable to back up the data, nothing has been deleted.'));
+    }
+    await _reset_data();
+    // Reload so in-memory state (open register, held orders, caches) starts clean.
+    window.localStorage.setItem('data_reset', '1');
+    window.location.reload();
+  } catch (err) {
+    console.error(err);
+    notifications.error($_('Error!'), (err as Error)?.message || String(err));
+    resetting = false;
+  }
 }
 
 async function cancelDeleteDatabase() {
@@ -338,9 +400,10 @@ async function handleSubmit() {
   id="page"
   autocomplete="off"
   class="page -mb-12"
-  out:fly|global="{{ duration: 100, y: 25 }}"
-  on:submit|preventDefault="{handleSubmit}"
-  in:fly|global="{{ duration: 200, y: 25, delay: 100 }}">
+  out:fly|global={{ duration: 100, y: 25 }}
+  on:submit|preventDefault={handleSubmit}
+  in:fly|global={{ duration: 200, y: 25, delay: 100 }}
+>
   <div class="border-b border-dark-200 dark:border-dark-700 px-4 py-2 flex items-center justify-between sm:px-6">
     <div class="flex-1 min-w-0 py-2">
       <h1 class="text-lg font-medium leading-6 sm:truncate">
@@ -351,70 +414,85 @@ async function handleSubmit() {
       {#if !settings.drive_access_token}
         <button
           type="button"
-          on:click="{authDriveApp}"
-          class="flex items-center gap-2 rounded-md text-dark-400 hover:text-dark-500 hover:bg-dark-100 dark:hover:bg-dark-700 dark:hover:text-dark-300 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-indigo-500 px-2 md:px-4 py-2">
+          on:click={authDriveApp}
+          class="flex items-center gap-2 rounded-md text-dark-400 hover:text-dark-500 hover:bg-dark-100 dark:hover:bg-dark-700 dark:hover:text-dark-300 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-indigo-500 px-2 md:px-4 py-2"
+        >
           <span class="sr-only">{$_('Enable Google Drive')}</span>
 
           <svg class="h-5 w-5" viewBox="0 0 94 94" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path
               d="M10.7219 73.2906L14.4917 79.8021C15.275 81.1729 16.401 82.25 17.7229 83.0333L31.1865 59.7292H4.25937C4.25937 61.2469 4.65104 62.7646 5.43437 64.1354L10.7219 73.2906Z"
-              fill="#0066DA"></path>
+              fill="#0066DA"
+            ></path>
             <path
               d="M47 32.3125L33.5365 9.00833C32.2146 9.79166 31.0885 10.8687 30.3052 12.2396L5.43437 55.3229C4.65104 56.6938 4.25937 58.2115 4.25937 59.7292H31.1865L47 32.3125Z"
-              fill="#00AC47"></path>
+              fill="#00AC47"
+            ></path>
             <path
               d="M47 32.3125L60.4635 9.00833C59.1416 8.22499 57.6239 7.83333 56.0573 7.83333H37.9427C36.376 7.83333 34.8583 8.27395 33.5364 9.00833L47 32.3125Z"
-              fill="#00832D"></path>
+              fill="#00832D"
+            ></path>
             <path
               d="M62.8135 59.7292H31.1864L17.7229 83.0333C19.0448 83.8167 20.5625 84.2083 22.1292 84.2083H71.8708C73.4375 84.2083 74.9552 83.7677 76.2771 83.0333L62.8135 59.7292Z"
-              fill="#2684FC"></path>
+              fill="#2684FC"
+            ></path>
             <path
               d="M76.2771 83.0333C77.599 82.25 78.725 81.1729 79.5083 79.8021L81.075 77.1094L88.5656 64.1354C89.3489 62.7646 89.7406 61.2469 89.7406 59.7292H62.8625L76.2771 83.0333Z"
-              fill="#EA4335"></path>
+              fill="#EA4335"
+            ></path>
             <path
               d="M76.1302 33.7813L63.6948 12.2396C62.9115 10.8687 61.7854 9.79166 60.4635 9.00833L47 32.3125L62.8135 59.7292H89.6917C89.6917 58.2115 89.3 56.6938 88.5167 55.3229L76.1302 33.7813Z"
-              fill="#FFBA00"></path>
+              fill="#FFBA00"
+            ></path>
           </svg>
-          <span class="hidden md:block text-sm font-bold">Enable Google Drive Backups</span>
+          <span class="hidden md:block text-sm font-bold">{$_('Enable Google Drive Backups')}</span>
         </button>
       {:else}
         <button
           type="button"
-          on:click="{authDriveApp}"
-          class="flex items-center gap-2 rounded-md text-dark-400 hover:text-dark-500 hover:bg-dark-100 dark:hover:bg-dark-700 dark:hover:text-dark-300 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-indigo-500 px-2 md:px-4 py-2">
+          on:click={authDriveApp}
+          class="flex items-center gap-2 rounded-md text-dark-400 hover:text-dark-500 hover:bg-dark-100 dark:hover:bg-dark-700 dark:hover:text-dark-300 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-indigo-500 px-2 md:px-4 py-2"
+        >
           <span class="sr-only">{$_('Enable Google Drive')}</span>
 
           <svg class="h-5 w-5" viewBox="0 0 94 94" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path
               d="M10.7219 73.2906L14.4917 79.8021C15.275 81.1729 16.401 82.25 17.7229 83.0333L31.1865 59.7292H4.25937C4.25937 61.2469 4.65104 62.7646 5.43437 64.1354L10.7219 73.2906Z"
-              fill="#0066DA"></path>
+              fill="#0066DA"
+            ></path>
             <path
               d="M47 32.3125L33.5365 9.00833C32.2146 9.79166 31.0885 10.8687 30.3052 12.2396L5.43437 55.3229C4.65104 56.6938 4.25937 58.2115 4.25937 59.7292H31.1865L47 32.3125Z"
-              fill="#00AC47"></path>
+              fill="#00AC47"
+            ></path>
             <path
               d="M47 32.3125L60.4635 9.00833C59.1416 8.22499 57.6239 7.83333 56.0573 7.83333H37.9427C36.376 7.83333 34.8583 8.27395 33.5364 9.00833L47 32.3125Z"
-              fill="#00832D"></path>
+              fill="#00832D"
+            ></path>
             <path
               d="M62.8135 59.7292H31.1864L17.7229 83.0333C19.0448 83.8167 20.5625 84.2083 22.1292 84.2083H71.8708C73.4375 84.2083 74.9552 83.7677 76.2771 83.0333L62.8135 59.7292Z"
-              fill="#2684FC"></path>
+              fill="#2684FC"
+            ></path>
             <path
               d="M76.2771 83.0333C77.599 82.25 78.725 81.1729 79.5083 79.8021L81.075 77.1094L88.5656 64.1354C89.3489 62.7646 89.7406 61.2469 89.7406 59.7292H62.8625L76.2771 83.0333Z"
-              fill="#EA4335"></path>
+              fill="#EA4335"
+            ></path>
             <path
               d="M76.1302 33.7813L63.6948 12.2396C62.9115 10.8687 61.7854 9.79166 60.4635 9.00833L47 32.3125L62.8135 59.7292H89.6917C89.6917 58.2115 89.3 56.6938 88.5167 55.3229L76.1302 33.7813Z"
-              fill="#FFBA00"></path>
+              fill="#FFBA00"
+            ></path>
           </svg>
-          <span class="hidden md:block text-sm font-bold">Connected</span>
+          <span class="hidden md:block text-sm font-bold">{$_('Connected')}</span>
         </button>
       {/if}
-      <div class="relative inline-block text-left" use:clickOutside on:click_outside="{() => (showModeMenu = false)}">
+      <div class="relative inline-block text-left" use:clickOutside on:click_outside={() => (showModeMenu = false)}>
         <div>
           <button
             type="button"
-            on:click="{() => (showModeMenu = !showModeMenu)}"
+            on:click={() => (showModeMenu = !showModeMenu)}
             class="text-dark-500 dark:text-dark-400 hover:bg-dark-100 dark:hover:bg-dark-700 focus:outline-hidden dark:focus:ring-dark-700 rounded-lg text-sm p-2.5 {showModeMenu
               ? 'bg-dark-100 dark:bg-dark-700'
-              : ''}">
+              : ''}"
+          >
             {#if dark}
               <svg id="theme-toggle-dark-icon" class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
                 <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path>
@@ -424,72 +502,80 @@ async function handleSubmit() {
                 <path
                   d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z"
                   fill-rule="evenodd"
-                  clip-rule="evenodd"></path>
+                  clip-rule="evenodd"
+                ></path>
               </svg>
             {/if}
           </button>
         </div>
         {#if showModeMenu}
           <div
-            transition:fly|global="{{ y: 20, duration: 200 }}"
+            transition:fly|global={{ y: 20, duration: 200 }}
             class="ltr:origin-top-right rtl:origin-top-left absolute ltr:right-0 rtl:left-0 mt-2 w-40 rounded-md shadow-lg ring-1 ring-dark-200 dark:ring-dark-800 bg-white dark:bg-dark-700 focus:outline-hidden"
             role="menu"
             aria-orientation="vertical"
             aria-labelledby="menu-button"
-            tabindex="-1">
+            tabindex="-1"
+          >
             <div class="py-1" role="none">
               <button
                 type="button"
-                on:click="{() => toggleMode('light')}"
+                on:click={() => toggleMode('light')}
                 class="focus:outline-hidden focus:ring-0 text-dark-700 px-4 py-2 w-full text-sm flex items-center gap-3 hover:bg-dark-100 dark:text-dark-200 dark:hover:bg-dark-800 {theme ==
                 'light'
                   ? 'bg-dark-100 dark:bg-dark-800'
                   : ''}"
                 role="menuitem"
                 tabindex="-1"
-                id="menu-item-0">
+                id="menu-item-0"
+              >
                 <svg
                   id="theme-toggle-light-icon"
                   class="w-5 h-5"
                   fill="currentColor"
                   viewBox="0 0 20 20"
-                  xmlns="http://www.w3.org/2000/svg">
+                  xmlns="http://www.w3.org/2000/svg"
+                >
                   <path
                     d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z"
                     fill-rule="evenodd"
-                    clip-rule="evenodd"></path>
-                </svg> Light
+                    clip-rule="evenodd"
+                  ></path>
+                </svg> {$_('Light')}
               </button>
               <button
                 type="button"
-                on:click="{() => toggleMode('dark')}"
+                on:click={() => toggleMode('dark')}
                 class="focus:outline-hidden focus:ring-0 text-dark-700 px-4 py-2 w-full text-sm flex items-center gap-3 hover:bg-dark-100 dark:text-dark-200 dark:hover:bg-dark-800 {theme ==
                 'dark'
                   ? 'bg-dark-100 dark:bg-dark-800'
                   : ''}"
                 role="menuitem"
                 tabindex="-1"
-                id="menu-item-1">
+                id="menu-item-1"
+              >
                 <svg id="theme-toggle-dark-icon" class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
                   <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path>
-                </svg> Dark
+                </svg> {$_('Dark')}
               </button>
               <button
                 type="button"
-                on:click="{() => toggleMode('system')}"
+                on:click={() => toggleMode('system')}
                 class="focus:outline-hidden focus:ring-0 text-dark-700 px-4 py-2 w-full text-sm flex items-center gap-3 hover:bg-dark-100 dark:text-dark-200 dark:hover:bg-dark-800 {theme ==
                 'system'
                   ? 'bg-dark-100 dark:bg-dark-800'
                   : ''}"
                 role="menuitem"
                 tabindex="-1"
-                id="menu-item-2">
+                id="menu-item-2"
+              >
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                   <path
                     fill-rule="evenodd"
                     d="M3 5a2 2 0 012-2h10a2 2 0 012 2v8a2 2 0 01-2 2h-2.22l.123.489.804.804A1 1 0 0113 18H7a1 1 0 01-.707-1.707l.804-.804L7.22 15H5a2 2 0 01-2-2V5zm5.771 7H5V5h10v7H8.771z"
-                    clip-rule="evenodd"></path>
-                </svg> System
+                    clip-rule="evenodd"
+                  ></path>
+                </svg> {$_('System')}
               </button>
             </div>
           </div>
@@ -499,8 +585,9 @@ async function handleSubmit() {
       {#if !permissionGranted}
         <button
           type="button"
-          on:click|preventDefault="{() => askNotificationPermission()}"
-          class="order-0 inline-flex items-center px-4 py-2 border border-transparent shadow-xs text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 sm:order-1 sm:ml-3">
+          on:click|preventDefault={() => askNotificationPermission()}
+          class="order-0 inline-flex items-center px-4 py-2 border border-transparent shadow-xs text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 sm:order-1 sm:ml-3"
+        >
           {$_('Enable Notifications')}
         </button>
       {/if}
@@ -510,8 +597,8 @@ async function handleSubmit() {
     {#if loading}
       <Loading height="h-96" />
     {:else}
-      <div class="px-6 py-4 space-y-6 divide-y divide-dark-200 dark:divide-dark-700">
-        <div class="space-y-6 divide-y divide-dark-200 dark:divide-dark-700">
+      <div class="px-6 py-4 divide-y divide-dark-200 dark:divide-dark-700">
+        <div class="pb-6 divide-y divide-dark-200 dark:divide-dark-700">
           <div>
             <p class="mt-1 text-sm">
               {$_('Please fill the form below to update settings.')}
@@ -530,8 +617,8 @@ async function handleSubmit() {
       <form
         on:submit|preventDefault="{handleSubmit}"
         autocomplete="off"
-        class="px-6 py-4 space-y-6 divide-y divide-dark-200 dark:divide-dark-700">
-        <div class="space-y-6 divide-y divide-dark-200 dark:divide-dark-700">
+        class="px-6 py-4 divide-y divide-dark-200 dark:divide-dark-700">
+        <div class="pb-6 divide-y divide-dark-200 dark:divide-dark-700">
           <div>
             <p class="mt-1 text-sm ">
               {$_('Please fill the form below to update settings.')}
@@ -547,7 +634,7 @@ async function handleSubmit() {
                     </span>
                   {:else if settings.logo}
                     <span class="logo rounded-md overflow-hidden flex items-center">
-                      <img src="{URL.createObjectURL(settings.logo)}" alt="logo" />
+                      <img src={URL.createObjectURL(settings.logo)} alt="logo" />
                     </span>
                   {:else}
                     <span class="h-12 w-14 rounded-md overflow-hidden bg-dark-100 dark:bg-dark-900">
@@ -557,7 +644,8 @@ async function handleSubmit() {
                         viewBox="0 0 24 24"
                         stroke-width="1.5"
                         stroke="currentColor"
-                        class="h-full w-full text-dark-300 dark:text-dark-600">
+                        class="h-full w-full text-dark-300 dark:text-dark-600"
+                      >
                         <path
                           stroke-linecap="round"
                           stroke-linejoin="round"
@@ -566,15 +654,16 @@ async function handleSubmit() {
                       </svg>
                     </span>
                   {/if}
-                  <input accept="image/*" type="file" id="photo" class="hidden" on:change="{logoChanged}" />
+                  <input accept="image/*" type="file" id="photo" class="hidden" on:change={logoChanged} />
                   <button
                     type="button"
-                    on:click="{() => document.getElementById('photo').click()}"
-                    class="ltr:ml-5 rtl:mr-5 bg-white dark:bg-dark-700 py-2 px-3 border border-dark-300 dark:border-transparent rounded-md shadow-xs text-sm leading-4 font-medium text-dark-700 dark:text-dark-300 hover:bg-dark-50 dark:hover:bg-dark-600 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-indigo-500">
+                    on:click={() => document.getElementById('photo').click()}
+                    class="ltr:ml-5 rtl:mr-5 bg-white dark:bg-dark-700 py-2 px-3 border border-dark-300 dark:border-transparent rounded-md shadow-xs text-sm leading-4 font-medium text-dark-700 dark:text-dark-300 hover:bg-dark-50 dark:hover:bg-dark-600 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-indigo-500"
+                  >
                     {$_('Change')}
                   </button>
                 </div>
-                <FormError errors="{form_errors}" key="photo" />
+                <FormError errors={form_errors} key="photo" />
               </div>
 
               <div class="sm:col-span-6">
@@ -582,9 +671,9 @@ async function handleSubmit() {
                   {$_('Business/Company name')}
                 </label>
                 <div class="mt-1">
-                  <input type="text" bind:value="{settings.company}" name="company" id="company" class="input" />
+                  <input type="text" bind:value={settings.company} name="company" id="company" class="input" />
                 </div>
-                <FormError errors="{form_errors}" key="company" />
+                <FormError errors={form_errors} key="company" />
               </div>
 
               <div class="sm:col-span-6">
@@ -592,9 +681,9 @@ async function handleSubmit() {
                   {$_('Business/Company registration')}
                 </label>
                 <div class="mt-1">
-                  <input type="text" bind:value="{settings.company_no}" name="company_no" id="company_no" class="input" />
+                  <input type="text" bind:value={settings.company_no} name="company_no" id="company_no" class="input" />
                 </div>
-                <FormError errors="{form_errors}" key="company_no" />
+                <FormError errors={form_errors} key="company_no" />
               </div>
 
               <div class="sm:col-span-4">
@@ -602,25 +691,25 @@ async function handleSubmit() {
                   {$_('Tax Number')}
                 </label>
                 <div class="mt-1">
-                  <input type="text" bind:value="{settings.tax_number}" name="tax_number" id="tax_number" class="input" />
+                  <input type="text" bind:value={settings.tax_number} name="tax_number" id="tax_number" class="input" />
                 </div>
-                <FormError errors="{form_errors}" key="tax_number" />
+                <FormError errors={form_errors} key="tax_number" />
               </div>
 
               <div class="sm:col-span-4">
                 <label for="email" class="label"> {$_('Email address')} </label>
                 <div class="mt-1">
-                  <input type="text" bind:value="{settings.email}" name="email" id="email" class="input" />
+                  <input type="text" bind:value={settings.email} name="email" id="email" class="input" />
                 </div>
-                <FormError errors="{form_errors}" key="email" />
+                <FormError errors={form_errors} key="email" />
               </div>
 
               <div class="sm:col-span-4">
                 <label for="phone" class="label"> {$_('Phone')} </label>
                 <div class="mt-1">
-                  <input type="text" bind:value="{settings.phone}" name="phone" id="phone" class="input" />
+                  <input type="text" bind:value={settings.phone} name="phone" id="phone" class="input" />
                 </div>
-                <FormError errors="{form_errors}" key="phone" />
+                <FormError errors={form_errors} key="phone" />
               </div>
 
               <div class="sm:col-span-12">
@@ -628,10 +717,10 @@ async function handleSubmit() {
                   {$_('Business/Company address')}
                 </label>
                 <div class="mt-1">
-                  <textarea id="address" bind:value="{settings.address}" name="address" rows="3" class="input block w-full sm:text-sm"
+                  <textarea id="address" bind:value={settings.address} name="address" rows="3" class="input block w-full sm:text-sm"
                   ></textarea>
                 </div>
-                <FormError errors="{form_errors}" key="address" />
+                <FormError errors={form_errors} key="address" />
                 <!-- <p class="mt-2 text-sm ">Write a few sentences address yourself.</p> -->
               </div>
 
@@ -642,15 +731,16 @@ async function handleSubmit() {
                   label="Country"
                   labelKey="name"
                   valueKey="iso2"
-                  searchable="{true}"
-                  suggestions="{countries}"
-                  value="{settings.country}"
-                  on:update="{e => {
+                  searchable={true}
+                  suggestions={countries}
+                  value={settings.country}
+                  on:update={e => {
                     settings.state = null;
                     country = e.detail;
                     settings.country = e.detail.iso2;
-                  }}" />
-                <FormError errors="{form_errors}" key="country" />
+                  }}
+                />
+                <FormError errors={form_errors} key="country" />
               </div>
               {#if settings?.id ? settings?.state && country : true}
                 <div class="sm:col-span-6">
@@ -659,11 +749,12 @@ async function handleSubmit() {
                     name="state"
                     label="State"
                     labelKey="name"
-                    searchable="{true}"
+                    searchable={true}
                     valueKey="state_code"
-                    bind:value="{settings.state}"
-                    suggestions="{country?.states || []}" />
-                  <FormError errors="{form_errors}" key="state" />
+                    bind:value={settings.state}
+                    suggestions={country?.states || []}
+                  />
+                  <FormError errors={form_errors} key="state" />
                 </div>
               {/if}
 
@@ -679,35 +770,35 @@ async function handleSubmit() {
               <div class="sm:col-span-4 xl:col-span-3">
                 <label for="theme" class="label"> {$_('Theme')} </label>
                 <div class="mt-1">
-                  <select bind:value="{settings.theme}" id="theme" name="theme" class="input">
+                  <select bind:value={settings.theme} id="theme" name="theme" class="input">
                     <option value="dark">{$_('Dark')}</option>
                     <option value="light">{$_('Light')}</option>
                   </select>
                 </div>
-                <FormError errors="{form_errors}" key="theme" />
+                <FormError errors={form_errors} key="theme" />
               </div>
 
               <div class="sm:col-span-4 xl:col-span-3">
                 <label for="rtl" class="label"> {$_('Enable RTL')} </label>
                 <div class="mt-1">
-                  <select bind:value="{settings.rtl}" id="rtl" name="rtl" class="input">
-                    <option value="{false}">{$_('No')}</option>
-                    <option value="{true}">{$_('Yes')}</option>
+                  <select bind:value={settings.rtl} id="rtl" name="rtl" class="input">
+                    <option value={false}>{$_('No')}</option>
+                    <option value={true}>{$_('Yes')}</option>
                   </select>
                 </div>
-                <FormError errors="{form_errors}" key="rtl" />
+                <FormError errors={form_errors} key="rtl" />
               </div>
 
               <div class="sm:col-span-4 xl:col-span-3">
                 <label for="locale" class="label"> {$_('Locale')} </label>
                 <div class="mt-1">
-                  <select bind:value="{settings.locale}" id="locale" name="locale" class="input">
+                  <select bind:value={settings.locale} id="locale" name="locale" class="input">
                     {#each locales as lang}
-                      <option value="{lang.value}">{lang.label}</option>
+                      <option value={lang.value}>{lang.label}</option>
                     {/each}
                   </select>
                 </div>
-                <FormError errors="{form_errors}" key="locale" />
+                <FormError errors={form_errors} key="locale" />
               </div>
 
               <div class="sm:col-span-4 xl:col-span-3">
@@ -715,14 +806,14 @@ async function handleSubmit() {
                   {$_('Default category')}
                 </label>
                 <div class="mt-1">
-                  <select bind:value="{settings.default_category}" id="default_category" name="default_category" class="input">
+                  <select bind:value={settings.default_category} id="default_category" name="default_category" class="input">
                     <option value=""></option>
                     {#each categories as category}
-                      <option value="{category.id}">{category.name}</option>
+                      <option value={category.id}>{category.name}</option>
                     {/each}
                   </select>
                 </div>
-                <FormError errors="{form_errors}" key="default_category" />
+                <FormError errors={form_errors} key="default_category" />
               </div>
 
               <div class="sm:col-span-4 xl:col-span-3">
@@ -730,14 +821,14 @@ async function handleSubmit() {
                   {$_('Default customer')}
                 </label>
                 <div class="mt-1">
-                  <select bind:value="{settings.default_customer}" id="default_customer" name="default_customer" class="input">
+                  <select bind:value={settings.default_customer} id="default_customer" name="default_customer" class="input">
                     <option value=""></option>
                     {#each customers as customer}
-                      <option value="{customer.id}">{customer.name}</option>
+                      <option value={customer.id}>{customer.name}</option>
                     {/each}
                   </select>
                 </div>
-                <FormError errors="{form_errors}" key="default_customer" />
+                <FormError errors={form_errors} key="default_customer" />
               </div>
 
               <div class="sm:col-span-4 xl:col-span-3">
@@ -745,20 +836,20 @@ async function handleSubmit() {
                   {$_('Default order tax')}
                 </label>
                 <div class="mt-1">
-                  <select bind:value="{settings.default_order_tax}" id="default_order_tax" name="default_order_tax" class="input">
+                  <select bind:value={settings.default_order_tax} id="default_order_tax" name="default_order_tax" class="input">
                     <option value=""></option>
                     {#each taxes as tax}
-                      <option value="{tax.id}">{tax.name}</option>
+                      <option value={tax.id}>{tax.name}</option>
                     {/each}
                   </select>
                 </div>
-                <FormError errors="{form_errors}" key="default_order_tax" />
+                <FormError errors={form_errors} key="default_order_tax" />
               </div>
 
               <div class="sm:col-span-4 xl:col-span-3">
                 <label for="rounding" class="label"> {$_('Rounding')} </label>
                 <div class="mt-1">
-                  <select bind:value="{settings.rounding}" id="rounding" name="rounding" class="input">
+                  <select bind:value={settings.rounding} id="rounding" name="rounding" class="input">
                     <option value="0">{$_('Disable')}</option>
                     <option value="0.05">{$_('Nearest 0.05')}</option>
                     <option value="0.10">{$_('Nearest 0.10')}</option>
@@ -766,7 +857,7 @@ async function handleSubmit() {
                     <option value="1">{$_('Nearest 1.00')}</option>
                   </select>
                 </div>
-                <FormError errors="{form_errors}" key="rounding" />
+                <FormError errors={form_errors} key="rounding" />
               </div>
 
               <div class="sm:col-span-4 xl:col-span-3">
@@ -774,13 +865,13 @@ async function handleSubmit() {
                   {$_('POS item grid')}
                 </label>
                 <div class="mt-1">
-                  <select bind:value="{settings.pos_item_grid}" id="pos_item_grid" name="pos_item_grid" class="input">
+                  <select bind:value={settings.pos_item_grid} id="pos_item_grid" name="pos_item_grid" class="input">
                     <option value="Name">{$_('Name')}</option>
                     <option value="Photo">{$_('Photo')}</option>
                     <option value="Both">{$_('Both')}</option>
                   </select>
                 </div>
-                <FormError errors="{form_errors}" key="pos_item_grid" />
+                <FormError errors={form_errors} key="pos_item_grid" />
               </div>
 
               <div class="sm:col-span-4 xl:col-span-3">
@@ -788,12 +879,12 @@ async function handleSubmit() {
                   {$_('After sale page')}
                 </label>
                 <div class="mt-1">
-                  <select bind:value="{settings.after_sale_page}" id="after_sale_page" name="after_sale_page" class="input">
+                  <select bind:value={settings.after_sale_page} id="after_sale_page" name="after_sale_page" class="input">
                     <option value="POS">{$_('POS')}</option>
                     <option value="Receipt">{$_('Receipt')}</option>
                   </select>
                 </div>
-                <FormError errors="{form_errors}" key="after_sale_page" />
+                <FormError errors={form_errors} key="after_sale_page" />
               </div>
 
               <div class="sm:col-span-4 xl:col-span-3">
@@ -801,12 +892,12 @@ async function handleSubmit() {
                   {$_('Auto print receipts')}
                 </label>
                 <div class="mt-1">
-                  <select bind:value="{settings.auto_print}" id="auto_print" name="auto_print" class="input">
-                    <option value="{false}">{$_('No')}</option>
-                    <option value="{true}">{$_('Yes')}</option>
+                  <select bind:value={settings.auto_print} id="auto_print" name="auto_print" class="input">
+                    <option value={false}>{$_('No')}</option>
+                    <option value={true}>{$_('Yes')}</option>
                   </select>
                 </div>
-                <FormError errors="{form_errors}" key="auto_print" />
+                <FormError errors={form_errors} key="auto_print" />
               </div>
 
               <div class="sm:col-span-4 xl:col-span-3">
@@ -814,7 +905,7 @@ async function handleSubmit() {
                   {$_('Table display rows')}
                 </label>
                 <div class="mt-1">
-                  <select bind:value="{settings.rows_per_page}" id="rows_per_page" name="rows_per_page" class="input">
+                  <select bind:value={settings.rows_per_page} id="rows_per_page" name="rows_per_page" class="input">
                     <option value="10">10</option>
                     <option value="15">15</option>
                     <option value="20">20</option>
@@ -822,7 +913,7 @@ async function handleSubmit() {
                     <option value="50">50</option>
                   </select>
                 </div>
-                <FormError errors="{form_errors}" key="rows_per_page" />
+                <FormError errors={form_errors} key="rows_per_page" />
               </div>
 
               <div class="sm:col-span-4 xl:col-span-3">
@@ -830,12 +921,12 @@ async function handleSubmit() {
                   {$_('Overselling')}
                 </label>
                 <div class="mt-1">
-                  <select bind:value="{settings.overselling}" id="overselling" name="overselling" class="input">
-                    <option value="{false}">{$_('Disable')}</option>
-                    <option value="{true}">{$_('Enable')}</option>
+                  <select bind:value={settings.overselling} id="overselling" name="overselling" class="input">
+                    <option value={false}>{$_('Disable')}</option>
+                    <option value={true}>{$_('Enable')}</option>
                   </select>
                 </div>
-                <FormError errors="{form_errors}" key="overselling" />
+                <FormError errors={form_errors} key="overselling" />
               </div>
 
               <div class="sm:col-span-4 xl:col-span-3">
@@ -843,14 +934,14 @@ async function handleSubmit() {
                   {$_('Date format')}
                 </label>
                 <div class="mt-1">
-                  <select bind:value="{settings.date_format}" id="date_format" name="date_format" class="input">
+                  <select bind:value={settings.date_format} id="date_format" name="date_format" class="input">
                     <option value="en-US">{date.toLocaleString('en-US')}</option>
                     <option value="en-UK">{date.toLocaleString('en-UK')}</option>
                     <option value="de-DE">{date.toLocaleString('de-DE')}</option>
                     <option value="ar-EG">{date.toLocaleString('ar-EG')}</option>
                   </select>
                 </div>
-                <FormError errors="{form_errors}" key="date_format" />
+                <FormError errors={form_errors} key="date_format" />
               </div>
 
               <div class="sm:col-span-4 xl:col-span-3">
@@ -858,9 +949,9 @@ async function handleSubmit() {
                   {$_('POS pin code')}
                 </label>
                 <div class="mt-1">
-                  <input type="password" bind:value="{pin}" name="pin_code" id="pin_code" class="input" />
+                  <input type="password" bind:value={pin} name="pin_code" id="pin_code" class="input" />
                 </div>
-                <FormError errors="{form_errors}" key="pin_code" />
+                <FormError errors={form_errors} key="pin_code" />
               </div>
 
               <div class="mt-2 pt-6 border-t border-dark-200 dark:border-dark-700 col-span-full flex items-center justify-between">
@@ -874,8 +965,9 @@ async function handleSubmit() {
                 </div>
                 <button
                   type="button"
-                  on:click="{() => addPaymentMethod()}"
-                  class="inline-flex justify-center rounded-md p-2 text-sm font-medium">
+                  on:click={() => addPaymentMethod()}
+                  class="inline-flex justify-center rounded-md p-2 text-sm font-medium"
+                >
                   <svg xmlns="http://www.w3.org/2000/svg" class="-ml-1 mr-2 h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
                   </svg>
@@ -890,7 +982,7 @@ async function handleSubmit() {
                     {index + 1}
                   </label>
                   <div class="mt-1">
-                    <input type="text" bind:value="{settings.payment_methods[index]}" id="payment_methods{index}" class="input" />
+                    <input type="text" bind:value={settings.payment_methods[index]} id="payment_methods{index}" class="input" />
                   </div>
                   <!-- <FormError errors="{form_errors}" key="payment_methods" /> -->
                 </div>
@@ -910,13 +1002,13 @@ async function handleSubmit() {
                   {$_('Barcode contains')}
                 </label>
                 <div class="mt-1">
-                  <select bind:value="{settings.barcode_type}" id="barcode_type" name="barcode_type" class="input">
+                  <select bind:value={settings.barcode_type} id="barcode_type" name="barcode_type" class="input">
                     <option value="Weight">{$_('Weight')}</option>
                     <option value="Price">{$_('Price')}</option>
                     <!-- <option value="Both">{$_('Both')}</option> -->
                   </select>
                 </div>
-                <FormError errors="{form_errors}" key="barcode_type" />
+                <FormError errors={form_errors} key="barcode_type" />
               </div>
 
               <div class="sm:col-span-4 xl:col-span-3">
@@ -924,9 +1016,9 @@ async function handleSubmit() {
                   {$_('Barcode total characters')}
                 </label>
                 <div class="mt-1">
-                  <input type="number" bind:value="{settings.barcode_chars}" name="barcode_chars" id="barcode_chars" class="input" />
+                  <input type="number" bind:value={settings.barcode_chars} name="barcode_chars" id="barcode_chars" class="input" />
                 </div>
-                <FormError errors="{form_errors}" key="barcode_chars" />
+                <FormError errors={form_errors} key="barcode_chars" />
               </div>
 
               <div class="sm:col-span-4 xl:col-span-3">
@@ -939,9 +1031,10 @@ async function handleSubmit() {
                     class="input"
                     id="barcode_item_start"
                     name="barcode_item_start"
-                    bind:value="{settings.barcode_item_start}" />
+                    bind:value={settings.barcode_item_start}
+                  />
                 </div>
-                <FormError errors="{form_errors}" key="barcode_item_start" />
+                <FormError errors={form_errors} key="barcode_item_start" />
               </div>
 
               <div class="sm:col-span-4 xl:col-span-3">
@@ -954,9 +1047,10 @@ async function handleSubmit() {
                     class="input"
                     id="barcode_item_length"
                     name="barcode_item_length"
-                    bind:value="{settings.barcode_item_length}" />
+                    bind:value={settings.barcode_item_length}
+                  />
                 </div>
-                <FormError errors="{form_errors}" key="barcode_item_length" />
+                <FormError errors={form_errors} key="barcode_item_length" />
               </div>
 
               {#if settings.barcode_type == 'Price'}
@@ -970,9 +1064,10 @@ async function handleSubmit() {
                       class="input"
                       id="barcode_price_start"
                       name="barcode_price_start"
-                      bind:value="{settings.barcode_price_start}" />
+                      bind:value={settings.barcode_price_start}
+                    />
                   </div>
-                  <FormError errors="{form_errors}" key="barcode_price_start" />
+                  <FormError errors={form_errors} key="barcode_price_start" />
                 </div>
 
                 <div class="sm:col-span-4 xl:col-span-3">
@@ -985,9 +1080,10 @@ async function handleSubmit() {
                       class="input"
                       id="barcode_price_length"
                       name="barcode_price_length"
-                      bind:value="{settings.barcode_price_length}" />
+                      bind:value={settings.barcode_price_length}
+                    />
                   </div>
-                  <FormError errors="{form_errors}" key="barcode_price_length" />
+                  <FormError errors={form_errors} key="barcode_price_length" />
                 </div>
 
                 <div class="sm:col-span-4 xl:col-span-3">
@@ -1000,9 +1096,10 @@ async function handleSubmit() {
                       class="input"
                       id="barcode_price_divide_by"
                       name="barcode_price_divide_by"
-                      bind:value="{settings.barcode_price_divide_by}" />
+                      bind:value={settings.barcode_price_divide_by}
+                    />
                   </div>
-                  <FormError errors="{form_errors}" key="barcode_price_divide_by" />
+                  <FormError errors={form_errors} key="barcode_price_divide_by" />
                 </div>
               {:else}
                 <div class="sm:col-span-4 xl:col-span-3">
@@ -1015,9 +1112,10 @@ async function handleSubmit() {
                       class="input"
                       id="barcode_weight_start"
                       name="barcode_weight_start"
-                      bind:value="{settings.barcode_weight_start}" />
+                      bind:value={settings.barcode_weight_start}
+                    />
                   </div>
-                  <FormError errors="{form_errors}" key="barcode_weight_start" />
+                  <FormError errors={form_errors} key="barcode_weight_start" />
                 </div>
 
                 <div class="sm:col-span-4 xl:col-span-3">
@@ -1030,9 +1128,10 @@ async function handleSubmit() {
                       class="input"
                       id="barcode_weight_length"
                       name="barcode_weight_length"
-                      bind:value="{settings.barcode_weight_length}" />
+                      bind:value={settings.barcode_weight_length}
+                    />
                   </div>
-                  <FormError errors="{form_errors}" key="barcode_weight_length" />
+                  <FormError errors={form_errors} key="barcode_weight_length" />
                 </div>
 
                 <div class="sm:col-span-4 xl:col-span-3">
@@ -1045,9 +1144,10 @@ async function handleSubmit() {
                       class="input"
                       id="barcode_weight_divide_by"
                       name="barcode_weight_divide_by"
-                      bind:value="{settings.barcode_weight_divide_by}" />
+                      bind:value={settings.barcode_weight_divide_by}
+                    />
                   </div>
-                  <FormError errors="{form_errors}" key="barcode_weight_divide_by" />
+                  <FormError errors={form_errors} key="barcode_weight_divide_by" />
                 </div>
               {/if}
 
@@ -1065,9 +1165,9 @@ async function handleSubmit() {
                   {$_('Currency code')}
                 </label>
                 <div class="mt-1">
-                  <input type="text" bind:value="{settings.currency_code}" name="currency_code" id="currency_code" class="input" />
+                  <input type="text" bind:value={settings.currency_code} name="currency_code" id="currency_code" class="input" />
                 </div>
-                <FormError errors="{form_errors}" key="currency_code" />
+                <FormError errors={form_errors} key="currency_code" />
               </div>
 
               <div class="sm:col-span-6 xl:col-span-3">
@@ -1075,14 +1175,14 @@ async function handleSubmit() {
                   {$_('Number format')}
                 </label>
                 <div class="mt-1">
-                  <select bind:value="{settings.number_format}" id="number_format" name="number_format" class="input">
+                  <select bind:value={settings.number_format} id="number_format" name="number_format" class="input">
                     <option value="en-US">{number.toLocaleString('en-US')}</option>
                     <option value="de-DE">{number.toLocaleString('de-DE')}</option>
                     <option value="ar-EG">{number.toLocaleString('ar-EG')}</option>
                     <option value="hi-IN">{number.toLocaleString('hi-IN')}</option>
                   </select>
                 </div>
-                <FormError errors="{form_errors}" key="number_format" />
+                <FormError errors={form_errors} key="number_format" />
               </div>
 
               <div class="sm:col-span-6 xl:col-span-3">
@@ -1090,7 +1190,7 @@ async function handleSubmit() {
                   {$_('Decimal points')}
                 </label>
                 <div class="mt-1">
-                  <select bind:value="{settings.decimal_points}" id="decimal_points" name="decimal_points" class="input">
+                  <select bind:value={settings.decimal_points} id="decimal_points" name="decimal_points" class="input">
                     <option value="0">0</option>
                     <option value="1">1</option>
                     <option value="2">2</option>
@@ -1098,7 +1198,7 @@ async function handleSubmit() {
                     <option value="4">4</option>
                   </select>
                 </div>
-                <FormError errors="{form_errors}" key="decimal_points" />
+                <FormError errors={form_errors} key="decimal_points" />
               </div>
 
               <div class="sm:col-span-6 xl:col-span-3">
@@ -1110,7 +1210,8 @@ async function handleSubmit() {
                     class="input"
                     id="quantity_decimal_points"
                     name="quantity_decimal_points"
-                    bind:value="{settings.quantity_decimal_points}">
+                    bind:value={settings.quantity_decimal_points}
+                  >
                     <option value="0">0</option>
                     <option value="1">1</option>
                     <option value="2">2</option>
@@ -1118,7 +1219,7 @@ async function handleSubmit() {
                     <option value="4">4</option>
                   </select>
                 </div>
-                <FormError errors="{form_errors}" key="quantity_decimal_points" />
+                <FormError errors={form_errors} key="quantity_decimal_points" />
               </div>
             </div>
 
@@ -1136,12 +1237,12 @@ async function handleSubmit() {
                     {$_('Default POS Receipt')}
                   </label>
                   <div class="mt-1">
-                    <select class="input" id="default_receipt" name="default_receipt" bind:value="{settings.default_receipt}">
+                    <select class="input" id="default_receipt" name="default_receipt" bind:value={settings.default_receipt}>
                       <option value="receipt">{$_('POS Printer Receipt')}</option>
                       <option value="a4">{$_('Desktop Printer Page (A4)')}</option>
                     </select>
                   </div>
-                  <FormError errors="{form_errors}" key="default_receipt" />
+                  <FormError errors={form_errors} key="default_receipt" />
                 </div>
                 <!-- <div class="sm:col-span-6 xl:col-span-3">
                   <label for="header_image" class="label">
@@ -1166,7 +1267,8 @@ async function handleSubmit() {
                       alt="A4 Header"
                       id="header_image_src"
                       style="width: 756px; height: 151px;"
-                      class="rounded-sm border dark:border-dark-700" />
+                      class="rounded-sm border dark:border-dark-700"
+                    />
                   </span>
                 {:else if settings.header_image}
                   <span class="header_image rounded-md overflow-hidden flex items-center">
@@ -1174,10 +1276,11 @@ async function handleSubmit() {
                       alt="A4 Header"
                       style="width: 756px; height: 151px;"
                       class="rounded-sm border dark:border-dark-700"
-                      src="{URL.createObjectURL(settings.header_image)}" />
+                      src={URL.createObjectURL(settings.header_image)}
+                    />
                   </span>
                 {/if}
-                <FormError errors="{form_errors}" key="header_image" />
+                <FormError errors={form_errors} key="header_image" />
                 <div class="mt-1 flex items-center">
                   {#if !header_image && !settings.header_image}
                     <span class="h-12 w-14 rounded-md overflow-hidden bg-dark-100 dark:bg-dark-900">
@@ -1187,7 +1290,8 @@ async function handleSubmit() {
                         viewBox="0 0 24 24"
                         stroke-width="1.5"
                         stroke="currentColor"
-                        class="h-full w-full text-dark-300 dark:text-dark-600">
+                        class="h-full w-full text-dark-300 dark:text-dark-600"
+                      >
                         <path
                           stroke-linecap="round"
                           stroke-linejoin="round"
@@ -1196,30 +1300,33 @@ async function handleSubmit() {
                       </svg>
                     </span>
                   {/if}
-                  <input accept="image/*" type="file" id="header_image" class="hidden" on:change="{headerImageChanged}" />
+                  <input accept="image/*" type="file" id="header_image" class="hidden" on:change={headerImageChanged} />
                   <button
                     type="button"
-                    on:click="{() => document.getElementById('header_image').click()}"
+                    on:click={() => document.getElementById('header_image').click()}
                     class="bg-white dark:bg-dark-700 py-2 px-3 border border-dark-300 dark:border-transparent rounded-md shadow-xs text-sm leading-4 font-medium text-dark-700 dark:text-dark-300 hover:bg-dark-50 dark:hover:bg-dark-600 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-indigo-500 {!header_image &&
                     !settings.header_image
                       ? 'ltr:ml-5 rtl:mr-5'
-                      : 'mt-4'}">
+                      : 'mt-4'}"
+                  >
                     {$_('Change')}
                   </button>
                   {#if settings.header_image}
-                    <Confirm confirmText="Yes, delete" cancelText="No" let:confirm="{confirmThis}">
+                    <Confirm confirmText="Yes, delete" cancelText="No" let:confirm={confirmThis}>
                       <button
                         type="button"
-                        on:click="{() => confirmThis(() => removeAttachment('header_image'))}"
+                        on:click={() => confirmThis(() => removeAttachment('header_image'))}
                         class="bg-error-600 py-2 px-3 border border-transparent rounded-md shadow-xs text-sm leading-4 font-medium text-error-50 hover:bg-error-550 dark:hover:bg-error-600 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-indigo-500 ltr:ml-5 rtl:mr-5 {!header_image &&
                         !settings.header_image
                           ? ''
-                          : 'mt-4'}">
+                          : 'mt-4'}"
+                      >
                         {$_('Delete')}
                       </button>
                       <span slot="title">{$_('Delete image?')}</span>
-                      <span slot="description"
-                        >{$_('You will not be able to revert this!')}<br />{$_('Are you sure to delete the data?')}</span>
+                      <span slot="description">
+                        {$_('You will not be able to revert this!')}<br />{$_('Are you sure to delete the data?')}
+                      </span>
                     </Confirm>
                   {/if}
                 </div>
@@ -1232,12 +1339,12 @@ async function handleSubmit() {
                 <div class="mt-1">
                   <textarea
                     id="receipt_header"
-                    bind:value="{settings.receipt_header}"
+                    bind:value={settings.receipt_header}
                     name="receipt_header"
                     rows="3"
                     class="input block w-full sm:text-sm"></textarea>
                 </div>
-                <FormError errors="{form_errors}" key="receipt_header" />
+                <FormError errors={form_errors} key="receipt_header" />
               </div>
               <div class="sm:col-span-12 mt-6">
                 <label for="receipt_footer" class="label">
@@ -1246,12 +1353,12 @@ async function handleSubmit() {
                 <div class="mt-1">
                   <textarea
                     id="receipt_footer"
-                    bind:value="{settings.receipt_footer}"
+                    bind:value={settings.receipt_footer}
                     name="receipt_footer"
                     rows="3"
                     class="input block w-full sm:text-sm"></textarea>
                 </div>
-                <FormError errors="{form_errors}" key="receipt_footer" />
+                <FormError errors={form_errors} key="receipt_footer" />
               </div>
             </div>
 
@@ -1259,7 +1366,7 @@ async function handleSubmit() {
             <div>
               <h3 class="text-lg leading-6 font-medium">{$_('Others')}</h3>
               <p class="mt-1 text-sm ">
-                {$_('Configur other settings for {window.app_title}')}
+                {$_('Configure other settings for {{app}}', { app: window.app_title })}
               </p>
             </div>
             <div class="mt-6">
@@ -1311,8 +1418,58 @@ async function handleSubmit() {
     {/if}
   </div>
   {#if !loading}
-    <div class="self-end flex items-center justify-between w-full border-t border-dark-200 dark:border-dark-700 py-2 px-6">
+    <div
+      class="self-end flex items-center justify-between w-full border-t border-dark-200 dark:border-dark-700 pt-2 pb-2.5 px-6 bg-dark-50 dark:bg-dark-900"
+    >
       <div>
+        {#if demo_progress !== null}
+          <div class="text-sm font-medium flex items-center gap-2">
+            <svg class="animate-spin h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+            </svg>
+            {$_('Loading demo data...')} {demo_progress}%
+          </div>
+        {:else if resetting}
+          <div class="text-sm font-medium flex items-center gap-2 text-error-600">
+            <svg class="animate-spin h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+            </svg>
+            {$_('Resetting data...')}
+          </div>
+        {:else}
+          <div class="flex items-center gap-2">
+            <Confirm confirmText={$_('Yes, load')} cancelText={$_('No')} let:confirm={confirmThis}>
+              <button
+                type="button"
+                on:click={() => confirmThis(addDemoData)}
+                class="rounded-md py-1 px-2 text-sm font-bold text-primary-600 hover:bg-primary-600 hover:text-primary-100"
+              >
+                {$_('Load Demo Data')}
+              </button>
+              <span slot="title">{$_('Load demo data?')}</span>
+              <span slot="description">
+                {$_('Sample categories, products, customers, suppliers, purchases, sales, payments and expenses will be added to your data.')}
+              </span>
+            </Confirm>
+            <Confirm confirmText={$_('Yes, continue')} cancelText={$_('No')} let:confirm={confirmReset}>
+              <button
+                type="button"
+                on:click={() => confirmReset(openResetModal)}
+                class="rounded-md py-1 px-2 text-sm font-bold text-error-600 hover:bg-error-600 hover:text-error-100"
+              >
+                {$_('Reset Data')}
+              </button>
+              <span slot="title">{$_('Reset all data?')}</span>
+              <span slot="description">
+                {$_(
+                  'All products, categories, customers, suppliers, sales, purchases, payments, expenses, gift cards and registers will be deleted. Users, settings and printers are kept.'
+                )}
+              </span>
+            </Confirm>
+          </div>
+        {/if}
         <!-- {#if deleting}
           <div class="text-sm font-medium flex items-center gap-2">
             {$_('Deleting in {{x}}', { x: 5 - deleting })}
@@ -1334,7 +1491,7 @@ async function handleSubmit() {
         {/if} -->
       </div>
       <div class="flex justify-end">
-        <button type="button" on:click="{() => push('/')}" class="btn-secondary">
+        <button type="button" on:click={() => push('/')} class="btn-secondary">
           {$_('Cancel')}
         </button>
         <button type="submit" class="ltr:ml-3 rtl:mr-3 btn-default"> {$_('Save')} </button>
@@ -1343,13 +1500,37 @@ async function handleSubmit() {
   {/if}
 </form>
 
+{#if reset_modal}
+  <Modal on:close={() => (reset_modal = false)} maxWidth="max-w-md" closeable={true} backdrop={false}>
+    <form on:submit|preventDefault={resetData} autocomplete="off">
+      <h2 class="-mt-2 text-lg font-bold text-error-600">{$_('Confirm data reset')}</h2>
+      <p class="mt-2 text-sm">
+        {$_('This cannot be undone. A backup file is saved in the Backups folder before the data is deleted.')}
+      </p>
+      <label for="reset_text" class="label mt-4 block">
+        {$_('Type the text below to confirm')}: <strong class="font-mono select-none">{RESET_PHRASE}</strong>
+      </label>
+      <div class="mt-1">
+        <!-- svelte-ignore a11y_autofocus -->
+        <input id="reset_text" type="text" class="input" bind:value={reset_text} placeholder={RESET_PHRASE} spellcheck="false" autofocus />
+      </div>
+      <div class="mt-6 flex justify-end gap-3">
+        <button type="button" class="btn-secondary" on:click={() => (reset_modal = false)}>{$_('Cancel')}</button>
+        <button type="submit" class="btn-danger" disabled={reset_text.trim() !== RESET_PHRASE}>{$_('Reset Data')}</button>
+      </div>
+    </form>
+  </Modal>
+{/if}
+
 {#if drive_setup}
-  <Modal on:close="{() => (drive_setup = false)}" maxWidth="max-w-md" closeable="{true}" backdrop="{false}">
+  <Modal on:close={() => (drive_setup = false)} maxWidth="max-w-md" closeable={true} backdrop={false}>
     <div class="-mt-2">
       <h2 class="text-lg font-bold">{$_('Google Drive Backups')}</h2>
       <p class="mt-2 text-sm">
-        {$_('Create an OAuth client of type "Desktop app" in Google Cloud Console, enable the Google Drive API and paste the credentials below.')}
-        <button type="button" class="link" on:click="{() => openNative('https://console.cloud.google.com/apis/credentials')}">
+        {$_(
+          'Create an OAuth client of type "Desktop app" in Google Cloud Console, enable the Google Drive API and paste the credentials below.'
+        )}
+        <button type="button" class="link" on:click={() => openNative('https://console.cloud.google.com/apis/credentials')}>
           console.cloud.google.com
         </button>
       </p>
@@ -1357,13 +1538,13 @@ async function handleSubmit() {
     <div class="mt-4">
       <label for="drive_client_id" class="label">{$_('Client ID')}</label>
       <div class="mt-1">
-        <input id="drive_client_id" type="text" class="input" autocomplete="off" bind:value="{settings.drive_client_id}" />
+        <input id="drive_client_id" type="text" class="input" autocomplete="off" bind:value={settings.drive_client_id} />
       </div>
     </div>
     <div class="mt-4">
       <label for="drive_client_secret" class="label">{$_('Client Secret')}</label>
       <div class="mt-1">
-        <input id="drive_client_secret" type="password" class="input" autocomplete="off" bind:value="{settings.drive_client_secret}" />
+        <input id="drive_client_secret" type="password" class="input" autocomplete="off" bind:value={settings.drive_client_secret} />
       </div>
     </div>
     {#if drive_error}
@@ -1371,15 +1552,16 @@ async function handleSubmit() {
     {/if}
     <button
       type="button"
-      on:click="{connectDrive}"
-      class="mt-4 w-full flex justify-center rounded-md border border-transparent shadow-xs print:shadow-none px-4 py-2 bg-primary-600 font-bold text-white hover:bg-primary-700 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-300 text-sm">
+      on:click={connectDrive}
+      class="mt-4 w-full flex justify-center rounded-md border border-transparent shadow-xs print:shadow-none px-4 py-2 bg-primary-600 font-bold text-white hover:bg-primary-700 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-300 text-sm"
+    >
       {$_('Connect Google Drive')}
     </button>
   </Modal>
 {/if}
 
 {#if remote_backups}
-  <Modal on:close="{() => (remote_backups = false)}" maxWidth="max-w-sm" closeable="{true}" backdrop="{false}">
+  <Modal on:close={() => (remote_backups = false)} maxWidth="max-w-sm" closeable={true} backdrop={false}>
     <div class="-mt-2">
       <h2 class="text-lg font-bold">{$_('Authorization Code')}</h2>
     </div>
@@ -1390,7 +1572,7 @@ async function handleSubmit() {
       <div class="mt-1">
         <textarea
           id="authorization_code"
-          bind:value="{authorization_code}"
+          bind:value={authorization_code}
           name="authorization_code"
           rows="3"
           class="input block w-full sm:text-sm"></textarea>
@@ -1402,20 +1584,25 @@ async function handleSubmit() {
 
       <button
         type="button"
-        disabled="{checking_code}"
-        on:click="{checkDriveAuthCode}"
-        class="mt-4 w-full flex justify-center rounded-md border border-transparent shadow-xs print:shadow-none px-4 py-2 bg-primary-600 font-bold text-white hover:bg-primary-700 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-300 text-sm">
+        disabled={checking_code}
+        on:click={checkDriveAuthCode}
+        class="mt-4 w-full flex justify-center rounded-md border border-transparent shadow-xs print:shadow-none px-4 py-2 bg-primary-600 font-bold text-white hover:bg-primary-700 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-300 text-sm"
+      >
         {$_('Submit')}
         {#if checking_code}
           <Loading imageOnly size="absolute top-0 my-2 ltr: right-2 rtl:left-2 ltr:ml-4 rtl:mr-4  w-5 h-5" />
         {/if}
       </button>
       <p class="mt-4 text-sm">
-        The url is opened in your browser, you can click the link below to open again or copy the url and paste in browser address bar.<br />
+        {$_('The url is opened in your browser, you can click the link below to open again or copy the url and paste in browser address bar.')}<br
+        />
         <button
           type="button"
           class="mt-4 w-full font-mono break-all whitespace-normal overflow-auto link"
-          on:click="{() => openNative(authorization_url)}">{authorization_url}</button>
+          on:click={() => openNative(authorization_url)}
+        >
+          {authorization_url}
+        </button>
       </p>
     </div>
   </Modal>

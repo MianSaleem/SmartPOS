@@ -4,6 +4,8 @@ SmartPOS is a free, open-source desktop Point of Sale application for small and 
 
 Features include POS sales, purchases, products with units and variants, customers and suppliers, gift cards, expenses, stock keeping, cash registers, reports, ESC/POS receipt printing, barcode and QR codes, CSV import, local and Google Drive backups, and optional CouchDB sync. All features are available — there is no license key or activation.
 
+To explore the app with sample records, sign in as the admin and click **Load Demo Data** at the bottom of **Settings**. It adds a small café & mini-mart: categories, products (a few low on stock), customers, suppliers, and about a month of purchases, sales, payments and expenses.
+
 ## Requirements
 
 Node.js 22.12+ (or 20.19+), pnpm 11+ and Rust 1.77.2+ (stable). See the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) for platform-specific dependencies.
@@ -39,6 +41,12 @@ APP_DATABASE_URL=""            # e.g. https://user:password@couchdb.example.com/
 ```
 
 Restart the app after editing the file.
+
+### Forgotten admin password
+
+If the admin has security questions set, click **Forgot password? Reset Now** on the login screen and answer them.
+
+If the admin never set security questions, or forgot the answers, enter their username on the same screen (for forgotten answers, click **Forgot the answers? Recover with a file**). The app shows a one-time code and asks you to save it in `smartpos-recovery.txt` in the same folder as `smartpos.env`. Once the file is there, you can set a new password. The file is deleted after use, and the code changes on every attempt. Staff accounts without security questions are reset by an admin from **Users**.
 
 ## Releases and auto-update
 

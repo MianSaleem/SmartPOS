@@ -1,3 +1,9 @@
+<script lang="ts" context="module">
+// Open modals, innermost last. A modal can open another one (e.g. Payment → Add Customer); only the
+// top one may react to Escape/Tab, and the page stays locked until the last one closes.
+const openModals: object[] = [];
+</script>
+
 <script lang="ts">
 import { fade } from 'svelte/transition';
 import { expoOut } from 'svelte/easing';
@@ -12,12 +18,20 @@ export let maxWidth = 'max-w-md';
 const close = () => dispatch('close');
 const dispatch = createEventDispatcher();
 
+const self = {};
+const isTop = () => openModals[openModals.length - 1] === self;
+
 onMount(() => {
+  openModals.push(self);
   document.body.classList.add('modal-open');
 });
 
 onDestroy(() => {
-  document.body.classList.remove('modal-open');
+  const i = openModals.indexOf(self);
+  if (i !== -1) openModals.splice(i, 1);
+  if (!openModals.length) {
+    document.body.classList.remove('modal-open');
+  }
 });
 
 function zoom(node, { duration }) {
@@ -31,6 +45,8 @@ function zoom(node, { duration }) {
 }
 
 const handle_keydown = e => {
+  if (!isTop()) return;
+
   if (e.key === 'Escape') {
     close();
     return;
@@ -135,7 +151,7 @@ if (previously_focused) {
               {$_('Deactivate account')}
             </h3>
             <div class="mt-2">
-              <p class="text-sm text-dark-500 dark:text-dark-400">
+              <p class="text-sm text-dark-500 dark:text-dark-400 dark:text-dark-400">
                 {$_(
                   'Are you sure you want to deactivate your account? All of your data will be permanently removed from our servers forever. This action cannot be undone.'
                 )}
