@@ -50,7 +50,8 @@ function deleteRow(data) {
 <!-- bind:this="{dropdown}" -->
 <div use:clickOutside on:click_outside="{close}" class="z-0 focus-within:z-40 flex justify-end items-center">
   <div class="relative z-0">
-    <button on:click="{e => toggle(e)}">
+    <!-- a <div>, not a <button>: the slotted trigger is itself a button and buttons can't nest -->
+    <div role="presentation" on:click="{e => toggle(e)}">
       <slot name="button">
         <button
           type="button"
@@ -61,14 +62,14 @@ function deleteRow(data) {
           </svg>
         </button>
       </slot>
-    </button>
+    </div>
 
     {#if show}
       <div transition:fly|global="{{ x: 20, duration: 200 }}" class="z-10 {position}">
         <div class="relative z-20">
           <slot>
             <div
-              class="mx-3 w-48 mt-1 rounded-md shadow-lg bg-white dark:bg-dark-700 divide-y divide-dark-200 dark:divide-dark-600 focus:outline-none">
+              class="mx-3 w-48 mt-1 rounded-md shadow-lg bg-white dark:bg-dark-700 divide-y divide-dark-200 dark:divide-dark-600 focus:outline-hidden">
               <div class="py-1" role="none">
                 {#if showData}
                   <button

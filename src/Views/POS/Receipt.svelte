@@ -1,8 +1,8 @@
 <script lang="ts">
 // Tauri
-import { invoke } from '@tauri-apps/api/tauri';
-import { dataDir, sep } from '@tauri-apps/api/path';
-import { writeBinaryFile } from '@tauri-apps/api/fs';
+import { invoke } from '@tauri-apps/api/core';
+import { dataDir, join } from '@tauri-apps/api/path';
+import { writeFile } from '@tauri-apps/plugin-fs';
 
 import { create, toDataURL } from 'qrcode';
 import { Tag, tagsToBase64 } from '@axenda/zatca';
@@ -104,21 +104,19 @@ async function printNow() {
 
       try {
         if ($_app_settings.logo) {
-          let dirPath = await dataDir();
           ext = $_app_settings.logo.type.split('/').pop();
-          logo = dirPath + 'posapp' + sep + 'logo.' + ext;
+          logo = await join(await dataDir(), 'posapp', 'logo.' + ext);
           let contentBuffer = await readFileAsync($_app_settings.logo);
           contentBuffer = base64ToArrayBuffer(contentBuffer.toString().split(',').pop());
-          await writeBinaryFile(logo, contentBuffer);
+          await writeFile(logo, new Uint8Array(contentBuffer));
         }
       } catch (e) {}
 
       if (type == 'Receipt') {
         try {
-          let dirPath = await dataDir();
-          let qr_image = dirPath + 'PosApp_QR_image.png';
+          let qr_image = await join(await dataDir(), 'PosApp_QR_image.png');
           let contentBuffer = base64ToArrayBuffer(qrcode_text.toString().split(',').pop());
-          await writeBinaryFile(qr_image, contentBuffer);
+          await writeFile(qr_image, new Uint8Array(contentBuffer));
         } catch (e) {}
       }
 
@@ -225,7 +223,7 @@ async function printNow() {
         <button
           type="button"
           on:click="{() => openCashDrawer()}"
-          class="print:hidden bg-white dark:bg-dark-900 rounded-md text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:outline-none focus:ring-2 focus:ring-offset-0 focus:ring-primary-500">
+          class="print:hidden bg-white dark:bg-dark-900 rounded-md text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-500">
           <!-- <span class="sr-only">{$_('Open Cash Drawer')}</span> -->
           <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 20 20"
             ><path
@@ -238,7 +236,7 @@ async function printNow() {
       <button
         type="button"
         on:click="{() => printNow()}"
-        class="print:hidden bg-white dark:bg-dark-900 rounded-md text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:outline-none focus:ring-2 focus:ring-offset-0 focus:ring-primary-500">
+        class="print:hidden bg-white dark:bg-dark-900 rounded-md text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-500">
         <span class="sr-only">{$_('Print')}</span>
         <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 20 20" fill="currentColor">
           <path
@@ -250,7 +248,7 @@ async function printNow() {
       <button
         type="button"
         on:click="{() => close()}"
-        class="print:hidden bg-white dark:bg-dark-900 rounded-md text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:outline-none focus:ring-2 focus:ring-offset-0 focus:ring-primary-500">
+        class="print:hidden bg-white dark:bg-dark-900 rounded-md text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-500">
         <span class="sr-only">{$_('Close')}</span>
         <svg class="h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
@@ -370,7 +368,7 @@ async function printNow() {
 
     {#if type == 'Receipt'}
       <div class="flex items-center justify-center mb-6">
-        <div id="qr-container" class="h-[100px] w-[100px] rounded overflow-hidden bg-white">
+        <div id="qr-container" class="h-[100px] w-[100px] rounded-sm overflow-hidden bg-white">
           <img src="{qrcode_text}" alt="" class="mx-w-full max-h-full" />
         </div>
       </div>

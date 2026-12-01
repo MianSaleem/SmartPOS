@@ -1,13 +1,13 @@
 <script lang="ts">
 // Tauri
-import { invoke } from '@tauri-apps/api/tauri';
-import { dataDir, sep } from '@tauri-apps/api/path';
-import { writeBinaryFile } from '@tauri-apps/api/fs';
+import { invoke } from '@tauri-apps/api/core';
+import { dataDir, join } from '@tauri-apps/api/path';
+import { writeFile } from '@tauri-apps/plugin-fs';
 
 import { parse } from 'qs';
 import { onMount } from 'svelte';
 import { fly } from 'svelte/transition';
-import { location, querystring, push, replace } from 'svelte-spa-router';
+import { location, querystring, push, replace } from '@helpers/router';
 
 import { _ } from '@app/i18n';
 import Form from './Form.svelte';
@@ -94,12 +94,11 @@ async function testPrint(p) {
   let contentBuffer = null;
   if ($_app_settings.logo) {
     try {
-      let dirPath = await dataDir();
       ext = $_app_settings.logo.type.split('/').pop();
-      logo = dirPath + 'posapp' + sep + 'logo.' + ext;
+      logo = await join(await dataDir(), 'posapp', 'logo.' + ext);
       contentBuffer = await readFileAsync($_app_settings.logo);
       contentBuffer = base64ToArrayBuffer(contentBuffer.toString().split(',').pop());
-      await writeBinaryFile(logo, contentBuffer);
+      await writeFile(logo, new Uint8Array(contentBuffer));
     } catch (e) {}
   }
 
@@ -186,7 +185,7 @@ function print() {
       <button
         type="button"
         on:click="{() => print()}"
-        class="rounded-md text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:outline-none focus:ring-2 focus:ring-offset-0 focus:ring-primary-500 p-2">
+        class="rounded-md text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-500 p-2">
         <span class="sr-only">{$_('Print')}</span>
         <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 20 20" fill="currentColor">
           <path
@@ -283,7 +282,7 @@ function print() {
                       <!-- <button
                         type="button"
                         on:click="{() => testPrint(row)}"
-                        class="relative w-8 bg-dark-100 hover:bg-dark-200 dark:bg-dark-700 dark:hover:bg-dark-900 flex items-center justify-center px-2 py-1 rounded">
+                        class="relative w-8 bg-dark-100 hover:bg-dark-200 dark:bg-dark-700 dark:hover:bg-dark-900 flex items-center justify-center px-2 py-1 rounded-sm">
                         {#if printing}
                           <div class="w-5 h-5"></div>
                           <Loading imageOnly size="absolute top-0 m-1 w-5 h-5" />

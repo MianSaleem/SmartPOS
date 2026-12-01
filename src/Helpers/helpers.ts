@@ -4,29 +4,31 @@ import { get } from 'svelte/store';
 import { _db } from '@stores/Setup';
 import { Setting } from '@models/Setting';
 import { _product } from '@stores/Product';
-import { open } from '@tauri-apps/api/shell';
-import { save } from '@tauri-apps/api/dialog';
-import { writeFile } from '@tauri-apps/api/fs';
-import { invoke } from '@tauri-apps/api/tauri';
-import { info, error } from 'tauri-plugin-log-api';
+import { openPath, openUrl } from '@tauri-apps/plugin-opener';
+import { save } from '@tauri-apps/plugin-dialog';
+import { writeTextFile } from '@tauri-apps/plugin-fs';
+import { invoke } from '@tauri-apps/api/core';
+import { info, error } from '@tauri-apps/plugin-log';
 import { notifications } from '@stores/Notifications';
 import { _app_settings, _settings } from '@stores/AppData';
-import { createDir, exists, readDir, removeFile } from '@tauri-apps/api/fs';
-import { appDataDir, appLogDir, sep, downloadDir } from '@tauri-apps/api/path';
+import { mkdir, exists, readDir, remove } from '@tauri-apps/plugin-fs';
+import { appDataDir, appLogDir, downloadDir, join } from '@tauri-apps/api/path';
 
 import wcwidth from 'wcwidth';
 
 var ANSI_REGEX = ansiRegex();
 
-export async function openNative(page) {
-  await open(page);
+export async function openNative(page: string) {
+  if (/^(https?|mailto|tel):/i.test(page)) {
+    await openUrl(page);
+  } else {
+    await openPath(page);
+  }
 }
 
 export async function openLogs() {
-  let dataDirPath = await appLogDir().catch(error);
-  // dataDirPath += 'Logs';
-  dataDirPath += 'PosApp.log';
-  await openNative(dataDirPath).catch(error);
+  const logFile = await join(await appLogDir(), 'PosApp.log');
+  await openNative(logFile).catch(error);
 }
 
 export function format_decimal(n) {
@@ -160,26 +162,25 @@ export async function backupDatabase(dataDir = false, action = '', days = 7, for
       const settings = get(_app_settings);
       let data = await _db.allDocs({ include_docs: true, attachments: true }).then(JSON.stringify);
 
-      filePath = await appDataDir();
-      filePath += 'Backups' + sep;
-      let ep = await exists(filePath);
+      const backupDir = await join(await appDataDir(), 'Backups');
+      let ep = await exists(backupDir);
       if (!ep) {
-        await createDir(filePath, { recursive: true });
+        await mkdir(backupDir, { recursive: true });
       }
       if (action == 'open' || action == 'close') {
-        const entries = await readDir(filePath);
+        const entries = await readDir(backupDir);
         const days_before = dayjs().subtract(days, 'day');
         for await (const entry of entries) {
           if (entry.name.includes('.db')) {
             let date_string = entry.name.replace('open-', '').replace('close-', '').replace('.db', '').split('-');
             let date = dayjs(`${date_string[0]}-${date_string[1]}-${date_string[2]}T${date_string[3]}:${date_string[4]}:${date_string[5]}`);
             if (date.isBefore(days_before)) {
-              await removeFile(entry.path);
+              await remove(await join(backupDir, entry.name));
             }
           }
         }
       }
-      filePath += action + '-' + dayjs().format('YYYY-MM-DD-HH-mm-ss-SSS') + '.db';
+      filePath = await join(backupDir, action + '-' + dayjs().format('YYYY-MM-DD-HH-mm-ss-SSS') + '.db');
       if (settings.drive_access_token) {
         try {
           await invoke('upload_file_to_drive', {
@@ -206,19 +207,18 @@ export async function backupDatabase(dataDir = false, action = '', days = 7, for
     }
   } else {
     if (force) {
-      let dataDirPath = await appDataDir();
-      filePath = dataDirPath + 'Backups' + sep + 'Backup-' + dayjs().format('YYYY-MM-DD-HH-mm-ss-SSS') + '.db';
+      filePath = await join(await appDataDir(), 'Backups', 'Backup-' + dayjs().format('YYYY-MM-DD-HH-mm-ss-SSS') + '.db');
     } else {
       const downloadDirPath = await downloadDir();
       filePath = await save({
         title: 'Backup database',
-        defaultPath: downloadDirPath + 'Backup-' + dayjs().format('YYYY-MM-DD-HH-mm-ss-SSS') + '.db',
+        defaultPath: await join(downloadDirPath, 'Backup-' + dayjs().format('YYYY-MM-DD-HH-mm-ss-SSS') + '.db'),
       });
     }
   }
   if (filePath) {
     let data = await _db.allDocs({ include_docs: true, attachments: true }).then(JSON.stringify);
-    return writeFile({ path: filePath, contents: data })
+    return writeTextFile(filePath, data)
       .then(fileRes => {
         return { done: true, filePath };
       })

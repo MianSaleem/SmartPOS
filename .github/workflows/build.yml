@@ -2,9 +2,9 @@ name: release
 
 # Push a tag like v1.2.3 to build installers and create a draft GitHub Release.
 # Required repository secrets for signed auto-updates:
-#   TAURI_PRIVATE_KEY      - output of `pnpm tauri signer generate`
-#   TAURI_KEY_PASSWORD     - password used when generating the key
-# Its public key must be set as `tauri.updater.pubkey` in src-tauri/tauri.conf.json.
+#   TAURI_SIGNING_PRIVATE_KEY          - output of `pnpm tauri signer generate`
+#   TAURI_SIGNING_PRIVATE_KEY_PASSWORD - password used when generating the key
+# Its public key must be set as `plugins.updater.pubkey` in src-tauri/tauri.conf.json.
 
 on:
   push:
@@ -35,15 +35,15 @@ jobs:
         if: matrix.platform == 'ubuntu-22.04'
         run: |
           sudo apt-get update
-          sudo apt-get install -y libgtk-3-dev libwebkit2gtk-4.0-dev libappindicator3-dev librsvg2-dev patchelf libudev-dev libusb-1.0-0-dev
+          sudo apt-get install -y libgtk-3-dev libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf libudev-dev libusb-1.0-0-dev
 
       - uses: pnpm/action-setup@v4
         with:
-          version: 9
+          version: 12
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
           cache: pnpm
 
       - uses: dtolnay/rust-toolchain@stable
@@ -60,8 +60,8 @@ jobs:
       - uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAURI_PRIVATE_KEY: ${{ secrets.TAURI_PRIVATE_KEY }}
-          TAURI_KEY_PASSWORD: ${{ secrets.TAURI_KEY_PASSWORD }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
           # Optional code signing (uncomment and add the secrets):
           # APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
           # APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
@@ -70,7 +70,7 @@ jobs:
           # APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
         with:
           tagName: v__VERSION__
-          releaseName: 'PosApp v__VERSION__'
+          releaseName: 'SmartPOS v__VERSION__'
           releaseBody: 'See the assets below to download and install this version.'
           releaseDraft: true
           prerelease: false

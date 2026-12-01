@@ -23,7 +23,7 @@ function print() {
 }
 </script>
 
-<div class="-m-6 flex-1 overflow-hidden focus:outline-none">
+<div class="-m-6 flex-1 overflow-hidden focus:outline-hidden">
   <div class="flex w-full items-center justify-between border-b border-dark-200 dark:border-dark-700 print:border-0">
     <div class="w-full overflow-hidden rounded-lg">
       <div class="print:hidden flex px-4 py-5 sm:px-6">
@@ -39,7 +39,7 @@ function print() {
           <button
             type="button"
             on:click="{() => print()}"
-            class="print:hidden bg-white dark:bg-dark-900 rounded-md text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:outline-none focus:ring-2 focus:ring-offset-0 focus:ring-primary-500">
+            class="print:hidden bg-white dark:bg-dark-900 rounded-md text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-500">
             <span class="sr-only">{$_('Print')}</span>
             <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 20 20" fill="currentColor">
               <path
@@ -51,7 +51,7 @@ function print() {
           <button
             type="button"
             on:click="{close}"
-            class="print:hidden bg-white dark:bg-dark-900 rounded-md text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:outline-none focus:ring-2 focus:ring-offset-0 focus:ring-primary-500">
+            class="print:hidden bg-white dark:bg-dark-900 rounded-md text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-500">
             <span class="sr-only">{$_('Close')}</span>
             <svg
               class="h-6 w-6"
@@ -78,7 +78,7 @@ function print() {
             <!-- {user.username + ':' + user.hash} -->
             <h3 class="text-lg text-center font-bold mb-4">{user.name}</h3>
             <div class="flex w-full flex-col items-center justify-center gap-4 mb-6">
-              <div class="rounded overflow-hidden w-[150px] h-[150px]">
+              <div class="rounded-sm overflow-hidden w-[150px] h-[150px]">
                 <QRcode value="{user.name + ':' + user.hash}" size="{150}" color="#000000" background="#FFFFFF" />
               </div>
             </div>

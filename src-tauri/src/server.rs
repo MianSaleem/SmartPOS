@@ -3,7 +3,7 @@ pub mod helpers;
 
 use serde_json::Value as JsonValue;
 use snailquote::unescape;
-use tauri::Window;
+use tauri::{ Emitter, Window };
 
 // the payload type must implement `Serialize`.
 #[derive(serde::Serialize)]

@@ -219,7 +219,7 @@ function print() {
       <!-- <button
         type="button"
         on:click="{() => print()}"
-        class="rounded-md text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:outline-none focus:ring-2 focus:ring-offset-0 focus:ring-primary-500 p-2">
+        class="rounded-md text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-500 p-2">
         <span class="sr-only">{$_('Print')}</span>
         <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 20 20" fill="currentColor">
           <path
@@ -244,7 +244,7 @@ Category 2,C02</pre>
         </p>
         <div class="flex items-stretch gap-4 mt-6">
           <label
-            class="flex-1 flex items-center gap-2 px-6 py-3 bg-dark-100 dark:bg-dark-900 rounded-md cursor-pointer hover:text-dark-700 dark:hover:text-white text-primary-6-primary-ition-all duration-150">
+            class="flex-1 flex items-center gap-2 px-6 py-3 bg-dark-100 dark:bg-dark-900 rounded-md hover:text-dark-700 dark:hover:text-white text-primary-6-primary-ition-all duration-150">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 -ml-1" viewBox="0 0 20 20" fill="currentColor">
               <path
                 fill-rule="evenodd"

@@ -1,12 +1,12 @@
 import './app.css';
+import { mount } from 'svelte';
 import App from './App.svelte';
 
 import { Buffer as BufferPolyfill } from 'buffer';
 declare var Buffer: typeof BufferPolyfill;
 globalThis.Buffer = BufferPolyfill;
 
-// const app = new App({ target: document.body });
-const app = new App({
+const app = mount(App, {
   target: document.getElementById('app'),
 });
 

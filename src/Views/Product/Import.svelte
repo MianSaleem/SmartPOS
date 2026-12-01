@@ -1,7 +1,8 @@
 <script lang="ts">
+import { isTauri } from '@tauri-apps/api/core';
 // Tauri
-import { readBinaryFile } from '@tauri-apps/api/fs';
-import { desktopDir, sep } from '@tauri-apps/api/path';
+import { readFile } from '@tauri-apps/plugin-fs';
+import { desktopDir, join } from '@tauri-apps/api/path';
 
 import { onMount } from 'svelte';
 import { fly } from 'svelte/transition';
@@ -41,9 +42,8 @@ onMount(async () => {
   categories = await _category.$all();
 
   // Tauri
-  if (window.__TAURI_IPC__) {
-    imgDir = await desktopDir();
-    imgDir = imgDir + 'product_photos' + sep;
+  if (isTauri()) {
+    imgDir = await join(await desktopDir(), 'product_photos');
   }
 });
 
@@ -98,14 +98,14 @@ async function handleSubmit() {
     for await (let row of data) {
       row.photo = null;
       // Tauri
-      if (window.__TAURI_IPC__) {
-        await readBinaryFile(imgDir + row.code + '.jpg')
+      if (isTauri()) {
+        await readFile(await join(imgDir, row.code + '.jpg'))
           .then(res => {
             let base64String = window.btoa(res.reduce((d, b) => d + String.fromCharCode(b), ''));
             row.photo = { ext: 'jpg', type: 'image/jpg', data: 'data:image/jpg;base64,' + base64String };
           })
           .catch(() => {});
-        await readBinaryFile(imgDir + row.code + '.png')
+        await readFile(await join(imgDir, row.code + '.png'))
           .then(res => {
             let base64String = window.btoa(res.reduce((d, b) => d + String.fromCharCode(b), ''));
             row.photo = { ext: 'png', type: 'image/png', data: 'data:image/png;base64,' + base64String };
@@ -251,7 +251,7 @@ function print() {
       <button
         type="button"
         on:click="{() => print()}"
-        class="rounded-md text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:outline-none focus:ring-2 focus:ring-offset-0 focus:ring-primary-500 p-2">
+        class="rounded-md text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-500 p-2">
         <span class="sr-only">{$_('Print')}</span>
         <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 20 20" fill="currentColor">
           <path
@@ -269,7 +269,7 @@ function print() {
     <form on:submit|preventDefault="{handleSubmit}" autocomplete="off" class="space-y-6 divide-y divide-dark-200 dark:divide-dark-700">
       <div class="py-4 px-6">
         <pre
-          class="font-mono border dark:border-dark-700 text-sm font-bold rounded-md mt-2 py-2 px-3 whitespace-pre-wrap break-words">type,code,name,symbology,cost,price,quantity,alert_quantity,category,unit,taxes,tax_method,alt_name,details
+          class="font-mono border dark:border-dark-700 text-sm font-bold rounded-md mt-2 py-2 px-3 whitespace-pre-wrap wrap-break-word">type,code,name,symbology,cost,price,quantity,alert_quantity,category,unit,taxes,tax_method,alt_name,details
 Standard,TP01,Test Product 1,CODE128,11,18,10,,Drinks,Piece,SST,Inclusive,,
 Standard,TP02,Test Product 2,CODE128,12,20,10,,Drinks,Piece,SST,Inclusive,,</pre>
         <p class="mt-1 text-sm">
@@ -277,7 +277,7 @@ Standard,TP02,Test Product 2,CODE128,12,20,10,,Drinks,Piece,SST,Inclusive,,</pre
         </p>
         <div class="flex items-stretch gap-4 mt-6">
           <label
-            class="flex-1 flex items-center gap-2 px-6 py-3 bg-dark-100 dark:bg-dark-900 rounded-md cursor-pointer hover:text-dark-700 dark:hover:text-white text-primary-6-primary-ition-all duration-150">
+            class="flex-1 flex items-center gap-2 px-6 py-3 bg-dark-100 dark:bg-dark-900 rounded-md hover:text-dark-700 dark:hover:text-white text-primary-6-primary-ition-all duration-150">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 -ml-1" viewBox="0 0 20 20" fill="currentColor">
               <path
                 fill-rule="evenodd"
@@ -347,7 +347,7 @@ Standard,TP02,Test Product 2,CODE128,12,20,10,,Drinks,Piece,SST,Inclusive,,</pre
                         <div class="flex items-center gap-2">
                           {#if row.photo}
                             <div
-                              class="h-16 w-16 rounded-md overflow-hidden flex items-center justify-start focus:outline-none focus:ring-0">
+                              class="h-16 w-16 rounded-md overflow-hidden flex items-center justify-start focus:outline-hidden focus:ring-0">
                               <img id="{index}-{row.code}" src="{row.photo?.data}" alt="{row.code}" class="rounded-md" />
                             </div>
                           {/if}

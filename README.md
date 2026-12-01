@@ -1,12 +1,12 @@
 # PosApp - Point of Sale
 
-PosApp is a free, open-source desktop Point of Sale application for small and medium businesses, built with [Tauri](https://v1.tauri.app), [Svelte](https://svelte.dev) and [PouchDB](https://pouchdb.com).
+PosApp is a free, open-source desktop Point of Sale application for small and medium businesses, built with [Tauri](https://v2.tauri.app), [Svelte](https://svelte.dev) and [PouchDB](https://pouchdb.com).
 
 Features include POS sales, purchases, products with units and variants, customers and suppliers, gift cards, expenses, stock keeping, cash registers, reports, ESC/POS receipt printing, barcode and QR codes, CSV import, local and Google Drive backups, and optional CouchDB sync. All features are available — there is no license key or activation.
 
 ## Requirements
 
-Node.js 20+, pnpm 9+ and Rust (stable). See the [Tauri prerequisites](https://v1.tauri.app/v1/guides/getting-started/prerequisites) for platform-specific dependencies.
+Node.js 22.12+ (or 20.19+), pnpm 11+ and Rust 1.77.2+ (stable). See the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) for platform-specific dependencies.
 
 ## Development
 
@@ -47,10 +47,10 @@ Pushing a tag such as `v1.2.3` runs `.github/workflows/build.yml`, which builds 
 One-time setup for signed updates:
 
 1. Run `pnpm tauri signer generate -w ~/.tauri/posapp.key` and keep the private key safe.
-2. Put the **public** key in `tauri.updater.pubkey` in `src-tauri/tauri.conf.json`.
-3. Add repository secrets `TAURI_PRIVATE_KEY` (contents of the private key) and `TAURI_KEY_PASSWORD`.
+2. Put the **public** key in `plugins.updater.pubkey` in `src-tauri/tauri.conf.json`.
+3. Add repository secrets `TAURI_SIGNING_PRIVATE_KEY` (contents of the private key) and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`.
 
-The updater is only enabled for release builds (`src-tauri/tauri.release.conf.json`), so local builds need no keys. Code-signing for macOS and Windows is optional; see the comments in the workflow and the [Tauri distribution guides](https://v1.tauri.app/v1/guides/distribution/sign-windows).
+Updater artifacts are only generated for release builds (`src-tauri/tauri.release.conf.json`), so local builds need no keys. Code-signing for macOS and Windows is optional; see the comments in the workflow and the [Tauri distribution guides](https://v2.tauri.app/distribute/).
 
 ## License
 

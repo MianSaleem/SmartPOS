@@ -55,7 +55,7 @@ pub struct Printers {
 pub fn write_data(data: String) {
   // println!("data: {:?}", data);
   let mut path = std::path::PathBuf::new();
-  path.push(tauri::api::path::config_dir().as_deref().unwrap());
+  path.push(dirs::config_dir().unwrap());
   path.push("com.posapp.rpps");
   let res = std::fs::create_dir_all(&path);
   match res {
@@ -71,7 +71,7 @@ pub fn write_data(data: String) {
 pub fn save_printers(data: String) -> Result<Printers, String> {
   // println!("data: {:?}", data);
   let mut path = std::path::PathBuf::new();
-  path.push(tauri::api::path::config_dir().as_deref().unwrap());
+  path.push(dirs::config_dir().unwrap());
   path.push("com.posapp.rpps");
   let res = std::fs::create_dir_all(&path);
   match res {
@@ -87,7 +87,7 @@ pub fn save_printers(data: String) -> Result<Printers, String> {
 #[tauri::command]
 pub fn read_printers() -> Result<Printers, String> {
   let mut path = std::path::PathBuf::new();
-  path.push(tauri::api::path::config_dir().as_deref().unwrap());
+  path.push(dirs::config_dir().unwrap());
   path.push("com.posapp.rpps");
   path.push("printers.json");
   // println!("Printers:\n{:?}", path);
@@ -108,7 +108,7 @@ pub fn read_printers() -> Result<Printers, String> {
 #[tauri::command]
 pub fn read_data() -> Totals {
   let mut path = std::path::PathBuf::new();
-  path.push(tauri::api::path::config_dir().as_deref().unwrap());
+  path.push(dirs::config_dir().unwrap());
   path.push("com.posapp.rpps");
   path.push("data.json");
   let data = std::path::Path::new(&path).exists();
@@ -146,23 +146,4 @@ pub fn increase_receipts(n: u32) -> Totals {
   // println!("{:?}", totals);
   write_data(serde_json::to_string(&totals).unwrap());
   totals
-}
-
-pub struct NotificationMessage {
-  pub body: String,
-  pub title: String,
-}
-
-use tauri::api::notification::Notification;
-pub fn sent_notification(message: NotificationMessage) {
-  let res = Notification::new("Message")
-    // .icon("favicon.png")
-    .title(message.title)
-    .body(message.body)
-    .show();
-
-  match res {
-    Err(e) => error!("Failed to send notification {:?}", e),
-    Ok(_) => {}
-  }
 }

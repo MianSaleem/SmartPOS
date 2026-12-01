@@ -52,25 +52,23 @@
 
 <script lang="ts">
 // Tauri
-import { open } from '@tauri-apps/api/shell';
-import { platform } from '@tauri-apps/api/os';
-import { save } from '@tauri-apps/api/dialog';
-import { invoke } from '@tauri-apps/api/tauri';
+import { platform } from '@tauri-apps/plugin-os';
+import { invoke, isTauri } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
-import { writeFile } from '@tauri-apps/api/fs';
 import { getVersion } from '@tauri-apps/api/app';
-import { exit, relaunch } from '@tauri-apps/api/process';
-import { appWindow, WebviewWindow } from '@tauri-apps/api/window';
-import { info, error, attachConsole } from 'tauri-plugin-log-api';
-import { checkUpdate, installUpdate } from '@tauri-apps/api/updater';
-import { isPermissionGranted, requestPermission, sendNotification } from '@tauri-apps/api/notification';
+import { relaunch } from '@tauri-apps/plugin-process';
+import { getCurrentWebviewWindow, WebviewWindow } from '@tauri-apps/api/webviewWindow';
+import { info, error, attachConsole } from '@tauri-apps/plugin-log';
+import { check, type Update } from '@tauri-apps/plugin-updater';
+import { isPermissionGranted, requestPermission, sendNotification } from '@tauri-apps/plugin-notification';
 
 import { parse } from 'qs';
 import Cookies from 'js-cookie';
 import { expoOut } from 'svelte/easing';
 import { fade, fly } from 'svelte/transition';
 import { onMount, onDestroy, tick, createEventDispatcher } from 'svelte';
-import Router, { location, querystring, push, link, replace, pop } from 'svelte-spa-router';
+import Router from 'svelte-spa-router';
+import { location, querystring, push, link, replace, pop } from '@helpers/router';
 
 import { _ } from '@app/i18n';
 import routes from '@app/Routes';
@@ -91,6 +89,8 @@ import { _page, _state, _app_printers, _win } from '@stores/AppState';
 import { openLogs, openNative, backupDatabase } from '@helpers/helpers';
 import { _settings, _app_settings, _sync_status } from '@stores/AppData';
 import { APP_WEBSITE, APP_DOCS } from '@app/config';
+// getCurrentWebviewWindow() throws outside Tauri (e.g. `pnpm dev` in a browser)
+const appWindow = isTauri() ? getCurrentWebviewWindow() : null;
 
 // @ts-ignore
 try {
@@ -116,6 +116,7 @@ let saving = false;
 let status: string;
 let version = null;
 let updateData = {};
+let pendingUpdate: Update | null = null;
 let loggedUser: any;
 let dheight = '65px';
 let form_errors = {};
@@ -156,14 +157,15 @@ const userSub = AppUser.subscribe(u => {
 
 onDestroy(async () => {
   userSub();
-  if (window.__TAURI_IPC__) {
+  if (isTauri()) {
     detach();
   }
 });
 
 onMount(async () => {
-  window.app_title = 'PosApp';
-  window.app_logo = '/images/posapp.png';
+  window.app_title = 'SmartPOS';
+  // Keyed by UI theme: dark-text logo on light theme, light-text logo on dark theme
+  window.app_logo = { light: '/smartpos-logo-dark.png', dark: '/smartpos-logo-light.png' };
   document.getElementById('app-loading').style.display = 'none';
   // let isMac = navigator.platform.indexOf('Mac') === 0;
   // _win.update(w => ({ ...w, is_mac: isMac }));
@@ -171,11 +173,11 @@ onMount(async () => {
     document.documentElement.dir = 'rtl';
   }
   // Tauri
-  if (window.__TAURI_IPC__) {
+  if (isTauri()) {
     detach = await attachConsole();
     platformName = await platform();
     // let isMac = false;
-    let isMac = platformName == 'darwin';
+    let isMac = platformName == 'macos';
     const is_fullscreen = await appWindow.isFullscreen();
     _win.update(w => ({ ...w, is_tauri: true, is_mac: isMac, is_fullscreen }));
     await appWindow.onFocusChanged(({ payload: focused }) => {
@@ -186,11 +188,11 @@ onMount(async () => {
       _win.update(w => ({ ...w, is_fullscreen }));
     });
   }
-  dheight = $_win.is_tauri ? ($_win.is_mac ? '94px' : '98px') : '65px';
-  oheight = $_win.is_tauri ? ($_win.is_mac ? '232px' : '235px') : '206px';
+  // Let the first title-bar height apply instantly, then animate later changes (macOS full screen).
+  requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.add('titlebar-animated')));
   // setTimeout(() => console.log(window.location.href), 5000);
 
-  if (window.__TAURI_IPC__ && !$location.includes('/customer_view')) {
+  if (isTauri() && !$location.includes('/customer_view')) {
     // Tauri
     version = await getVersion();
 
@@ -207,7 +209,6 @@ onMount(async () => {
         }
       })
       .catch(err => error(err));
-
   }
 
   if (!$location.includes('/customer_view')) {
@@ -326,7 +327,7 @@ onMount(async () => {
   }
   await _settings.$get();
 
-  if (window.__TAURI_IPC__ && !$location.includes('/customer_view')) {
+  if (isTauri() && !$location.includes('/customer_view')) {
     // Tauri
     listen('print-failed', async res => {
       // console.log('print-failed', res);
@@ -340,10 +341,12 @@ onMount(async () => {
       }
     }).catch(err => error(err));
 
-    appWindow.listen('tauri://close-requested', async e => {
-      let webview = WebviewWindow.getByLabel('customer_view');
+    appWindow.onCloseRequested(async e => {
+      // Keep the window open until the backup is written; close_app then exits the app.
+      e.preventDefault();
+      let webview = await WebviewWindow.getByLabel('customer_view');
       if (webview) {
-        webview.close();
+        await webview.destroy();
       }
       await backupDatabase(true, 'close');
       await close();
@@ -400,7 +403,7 @@ onMount(async () => {
   _app_printers.set(printers);
   // console.log(printers);
 
-  if (window.__TAURI_IPC__ && !$location.includes('/customer_view')) {
+  if (isTauri() && !$location.includes('/customer_view')) {
     // setTimeout(() => {
     invoke('close_splashscreen').catch(err => error(err));
     // }, 1000);
@@ -412,22 +415,15 @@ onMount(async () => {
     await backupDatabase(true, 'open', 30);
   }, 30000);
 
-  let webview = WebviewWindow.getByLabel('customer_view');
+  let webview = isTauri() ? await WebviewWindow.getByLabel('customer_view') : null;
   if (webview) {
     await push('/#/customer_view');
-    webview.listen('tauri://close-requested', async e => {
-      await webview.close();
-      return false;
+    // destroy() closes without re-emitting close-requested (close() would loop back here)
+    webview.listen('tauri://close-requested', async () => {
+      await webview.destroy();
     });
   }
 });
-
-// Tauri
-async function openN(path) {
-  if (window.__TAURI_IPC__) {
-    await open(path);
-  }
-}
 
 async function checkUpdateNow() {
   if (updateData.new) {
@@ -436,14 +432,16 @@ async function checkUpdateNow() {
     notifications.info('You are using the latest version.');
     return true;
   }
-  const update = await checkUpdate()
-    .then(res => res)
-    .catch(error => notifications.error('Error!', error.toString().replace('Tauri ', '')));
-  if (update && update.shouldUpdate) {
-    updateData.current = await getVersion();
-    updateData.new = { ...update.manifest };
+  const update = await check().catch(error => {
+    notifications.error('Error!', error.toString().replace('Tauri ', ''));
+    return undefined;
+  });
+  if (update) {
+    pendingUpdate = update;
+    updateData.current = update.currentVersion;
+    updateData.new = { version: update.version, date: update.date, body: update.body };
     confirmUpdate = true;
-  } else if (update) {
+  } else if (update === null) {
     notifications.info('You are using the latest version.');
   }
 }
@@ -451,8 +449,11 @@ async function checkUpdateNow() {
 async function installUpdateNow() {
   confirmUpdate = false;
   notifications.info('Downloading the latest version & update will start once download completed.');
-  await installUpdate();
-  await relaunch();
+  const update = pendingUpdate ?? (await check());
+  if (update) {
+    await update.downloadAndInstall();
+    await relaunch();
+  }
 }
 
 function zoom(node, { duration, delay }) {
@@ -561,10 +562,11 @@ async function checkAuthCode(e: any) {
 }
 
 async function minimize() {
-  await appWindow.minimize();
+  await appWindow?.minimize();
 }
 async function maximize() {
   // await invoke('maximize_window').catch(console.log);
+  if (!appWindow) return;
   let is_max = await appWindow.isMaximized();
   if (is_max) {
     await appWindow.unmaximize();
@@ -578,6 +580,14 @@ async function close() {
   // await appWindow.close();
   // await exit(1);
 }
+
+// Height of the custom title bar. Hidden (0) in macOS full screen; everything offset by it reads
+// `--titlebar-height`, which animates (see app.css) so the bar and content slide together.
+$: titlebarHeight = !$_win.is_tauri ? '0px' : $_win.is_mac ? ($_win.is_fullscreen ? '0px' : '1.75rem') : '2rem';
+$: document.documentElement.style.setProperty('--titlebar-height', titlebarHeight);
+// Topbar (65px) + content border (1px) + title bar
+$: dheight = $_win.is_tauri ? 'calc(66px + var(--titlebar-height))' : '65px';
+$: oheight = $_win.is_tauri ? `calc(${$_win.is_mac ? 204 : 203}px + var(--titlebar-height))` : '206px';
 
 function cssVariables(node, variables) {
   setCssVariables(node, variables);
@@ -595,15 +605,22 @@ function setCssVariables(node, variables) {
 }
 </script>
 
-<svelte:window on:keyup="{checkAuthCode}" on:paste="{authCode}" />
+<svelte:window on:keyup={checkAuthCode} on:paste={authCode} />
 
-<div class="relative h-screen w-full overflow-hidden" use:cssVariables="{{ dheight, oheight }}">
+<div class="relative h-screen w-full overflow-hidden" use:cssVariables={{ dheight, oheight }}>
   {#if $_win.is_tauri && !$location.includes('/customer_view')}
-    <div id="titlebar" class="w-full bg-white select-none fixed top-0 z-50 print:hidden {$_win.is_mac ? 'h-7' : 'h-8'}">
+    <div
+      id="titlebar"
+      class="w-full bg-white select-none fixed top-0 z-50 print:hidden h-8 transition-transform duration-300 ease-in-out {$_win.is_mac &&
+      $_win.is_fullscreen
+        ? '-translate-y-full pointer-events-none'
+        : 'translate-y-0'}"
+    >
       <div
         class="flex items-center justify-between {$_win.is_focused
           ? 'bg-white dark:bg-dark-900'
-          : 'bg-white dark:bg-dark-700'} text-dark-900 dark:text-dark-100">
+          : 'bg-white dark:bg-dark-700'} text-dark-900 dark:text-dark-100"
+      >
         {#if $_win.is_mac}
           <!-- <div class="w-[4.2rem]"></div> -->
         {:else}
@@ -613,10 +630,9 @@ function setCssVariables(node, variables) {
           data-tauri-drag-region
           style="-webkit-app-region: drag"
           class="{$_win.is_mac
-            ? $_win.is_fullscreen
-              ? 'h-7 justify-start px-2'
-              : 'h-7 justify-around'
-            : 'h-8 pl-12'} transition-all flex items-center cursor-default text-sm font-bold antialiased tracking-wide text-dark-900 dark:text-dark-100 flex-grow text-center">
+            ? 'justify-around'
+            : 'pl-12'} h-8 flex items-center cursor-default text-sm font-bold antialiased tracking-wide text-dark-900 dark:text-dark-100 grow text-center"
+        >
           <!-- • -->
           {window.app_title}
         </div>
@@ -625,28 +641,32 @@ function setCssVariables(node, variables) {
         {:else}
           <div class="flex items-center">
             <button
-              on:click="{() => minimize()}"
-              class="w-12 h-8 flex items-center justify-center text-dark-900 dark:text-dark-300 hover:text-black dark:hover:text-white hover:bg-dark-200 dark:hover:bg-black focus:outline-none focus:ring-0">
+              on:click={() => minimize()}
+              class="w-12 h-8 flex items-center justify-center text-dark-900 dark:text-dark-300 hover:text-black dark:hover:text-white hover:bg-dark-200 dark:hover:bg-black focus:outline-hidden focus:ring-0"
+            >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 class="h-4 w-4"
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
-                stroke-width="2">
+                stroke-width="2"
+              >
                 <path stroke-linecap="round" stroke-linejoin="round" d="M18 12H6"></path>
               </svg>
             </button>
             <button
-              on:click="{() => maximize()}"
-              class="w-12 h-8 flex items-center justify-center text-dark-900 dark:text-dark-300 hover:text-black dark:hover:text-white hover:bg-dark-200 dark:hover:bg-black focus:outline-none focus:ring-0">
+              on:click={() => maximize()}
+              class="w-12 h-8 flex items-center justify-center text-dark-900 dark:text-dark-300 hover:text-black dark:hover:text-white hover:bg-dark-200 dark:hover:bg-black focus:outline-hidden focus:ring-0"
+            >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 class="h-4 w-4"
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
-                stroke-width="2">
+                stroke-width="2"
+              >
                 <path
                   stroke-linecap="round"
                   stroke-linejoin="round"
@@ -655,15 +675,17 @@ function setCssVariables(node, variables) {
               </svg>
             </button>
             <button
-              on:click="{() => close()}"
-              class="w-12 h-8 flex items-center justify-center text-dark-900 dark:text-dark-300 hover:text-white hover:bg-error-600 focus:outline-none focus:ring-0">
+              on:click={() => close()}
+              class="w-12 h-8 flex items-center justify-center text-dark-900 dark:text-dark-300 hover:text-white hover:bg-error-600 focus:outline-hidden focus:ring-0"
+            >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 class="h-4 w-4"
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
-                stroke-width="2">
+                stroke-width="2"
+              >
                 <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
               </svg>
             </button>
@@ -680,22 +702,25 @@ function setCssVariables(node, variables) {
     </div>
   {:else}
     <div
-      class="absolute w-full flex flex-col items-stretch overflow-hidden {$_win.is_tauri ? ($_win.is_mac ? 'top-7' : 'top-8') : 'top-0'}"
-      style="{$_win.is_tauri ? ($_win.is_mac ? 'height: calc(100vh - 1.75rem);' : 'height: calc(100vh - 2rem);') : 'height: 100vh;'}">
+      class="absolute w-full flex flex-col items-stretch overflow-hidden top-(--titlebar-height)"
+      style="height: calc(100vh - var(--titlebar-height));"
+    >
       <main
         scroll-region
         class="min-w-app grow flex-1 w-full flex flex-col items-stretch {$_win.is_tauri
-          ? 'border-t border-dark-200 dark:border-dark-700'
+          ? 'ring-1 ring-dark-200 dark:ring-dark-700'
           : ''} print:border-0 overflow-auto"
-        style="{$_win.is_tauri ? ($_win.is_mac ? 'height: calc(100vh - 1.75rem);' : 'height: calc(100vh - 2rem);') : 'height: 100vh;'}">
+        style="height: calc(100vh - var(--titlebar-height));"
+      >
         {#if !isLoggedIn && ($location == '/login' || $location == '/register' || $location == '/reset')}
           <div class="relative flex overflow-hidden print:h-full print:overflow-auto">
-            <Router routes="{routes}" />
+            <Router routes={routes} />
           </div>
         {:else if isLoggedIn}
           <div
             class="relative flex overflow-hidden bg-white dark:bg-dark-800 print:dark:bg-white print:h-full print:overflow-auto"
-            style="{$_win.is_tauri ? ($_win.is_mac ? 'height: calc(100vh - 1.75rem);' : 'height: calc(100vh - 2rem);') : 'height: 100vh;'}">
+            style="height: calc(100vh - var(--titlebar-height));"
+          >
             <Sidebar />
             <div class="flex flex-col w-full flex-1 overflow-hidden print:h-full print:overflow-auto">
               <Topbar />
@@ -703,7 +728,8 @@ function setCssVariables(node, variables) {
                 <a
                   use:link
                   href="/profile"
-                  class="print:hidden py-2 px-4 text-sm flex justify-center border-b border-dark-200 dark:border-dark-700 print:dark:border-dark-200 bg-yellow-100 dark:bg-yellow-700 focus:outline-none focus:ring-0 focus:border-transparent">
+                  class="print:hidden py-2 px-4 text-sm flex justify-center border-b border-dark-200 dark:border-dark-700 print:dark:border-dark-200 bg-yellow-100 dark:bg-yellow-700 focus:outline-hidden focus:ring-0 focus:border-transparent"
+                >
                   {$_('Please set your security questions.')}
                 </a>
               {/if}
@@ -711,11 +737,12 @@ function setCssVariables(node, variables) {
                 <a
                   use:link
                   href="/users?add=yes"
-                  class="print:hidden py-2 px-4 text-sm flex justify-center border-b border-dark-200 dark:border-dark-700 print:dark:border-dark-200 bg-yellow-100 dark:bg-yellow-700 focus:outline-none focus:ring-0 focus:border-transparent">
+                  class="print:hidden py-2 px-4 text-sm flex justify-center border-b border-dark-200 dark:border-dark-700 print:dark:border-dark-200 bg-yellow-100 dark:bg-yellow-700 focus:outline-hidden focus:ring-0 focus:border-transparent"
+                >
                   {@html $_('You are logged in as default <code class="ml-1">_admin</code>, please add new admin user.')}
                 </a>
               {/if}
-              <Router routes="{routes}" on:routeLoaded="{routeLoaded}" />
+              <Router routes={routes} onRouteLoaded={routeLoaded} />
             </div>
           </div>
         {/if}
@@ -726,17 +753,15 @@ function setCssVariables(node, variables) {
 
 {#if $_state.restore}
   <div
-    transition:fade|global="{{ duration: 100 }}"
-    class="modal fixed z-50 {$_win.is_tauri
-      ? $_win.is_mac
-        ? 'top-7 left-0 right-0 bottom-0'
-        : 'top-8 left-0 right-0 bottom-0'
-      : 'inset-0'} flex items-center justify-center p-6 bg-dark-100 dark:bg-dark-800 overflow-y-auto border-t dark:border-dark-700">
+    transition:fade|global={{ duration: 100 }}
+    class="modal fixed z-50 top-(--titlebar-height) left-0 right-0 bottom-0 flex items-center justify-center p-6 bg-dark-100 dark:bg-dark-800 overflow-y-auto border-t dark:border-dark-700"
+  >
     <div class="block absolute top-0 right-0 pt-4 pr-4">
       <button
         type="button"
-        on:click="{() => _state.update(s => ({ ...s, restore: false }))}"
-        class="print:hidden bg-white dark:bg-dark-900 print:dark:bg-white p-2 rounded-full text-dark-400 hover:text-dark-500 focus:outline-none focus:ring-2 focus:ring-offset-0 focus:ring-indigo-500">
+        on:click={() => _state.update(s => ({ ...s, restore: false }))}
+        class="print:hidden bg-white dark:bg-dark-900 print:dark:bg-white p-2 rounded-full text-dark-400 hover:text-dark-500 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-indigo-500"
+      >
         <span class="sr-only">{$_('Close')}</span>
         <svg class="h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
@@ -744,8 +769,9 @@ function setCssVariables(node, variables) {
       </button>
     </div>
 
-    <div in:zoom|global="{{ duration: 300, delay: 200 }}" out:fade|global class="w-full max-w-lg p-6 my-auto">
-      <img class="block h-12 w-auto mx-auto mb-6" src="{window.app_logo}" alt="{window.app_title}" />
+    <div in:zoom|global={{ duration: 300, delay: 200 }} out:fade|global class="w-full max-w-lg p-6 my-auto">
+      <img class="block dark:hidden h-12 w-auto mx-auto mb-6" src={window.app_logo.light} alt={window.app_title} />
+      <img class="hidden dark:block h-12 w-auto mx-auto mb-6" src={window.app_logo.dark} alt={window.app_title} />
       <div class="w-full max-w-lg p-6 rounded-md bg-white dark:bg-dark-900">
         <h2 class="text-lg font-light tracking-wide text-center">{$_('Restore Backup')}</h2>
         <h2 class="text-sm text-bold text-center text-error-500">
@@ -763,26 +789,28 @@ function setCssVariables(node, variables) {
                   xmlns="http://www.w3.org/2000/svg"
                   class="h-full w-full text-dark-300 dark:text-dark-700"
                   viewBox="0 0 20 20"
-                  fill="currentColor">
+                  fill="currentColor"
+                >
                   <path d="M3 12v3c0 1.657 3.134 3 7 3s7-1.343 7-3v-3c0 1.657-3.134 3-7 3s-7-1.343-7-3z"></path>
                   <path d="M3 7v3c0 1.657 3.134 3 7 3s7-1.343 7-3V7c0 1.657-3.134 3-7 3S3 8.657 3 7z"></path>
                   <path d="M17 5c0 1.657-3.134 3-7 3S3 6.657 3 5s3.134-3 7-3 7 1.343 7 3z"></path>
                 </svg>
               </span>
             {/if}
-            <input accept=".db" type="file" id="restore_file" class="hidden" on:change="{fileChanged}" />
+            <input accept=".db" type="file" id="restore_file" class="hidden" on:change={fileChanged} />
             <button
               type="button"
-              on:click="{() => document.getElementById('restore_file').click()}"
-              class="ml-5 bg-white dark:bg-dark-700 py-2 px-3 border border-dark-300 dark:border-transparent rounded-md shadow-sm text-sm leading-4 font-medium text-dark-700 dark:text-dark-300 hover:bg-dark-50 dark:hover:bg-dark-600 focus:outline-none focus:ring-2 focus:ring-offset-0 focus:ring-indigo-500">
+              on:click={() => document.getElementById('restore_file').click()}
+              class="ml-5 bg-white dark:bg-dark-700 py-2 px-3 border border-dark-300 dark:border-transparent rounded-md shadow-xs text-sm leading-4 font-medium text-dark-700 dark:text-dark-300 hover:bg-dark-50 dark:hover:bg-dark-600 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-indigo-500"
+            >
               {$_('Browse')}
             </button>
           </div>
-          <FormError errors="{form_errors}" key="restore" />
+          <FormError errors={form_errors} key="restore" />
         </div>
         {#if restore_file}
           <div class="mt-6">
-            <button type="button" on:click="{() => restoreBackup()}" disabled="{saving}" class="btn-default w-full relative">
+            <button type="button" on:click={() => restoreBackup()} disabled={saving} class="btn-default w-full relative">
               {$_('Restore')}
               {#if saving}
                 <Loading imageOnly size="absolute top-0 my-2 right-2 ml-4 w-5 h-5" />
@@ -797,10 +825,17 @@ function setCssVariables(node, variables) {
 
 {#if show && status}
   <div
-    class="fixed {$_win.is_mac ? 'right-10 w-7 h-7' : 'left-10 w-8 h-8'} top-0 z-50 flex items-stretch justify-stretch pointer-events-none">
+    class="fixed {$_win.is_mac
+      ? 'right-10 w-7 h-7'
+      : 'left-10 w-8 h-8'} top-0 z-50 flex items-stretch justify-stretch pointer-events-none transition-transform duration-300 ease-in-out {$_win.is_mac &&
+    $_win.is_fullscreen
+      ? '-translate-y-full'
+      : 'translate-y-0'}"
+  >
     {#if status}
       <div
-        class="group relative transition-all flex items-center justify-center opacity-50 hover:opacity-100 w-full h-full pointer-events-auto print:hidden print:dark:hidden">
+        class="group relative transition-all flex items-center justify-center opacity-50 hover:opacity-100 w-full h-full pointer-events-auto print:hidden print:dark:hidden"
+      >
         {#if status == 'active'}
           <svg
             fill="none"
@@ -808,7 +843,8 @@ function setCssVariables(node, variables) {
             viewBox="0 0 24 24"
             stroke="currentColor"
             class="h-4 w-4 text-green-600"
-            xmlns="http://www.w3.org/2000/svg">
+            xmlns="http://www.w3.org/2000/svg"
+          >
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
           </svg>
         {:else if status == 'complete'}
@@ -816,7 +852,8 @@ function setCssVariables(node, variables) {
             <path
               fill-rule="evenodd"
               d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
-              clip-rule="evenodd"></path>
+              clip-rule="evenodd"
+            ></path>
           </svg>
         {:else if status == 'paused'}
           <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -828,22 +865,26 @@ function setCssVariables(node, variables) {
               stroke-width="2"
               stroke-linecap="round"
               stroke-linejoin="round"
-              d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+              d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"
+            ></path>
           </svg>
         {:else if status == 'denied'}
           <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-error-600" viewBox="0 0 20 20" fill="currentColor">
             <path
               fill-rule="evenodd"
               d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
-              clip-rule="evenodd"></path>
+              clip-rule="evenodd"
+            ></path>
           </svg>
         {/if}
         <div
           class="absolute top-0 hidden group-hover:flex items-center w-32 {$_win.is_mac
             ? 'right-full justify-end h-7'
-            : 'left-full justify-start h-8'}">
+            : 'left-full justify-start h-8'}"
+        >
           <div
-            class="rounded capitalize select-none cursor-default text-xs bg-dark-200 dark:bg-dark-800 text-dark-700 dark:text-dark-300 py-1 px-2">
+            class="rounded-sm capitalize select-none cursor-default text-xs bg-dark-200 dark:bg-dark-800 text-dark-700 dark:text-dark-300 py-1 px-2"
+          >
             {status ? status : 'Inactive'}
           </div>
         </div>
@@ -853,7 +894,7 @@ function setCssVariables(node, variables) {
 {/if}
 
 {#if confirmUpdate}
-  <Modal on:close="{() => (confirmUpdate = false)}" maxWidth="max-w-xs" closeable="{true}" backdrop="{true}">
+  <Modal on:close={() => (confirmUpdate = false)} maxWidth="max-w-xs" closeable={true} backdrop={true}>
     <div class="-mt-2 mb-4">
       <h4 class="text-lg font-bold mb-2">Update available</h4>
       <p class="text-sm mb-2">
@@ -865,14 +906,16 @@ function setCssVariables(node, variables) {
     <div slot="footer" class="flex flex-row-reverse">
       <button
         type="button"
-        on:click="{() => installUpdateNow()}"
-        class="inline-flex justify-center rounded-md border border-transparent shadow-sm print:shadow-none px-4 py-2 bg-primary-600 font-bold text-white hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-0 focus:ring-primary-300 ml-3 w-auto text-sm">
+        on:click={() => installUpdateNow()}
+        class="inline-flex justify-center rounded-md border border-transparent shadow-xs print:shadow-none px-4 py-2 bg-primary-600 font-bold text-white hover:bg-primary-700 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-300 ml-3 w-auto text-sm"
+      >
         Yes, install now
       </button>
       <button
         type="button"
-        on:click="{() => (confirmUpdate = false)}"
-        class="inline-flex justify-center rounded-md border border-dark-300 shadow-sm print:shadow-none px-4 py-2 bg-white print:dark:bg-white font-bold text-dark-700 hover:text-dark-500 focus:outline-none focus:ring-2 focus:ring-offset-0 focus:ring-primary-300 mt-0 w-auto text-sm">
+        on:click={() => (confirmUpdate = false)}
+        class="inline-flex justify-center rounded-md border border-dark-300 shadow-xs print:shadow-none px-4 py-2 bg-white print:dark:bg-white font-bold text-dark-700 hover:text-dark-500 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-300 mt-0 w-auto text-sm"
+      >
         No
       </button>
     </div>
@@ -880,16 +923,18 @@ function setCssVariables(node, variables) {
 {/if}
 
 {#if $_state.about}
-  <Modal on:close="{() => _state.update(s => ({ ...s, about: false }))}" maxWidth="max-w-xs" closeable="{true}" backdrop="{true}">
+  <Modal on:close={() => _state.update(s => ({ ...s, about: false }))} maxWidth="max-w-xs" closeable={true} backdrop={true}>
     <div class="-mt-2">
       <div class="text-sm mb-4 text-center">
-        <img src="/icon.png" alt="POS" class="w-20 max-h-20 mb-1 mx-auto select-none focus:outline-none" />
+        <img src="/icon.png" alt="POS" class="w-20 max-h-20 mb-1 mx-auto select-none focus:outline-hidden" />
         <h3 class="text-lg font-bold">{window.app_title}</h3>
-        <button type="button" class="text-sm mb-2 hover:text-primary-700" on:click="{() => openNative(APP_WEBSITE)}"
-          >{APP_WEBSITE.replace('https://', '')}</button>
+        <button type="button" class="text-sm mb-2 hover:text-primary-700" on:click={() => openNative(APP_WEBSITE)}>
+          {APP_WEBSITE.replace('https://', '')}
+        </button>
       </div>
       <pre class="text-sm text-center"><span class="bg-dark-200 dark:bg-dark-800 px-4 py-2 rounded-md"
-          >Version: <span class="font-bold">{version}</span></span></pre>
+          >Version: <span class="font-bold">{version}</span></span
+        ></pre>
     </div>
   </Modal>
 {/if}

@@ -48,7 +48,7 @@ async function handleSubmit() {
       <a
         use:link
         href="/profile"
-        class="order-0 inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 sm:order-1 sm:ml-3">
+        class="order-0 inline-flex items-center px-4 py-2 border border-transparent shadow-xs text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 sm:order-1 sm:ml-3">
         {$_('Profile')}
       </a>
     </div>

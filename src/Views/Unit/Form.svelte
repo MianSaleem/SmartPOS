@@ -90,13 +90,13 @@ async function handleSubmit() {
   <title>{unit.id ? 'Edit Unit' : 'Add New Unit'} - {window.app_title}</title>
 </svelte:head> -->
 
-<div class="-m-6 relative z-40 flex-1 focus:outline-none">
+<div class="-m-6 relative z-40 flex-1 focus:outline-hidden">
   <div class="flex items-center justify-between border-b border-dark-200 dark:border-dark-700 py-4 px-6">
     <h1 class="text-lg font-medium leading-6 sm:truncate">{unit.id ? 'Edit Unit' : 'Add New Unit'}</h1>
     <button
       type="button"
       on:click="{close}"
-      class="bg-white dark:bg-dark-900 rounded-md text-dark-400 hover:text-dark-500 focus:outline-none focus:ring-2 focus:ring-offset-0 focus:ring-primary-500">
+      class="bg-white dark:bg-dark-900 rounded-md text-dark-400 hover:text-dark-500 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-500">
       <span class="sr-only">{$_('Close')}</span>
       <svg class="h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
@@ -138,7 +138,7 @@ async function handleSubmit() {
                   <span class="ltr:mr-2 rtl:ml-2">{$_('Subunit_x', { x: index + 1 })}</span>
                   <button
                     type="button"
-                    class="focus:outline-none focus:ring-0"
+                    class="focus:outline-hidden focus:ring-0"
                     on:click="{() => {
                       removeSubunit(index);
                     }}">

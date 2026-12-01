@@ -19,6 +19,6 @@ async function copyText() {
   {#if copied}
     <span
       transition:fly|global="{{ duration: 200, x: -25, delay: 50 }}"
-      class="absolute left-full text-xs ltr:ml-2 rtl:mr-2 py-px px-1 bg-white dark:bg-dark-700 rounded">{$_('Copied')}</span>
+      class="absolute left-full text-xs ltr:ml-2 rtl:mr-2 py-px px-1 bg-white dark:bg-dark-700 rounded-sm">{$_('Copied')}</span>
   {/if}
 </button>

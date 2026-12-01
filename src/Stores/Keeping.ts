@@ -2,7 +2,7 @@ import { ulid } from 'ulid';
 import { _db, _rdb } from './Setup';
 import { get, _app_settings } from './AppData';
 import { format_decimal } from '@helpers/helpers';
-import { info, error } from 'tauri-plugin-log-api';
+import { info, error } from '@tauri-apps/plugin-log';
 
 export const _keeping = {
   $all: async function () {

@@ -1,9 +1,9 @@
 import { resolve } from 'path';
 import { defineConfig } from 'vite';
-import sveltePreprocess from 'svelte-preprocess';
+import tailwindcss from '@tailwindcss/vite';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 
-// https://vitejs.dev/config/
+// https://vite.dev/config/
 export default defineConfig({
   resolve: {
     alias: {
@@ -18,17 +18,15 @@ export default defineConfig({
       '@components': resolve(__dirname, './src/Components'),
     },
   },
-  plugins: [
-    svelte({
-      preprocess: [
-        sveltePreprocess({
-          typescript: true,
-        }),
-      ],
-    }),
-  ],
+  // Preprocessing (TypeScript, PostCSS) is configured in svelte.config.js
+  plugins: [tailwindcss(), svelte()],
+  // The models use class-validator's legacy (experimentalDecorators) decorators. Without this,
+  // Oxc strips them and every validation silently passes.
+  oxc: {
+    decorator: { legacy: true },
+  },
 
-  // Vite optons tailored for Tauri developemnt and only applied in `tauri dev` or `tauri build`
+  // Vite options tailored for Tauri development and only applied in `tauri dev` or `tauri build`
   // prevent vite from obscuring rust errors
   clearScreen: false,
   // tauri expects a fixed port, fail if that port is not available
@@ -36,15 +34,15 @@ export default defineConfig({
     port: 8080,
     strictPort: true,
   },
-  // to make use of `TAURI_DEBUG` and other env variables
-  // https://tauri.studio/v1/api/config#buildconfig.beforedevcommand
-  envPrefix: ['VITE_', 'TAURI_', 'APP_'],
+  // to make use of `TAURI_ENV_DEBUG` and other env variables
+  // https://v2.tauri.app/reference/environment-variables/#tauri-cli-hook-commands
+  envPrefix: ['VITE_', 'TAURI_ENV_', 'APP_'],
   build: {
-    // Tauri supports es2021
-    target: ['es2021', 'chrome100', 'safari13'],
+    // Tauri v2 webviews: Chromium-based WebView2 on Windows, WebKit on macOS/Linux
+    target: process.env.TAURI_ENV_PLATFORM == 'windows' ? 'chrome105' : 'safari14',
     // don't minify for debug builds
-    minify: !process.env.TAURI_DEBUG ? 'esbuild' : false,
+    minify: !process.env.TAURI_ENV_DEBUG ? 'oxc' : false,
     // produce sourcemaps for debug builds
-    sourcemap: !!process.env.TAURI_DEBUG,
+    sourcemap: !!process.env.TAURI_ENV_DEBUG,
   },
 });

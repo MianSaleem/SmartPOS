@@ -1,7 +1,7 @@
 <script lang="ts">
 // Tauri
-import { invoke } from '@tauri-apps/api/tauri';
-import { WebviewWindow } from '@tauri-apps/api/window';
+import { invoke } from '@tauri-apps/api/core';
+import { WebviewWindow } from '@tauri-apps/api/webviewWindow';
 
 import { fly } from 'svelte/transition';
 import { link, push } from 'svelte-spa-router';
@@ -145,13 +145,13 @@ async function openBill() {
   await invoke('open_bill', { title }).catch();
   // await invoke('hide_cw_menu').catch();
 
-  let webview = WebviewWindow.getByLabel('customer_view');
+  let webview = await WebviewWindow.getByLabel('customer_view');
   if (webview) {
     await webview.unminimize();
     await webview.show();
-    webview.listen('tauri://close-requested', async e => {
-      await webview.close();
-      return false;
+    // destroy() closes without re-emitting close-requested (close() would loop back here)
+    webview.listen('tauri://close-requested', async () => {
+      await webview.destroy();
     });
   }
 }
@@ -337,7 +337,7 @@ async function onRegisterDetailsClosed() {
                       {:else}
                         <button
                           on:click="{() => changeOrder(order.order_id)}"
-                          class="w-full group hover:bg-dark-50 dark:hover:bg-dark-800 flex items-start justify-start ltr:text-left rtl:text-right px-4 py-2 text-sm focus:outline-none">
+                          class="w-full group hover:bg-dark-50 dark:hover:bg-dark-800 flex items-start justify-start ltr:text-left rtl:text-right px-4 py-2 text-sm focus:outline-hidden">
                           <span class="shrink-0 flex items-center justify-center h-5 w-5 -ltr:ml-1 rtl:mr-1 ltr:mr-2 rtl:ml-2">
                             <span class="bg-yellow-400 inline-block h-2 w-2 rounded-full"></span>
                           </span>
@@ -359,7 +359,7 @@ async function onRegisterDetailsClosed() {
                   <div class="border-b dark:border-dark-600 my-1"></div>
                   <button
                     on:click="{() => openNewOrder()}"
-                    class="w-full group hover:bg-dark-50 dark:hover:bg-dark-800 flex items-center px-4 py-2 text-sm focus:outline-none">
+                    class="w-full group hover:bg-dark-50 dark:hover:bg-dark-800 flex items-center px-4 py-2 text-sm focus:outline-hidden">
                     <svg
                       xmlns="http://www.w3.org/2000/svg"
                       class="-ltr:ml-1 rtl:mr-1 ltr:mr-2 rtl:ml-2 h-5 w-5"
@@ -404,7 +404,7 @@ async function onRegisterDetailsClosed() {
             type="button"
             on:click="{openRegisterDetails}"
             transition:fly|global="{{ y: -20, duration: 200 }}"
-            class="flex items-center gap-1.5 ltr:mr-2 rtl:ml-2 px-2 py-0.5 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-full text-green-700 dark:text-green-300 hover:bg-green-100 dark:hover:bg-green-900/30 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500">
+            class="flex items-center gap-1.5 ltr:mr-2 rtl:ml-2 px-2 py-0.5 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-full text-green-700 dark:text-green-300 hover:bg-green-100 dark:hover:bg-green-900/30 text-xs font-medium focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-green-500">
             <svg xmlns="http://www.w3.org/2000/svg" class="size-6" viewBox="0 0 20 20"
               ><path
                 fill="currentColor"
@@ -502,12 +502,12 @@ async function onRegisterDetailsClosed() {
               <!-- divide-y divide-dark-100 dark:divide-dark-600 -->
               <div
                 transition:fly|global="{{ y: 20, duration: 200 }}"
-                class="z-10 origin-top-right absolute ltr:right-0 rtl:left-0 w-56 rounded-md shadow-lg py-1 bg-white dark:bg-dark-700 border border-dark-200 dark:border-dark-600 focus:outline-none">
+                class="z-10 origin-top-right absolute ltr:right-0 rtl:left-0 w-56 rounded-md shadow-lg py-1 bg-white dark:bg-dark-700 border border-dark-200 dark:border-dark-600 focus:outline-hidden">
                 <a
                   use:link
                   href="/reports"
                   on:click="{closeReportsMenu}"
-                  class="flex items-center px-4 py-2 text-sm text-dark-700 dark:text-dark-300 hover:bg-dark-50 dark:hover:bg-dark-800 focus:outline-none focus:ring-0">
+                  class="flex items-center px-4 py-2 text-sm text-dark-700 dark:text-dark-300 hover:bg-dark-50 dark:hover:bg-dark-800 focus:outline-hidden focus:ring-0">
                   <span class="w-2.5 h-2.5 ltr:mr-3 rtl:ml-3 -ltr:ml-1 rtl:mr-1 bg-primary-500 rounded-full" aria-hidden="true"></span>
                   {$_('Tax & Total')}
                 </a>
@@ -515,7 +515,7 @@ async function onRegisterDetailsClosed() {
                   use:link
                   href="/reports/sales"
                   on:click="{closeReportsMenu}"
-                  class="flex items-center px-4 py-2 text-sm text-dark-700 dark:text-dark-300 hover:bg-dark-50 dark:hover:bg-dark-800 focus:outline-none focus:ring-0">
+                  class="flex items-center px-4 py-2 text-sm text-dark-700 dark:text-dark-300 hover:bg-dark-50 dark:hover:bg-dark-800 focus:outline-hidden focus:ring-0">
                   <span class="w-2.5 h-2.5 ltr:mr-3 rtl:ml-3 -ltr:ml-1 rtl:mr-1 bg-primary-500 rounded-full" aria-hidden="true"></span>
                   {$_('Sales Report')}
                 </a>
@@ -523,7 +523,7 @@ async function onRegisterDetailsClosed() {
                   use:link
                   href="/reports/purchases"
                   on:click="{closeReportsMenu}"
-                  class="flex items-center px-4 py-2 text-sm text-dark-700 dark:text-dark-300 hover:bg-dark-50 dark:hover:bg-dark-800 focus:outline-none focus:ring-0">
+                  class="flex items-center px-4 py-2 text-sm text-dark-700 dark:text-dark-300 hover:bg-dark-50 dark:hover:bg-dark-800 focus:outline-hidden focus:ring-0">
                   <span class="w-2.5 h-2.5 ltr:mr-3 rtl:ml-3 -ltr:ml-1 rtl:mr-1 bg-yellow-500 rounded-full" aria-hidden="true"></span>
                   {$_('Purchases Report')}
                 </a>
@@ -531,7 +531,7 @@ async function onRegisterDetailsClosed() {
                   use:link
                   href="/reports/expenses"
                   on:click="{closeReportsMenu}"
-                  class="flex items-center px-4 py-2 text-sm text-dark-700 dark:text-dark-300 hover:bg-dark-50 dark:hover:bg-dark-800 focus:outline-none focus:ring-0">
+                  class="flex items-center px-4 py-2 text-sm text-dark-700 dark:text-dark-300 hover:bg-dark-50 dark:hover:bg-dark-800 focus:outline-hidden focus:ring-0">
                   <span class="w-2.5 h-2.5 ltr:mr-3 rtl:ml-3 -ltr:ml-1 rtl:mr-1 bg-purple-500 rounded-full" aria-hidden="true"></span>
                   {$_('Expenses Report')}
                 </a>
@@ -539,7 +539,7 @@ async function onRegisterDetailsClosed() {
                   use:link
                   href="/reports/payments"
                   on:click="{closeReportsMenu}"
-                  class="flex items-center px-4 py-2 text-sm text-dark-700 dark:text-dark-300 hover:bg-dark-50 dark:hover:bg-dark-800 focus:outline-none focus:ring-0">
+                  class="flex items-center px-4 py-2 text-sm text-dark-700 dark:text-dark-300 hover:bg-dark-50 dark:hover:bg-dark-800 focus:outline-hidden focus:ring-0">
                   <span class="w-2.5 h-2.5 ltr:mr-3 rtl:ml-3 -ltr:ml-1 rtl:mr-1 bg-green-500 rounded-full" aria-hidden="true"></span>
                   {$_('Payments Report')}
                 </a>
@@ -547,7 +547,7 @@ async function onRegisterDetailsClosed() {
                   use:link
                   href="/reports/keepings"
                   on:click="{closeReportsMenu}"
-                  class="flex items-center px-4 py-2 text-sm text-dark-700 dark:text-dark-300 hover:bg-dark-50 dark:hover:bg-dark-800 focus:outline-none focus:ring-0">
+                  class="flex items-center px-4 py-2 text-sm text-dark-700 dark:text-dark-300 hover:bg-dark-50 dark:hover:bg-dark-800 focus:outline-hidden focus:ring-0">
                   <span class="w-2.5 h-2.5 ltr:mr-3 rtl:ml-3 -ltr:ml-1 rtl:mr-1 bg-pink-500 rounded-full" aria-hidden="true"></span>
                   {$_('Keepings Report')}
                 </a>
@@ -555,7 +555,7 @@ async function onRegisterDetailsClosed() {
                   use:link
                   href="/reports/customers"
                   on:click="{closeReportsMenu}"
-                  class="flex items-center px-4 py-2 text-sm text-dark-700 dark:text-dark-300 hover:bg-dark-50 dark:hover:bg-dark-800 focus:outline-none focus:ring-0">
+                  class="flex items-center px-4 py-2 text-sm text-dark-700 dark:text-dark-300 hover:bg-dark-50 dark:hover:bg-dark-800 focus:outline-hidden focus:ring-0">
                   <span class="w-2.5 h-2.5 ltr:mr-3 rtl:ml-3 -ltr:ml-1 rtl:mr-1 bg-primary-500 rounded-full" aria-hidden="true"></span>
                   {$_('Customer Statement')}
                 </a>
@@ -563,7 +563,7 @@ async function onRegisterDetailsClosed() {
                   use:link
                   href="/reports/suppliers"
                   on:click="{closeReportsMenu}"
-                  class="flex items-center px-4 py-2 text-sm text-dark-700 dark:text-dark-300 hover:bg-dark-50 dark:hover:bg-dark-800 focus:outline-none focus:ring-0">
+                  class="flex items-center px-4 py-2 text-sm text-dark-700 dark:text-dark-300 hover:bg-dark-50 dark:hover:bg-dark-800 focus:outline-hidden focus:ring-0">
                   <span class="w-2.5 h-2.5 ltr:mr-3 rtl:ml-3 -ltr:ml-1 rtl:mr-1 bg-error-500 rounded-full" aria-hidden="true"></span>
                   {$_('Supplier Statement')}
                 </a>
@@ -630,13 +630,13 @@ async function onRegisterDetailsClosed() {
           {#if showUserMenu}
             <div
               transition:fly|global="{{ y: 20, duration: 200 }}"
-              class="z-10 origin-top-right absolute ltr:right-0 rtl:left-0 w-48 rounded-md shadow-lg py-1 bg-white dark:bg-dark-700 border border-dark-200 dark:border-dark-600 focus:outline-none">
+              class="z-10 origin-top-right absolute ltr:right-0 rtl:left-0 w-48 rounded-md shadow-lg py-1 bg-white dark:bg-dark-700 border border-dark-200 dark:border-dark-600 focus:outline-hidden">
               <!-- Active: "bg-dark-100", Not Active: "" -->
               <a
                 use:link
                 href="/profile"
                 on:click="{closeUserMenu}"
-                class="block px-4 py-2 text-sm text-dark-700 dark:text-dark-300 hover:bg-dark-50 dark:hover:bg-dark-800 focus:outline-none focus:ring-0">
+                class="block px-4 py-2 text-sm text-dark-700 dark:text-dark-300 hover:bg-dark-50 dark:hover:bg-dark-800 focus:outline-hidden focus:ring-0">
                 {$_('Your Profile')}
               </a>
 
@@ -644,7 +644,7 @@ async function onRegisterDetailsClosed() {
                 use:link
                 href="/change_password"
                 on:click="{closeUserMenu}"
-                class="block px-4 py-2 text-sm text-dark-700 dark:text-dark-300 hover:bg-dark-50 dark:hover:bg-dark-800 focus:outline-none focus:ring-0">
+                class="block px-4 py-2 text-sm text-dark-700 dark:text-dark-300 hover:bg-dark-50 dark:hover:bg-dark-800 focus:outline-hidden focus:ring-0">
                 {$_('Change Password')}
               </a>
 
@@ -654,7 +654,7 @@ async function onRegisterDetailsClosed() {
                 href="/#"
                 on:click="{signout}"
                 on:click="{closeUserMenu}"
-                class="block px-4 py-2 text-sm text-dark-700 dark:text-dark-300 hover:bg-dark-50 dark:hover:bg-dark-800 focus:outline-none focus:ring-0">
+                class="block px-4 py-2 text-sm text-dark-700 dark:text-dark-300 hover:bg-dark-50 dark:hover:bg-dark-800 focus:outline-hidden focus:ring-0">
                 {$_('Sign out')}
               </a>
             </div>
@@ -681,7 +681,7 @@ async function onRegisterDetailsClosed() {
 
 {#if showModal}
   <Modal on:close="{() => (showModal = false)}" maxWidth="max-w-2xl">
-    <div class="-m-6 bg-white dark:bg-dark-900 shadow overflow-hidden sm:rounded-lg">
+    <div class="-m-6 bg-white dark:bg-dark-900 shadow-sm overflow-hidden sm:rounded-lg">
       <div class="px-4 py-4 sm:px-6">
         <h3 class="text-lg leading-6 font-medium">
           {$_('Application Alerts')}
@@ -744,7 +744,7 @@ async function onRegisterDetailsClosed() {
 
 {#if showShorcuts}
   <Modal on:close="{() => (showShorcuts = false)}" maxWidth="max-w-md lg:max-w-3xl">
-    <div class="-m-6 bg-white dark:bg-dark-900 shadow overflow-hidden sm:rounded-lg">
+    <div class="-m-6 bg-white dark:bg-dark-900 shadow-sm overflow-hidden sm:rounded-lg">
       <div class="px-4 py-5 sm:px-6">
         <h3 class="text-lg leading-6 font-medium">
           {$_('Application Shortcuts')}

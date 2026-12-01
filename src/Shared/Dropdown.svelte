@@ -20,7 +20,8 @@ function close() {
 <!-- <svelte:window on:keydown="{handle_keydown}" /> -->
 <!-- bind:this="{dropdown}" -->
 <div use:clickOutside on:click_outside="{close}" class="relative z-10 flex justify-end items-center">
-  <button type="button" on:click="{() => (show = !show)}" class="flex items-center justify-center">
+  <!-- a <div>, not a <button>: the slotted trigger is itself a button and buttons can't nest -->
+  <div role="presentation" on:click="{() => (show = !show)}" class="flex items-center justify-center">
     <slot name="button">
       <button
         type="button"
@@ -34,7 +35,7 @@ function close() {
         </svg>
       </button>
     </slot>
-  </button>
+  </div>
 
   {#if show}
     <div
@@ -42,7 +43,7 @@ function close() {
       class="z-10 ltr:origin-bottom-left rtl:origin-bottom-right absolute ltr:-left-4 rtl:-right-4 bottom-8 drop-shadow-lg">
       <slot>
         <div
-          class="mx-3 w-48 mt-1 rounded-md shadow-lg bg-white dark:bg-dark-700 divide-y divide-dark-200 dark:divide-dark-600 focus:outline-none"
+          class="mx-3 w-48 mt-1 rounded-md shadow-lg bg-white dark:bg-dark-700 divide-y divide-dark-200 dark:divide-dark-600 focus:outline-hidden"
           role="menu"
           aria-orientation="vertical"
           aria-labelledby="project-options-menu-0-button"

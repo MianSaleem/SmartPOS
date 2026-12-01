@@ -7,7 +7,6 @@ import { _rdb } from '@stores/Setup';
 import { _user } from '@stores/User';
 import { AppUser } from '@stores/AppUser';
 import Loading from '@shared/Loading.svelte';
-import { _state, _win } from '@stores/AppState';
 import { _app_settings } from '@stores/AppData';
 import { notifications } from '@stores/Notifications';
 
@@ -107,11 +106,7 @@ async function handleSubmit() {
     <Loading fullscreen height="h-96" />
   {:else}
     <div
-      class="fixed {$_win.is_tauri
-        ? $_win.is_tauri
-          ? 'top-7'
-          : 'top-8'
-        : 'top-0'} ltr:right-0 rtl:left-0 ltr:left-0 rtl:right-0 bottom-0 w-full bg-dark-100 dark:bg-dark-800 print:dark:bg-white flex items-center justify-center overflow-auto border-t dark:border-dark-700">
+      class="fixed top-(--titlebar-height) ltr:right-0 rtl:left-0 ltr:left-0 rtl:right-0 bottom-0 w-full bg-dark-100 dark:bg-dark-800 print:dark:bg-white flex items-center justify-center overflow-auto border-t dark:border-dark-700">
       <!-- <div class="absolute top-0 w-full h-full bg-dark-800 bg-no-repeat bg-cover" style="background-image: url(&quot;/images/bg_2.png&quot;);">
   </div> -->
       <div class="container m-auto px-4 py-6">
@@ -126,13 +121,14 @@ async function handleSubmit() {
             {/if}
           {:else}
             <div class="logo">
-              <img class="block w-full mx-auto max-h-full max-w-full" src="{window.app_logo}" alt="{window.app_title}" />
+              <img class="block dark:hidden w-full mx-auto max-h-full max-w-full" src="{window.app_logo.light}" alt="{window.app_title}" />
+              <img class="hidden dark:block w-full mx-auto max-h-full max-w-full" src="{window.app_logo.dark}" alt="{window.app_title}" />
             </div>
           {/if}
         </h4>
         <div class="flex content-center items-center justify-center h-full">
           <div class="w-full max-w-sm px-4">
-            <div class="relative flex flex-col min-w-0 break-words w-full mb-6 shadow rounded-lg bg-white dark:bg-dark-900 border-0">
+            <div class="relative flex flex-col min-w-0 wrap-break-word w-full mb-6 shadow-sm rounded-lg bg-white dark:bg-dark-900 border-0">
               <div class="flex-auto p-6">
                 {#if error}
                   <div class="mb-6 rounded-md bg-error-600 p-4 text-sm font-medium text-error-50">
@@ -194,7 +190,7 @@ async function handleSubmit() {
                   <a
                     use:link
                     href="/reset"
-                    class="text-dark-700 dark:text-dark-300 rounded p-1 hover:underline focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    class="text-dark-700 dark:text-dark-300 rounded-sm p-1 hover:underline focus:outline-hidden focus:ring-2 focus:ring-indigo-500">
                     {$_('Reset Now')}
                   </a>
                 </small>

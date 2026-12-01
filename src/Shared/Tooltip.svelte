@@ -32,7 +32,7 @@ onMount(() => {
   {#if show}
     <div
       transition:fly|global="{{ duration: 200, y: 15 }}"
-      class="inline-block text-center max-w-xs absolute z-20 p-1 mb-1 rounded shadow-lg bg-dark-300 dark:bg-dark-700 {tipClasses} {posClasses}">
+      class="inline-block text-center max-w-xs absolute z-20 p-1 mb-1 rounded-sm shadow-lg bg-dark-300 dark:bg-dark-700 {tipClasses} {posClasses}">
       <span class="inline-block">{title}</span>
     </div>
   {/if}

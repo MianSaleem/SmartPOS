@@ -1,8 +1,8 @@
 <script lang="ts">
 // Tauri
 import { emit } from '@tauri-apps/api/event';
-import { invoke } from '@tauri-apps/api/tauri';
-import { info, error } from 'tauri-plugin-log-api';
+import { invoke } from '@tauri-apps/api/core';
+import { info, error } from '@tauri-apps/plugin-log';
 
 import dayjs from 'dayjs';
 import { ulid } from 'ulid';
@@ -531,7 +531,7 @@ async function handleSubmit() {
           <button
             type="button"
             on:click="{showCustomerDetails}"
-            class="-ml-px relative inline-flex justify-center p-2 border dark:border-dark-700 text-sm text-white dark:bg-dark-900 hover:bg-dark-200 dark:hover:bg-dark-800 focus:outline-none focus:z-30 focus:ring-2 focus:ring-offset-0 focus:ring-primary-300 disabled:bg-opacity-50 disabled:text-opacity-50">
+            class="-ml-px relative inline-flex justify-center p-2 border dark:border-dark-700 text-sm text-white dark:bg-dark-900 hover:bg-dark-200 dark:hover:bg-dark-800 focus:outline-hidden focus:z-30 focus:ring-2 focus:ring-offset-0 focus:ring-primary-300 dark:disabled:bg-dark-900/50 disabled:text-white/50">
             <svg class="h-5 w-5 text-dark-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
               <path d="M10 12a2 2 0 100-4 2 2 0 000 4z"></path>
               <path
@@ -543,7 +543,7 @@ async function handleSubmit() {
           <button
             type="button"
             on:click="{() => (addCustomer = true)}"
-            class="-ml-px relative inline-flex justify-center p-2 border dark:border-dark-700 text-sm text-white dark:bg-dark-900 hover:bg-dark-200 dark:hover:bg-dark-800 focus:outline-none focus:ring-2 focus:ring-offset-0 focus:ring-primary-300 disabled:bg-opacity-50 disabled:text-opacity-50 ltr:rounded-r-md rtl:rounded-l-md">
+            class="-ml-px relative inline-flex justify-center p-2 border dark:border-dark-700 text-sm text-white dark:bg-dark-900 hover:bg-dark-200 dark:hover:bg-dark-800 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-300 dark:disabled:bg-dark-900/50 disabled:text-white/50 ltr:rounded-r-md rtl:rounded-l-md">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-dark-500" viewBox="0 0 20 20" fill="currentColor">
               <path
                 fill-rule="evenodd"
@@ -589,7 +589,7 @@ async function handleSubmit() {
                     <button
                       type="button"
                       on:click="{() => showItemModal(item)}"
-                      class="transition-all hover:-my-1 hover:-mx-2 rounded-md hover:px-2 hover:py-1 hover:bg-dark-100 dark:hover:bg-dark-900 focus:outline-none focus:border-transparent focus:ring-0">
+                      class="transition-all hover:-my-1 hover:-mx-2 rounded-md hover:px-2 hover:py-1 hover:bg-dark-100 dark:hover:bg-dark-900 focus:outline-hidden focus:border-transparent focus:ring-0">
                       {item.name}
                     </button>
                   </div>
@@ -685,7 +685,7 @@ async function handleSubmit() {
               <button
                 type="button"
                 on:click="{() => printNow('Receipt')}"
-                class="w-full flex justify-center p-3 border border-transparent text-sm text-white bg-teal-600 hover:bg-teal-700 ring-inset focus:outline-none focus:ring-2 focus:ring-offset-0 focus:ring-error-300 disabled:bg-opacity-50 disabled:text-opacity-50">
+                class="w-full flex justify-center p-3 border border-transparent text-sm text-white bg-teal-600 hover:bg-teal-700 ring-inset focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-error-300 disabled:bg-teal-600/50 disabled:text-white/50">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                   <path
                     fill-rule="evenodd"
@@ -700,7 +700,7 @@ async function handleSubmit() {
               <button
                 type="button"
                 on:click="{() => confirmThis(deleteOrder)}"
-                class="w-full flex justify-center p-3 border border-transparent text-sm text-white bg-error-600 hover:bg-error-700 ring-inset focus:outline-none focus:ring-2 focus:ring-offset-0 focus:ring-error-300 disabled:bg-opacity-50 disabled:text-opacity-50">
+                class="w-full flex justify-center p-3 border border-transparent text-sm text-white bg-error-600 hover:bg-error-700 ring-inset focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-error-300 disabled:bg-error-600/50 disabled:text-white/50">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                   <path
                     fill-rule="evenodd"
@@ -716,7 +716,7 @@ async function handleSubmit() {
             <button
               type="button"
               on:click="{() => printNow('Order')}"
-              class="w-full flex justify-center p-3 border border-transparent text-sm text-white bg-primary-600 hover:bg-primary-700 ring-inset focus:outline-none focus:ring-2 focus:ring-offset-0 focus:ring-error-300 disabled:bg-opacity-50 disabled:text-opacity-50">
+              class="w-full flex justify-center p-3 border border-transparent text-sm text-white bg-primary-600 hover:bg-primary-700 ring-inset focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-error-300 disabled:bg-primary-600/50 disabled:text-white/50">
               <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                 <path
                   fill-rule="evenodd"
@@ -729,7 +729,7 @@ async function handleSubmit() {
             <button
               type="button"
               on:click="{() => printNow('Bill')}"
-              class="w-full flex justify-center p-3 border border-transparent text-sm text-white bg-primary-600 hover:bg-primary-700 ring-inset focus:outline-none focus:ring-2 focus:ring-offset-0 focus:ring-error-300 disabled:bg-opacity-50 disabled:text-opacity-50">
+              class="w-full flex justify-center p-3 border border-transparent text-sm text-white bg-primary-600 hover:bg-primary-700 ring-inset focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-error-300 disabled:bg-primary-600/50 disabled:text-white/50">
               <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                 <path
                   fill-rule="evenodd"
@@ -742,7 +742,7 @@ async function handleSubmit() {
             <button
               type="button"
               on:click="{() => showPaymentModal()}"
-              class="w-full h-full justify-self-stretch self-stretch py-3 px-4 border border-transparent text-sm text-white bg-green-600 hover:bg-green-700 ring-inset focus:outline-none focus:ring-2 focus:ring-offset-0 focus:ring-primary-300 disabled:bg-opacity-50 disabled:text-opacity-50 items-center"
+              class="w-full h-full justify-self-stretch self-stretch py-3 px-4 border border-transparent text-sm text-white bg-green-600 hover:bg-green-700 ring-inset focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-300 disabled:bg-green-600/50 disabled:text-white/50 items-center"
               >{$_('Payment')}</button>
           </Tooltip>
         </div>
@@ -753,14 +753,14 @@ async function handleSubmit() {
               <button
               type="button"
                 on:click="{() => holdOrder()}"
-                class="w-full flex justify-center py-2 px-4 border border-transparent text-sm text-white bg-yellow-600 hover:bg-yellow-700 ring-inset focus:outline-none focus:ring-2 focus:ring-offset-0 focus:ring-primary-300 disabled:bg-opacity-50 disabled:text-opacity-50"
+                class="w-full flex justify-center py-2 px-4 border border-transparent text-sm text-white bg-yellow-600 hover:bg-yellow-700 ring-inset focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-300 disabled:bg-yellow-600/50 disabled:text-white/50"
                 >{$_('Hold')}</button>
             </Tooltip>
             <Tooltip title="{$_('Delete order')}" tipClasses="w-28">
               <button
               type="button"
                 on:click="{() => deleteOrder()}"
-                class="w-full flex justify-center py-2 px-4 border border-transparent text-sm text-white bg-error-600 hover:bg-error-700 ring-inset focus:outline-none focus:ring-2 focus:ring-offset-0 focus:ring-error-300 disabled:bg-opacity-50 disabled:text-opacity-50"
+                class="w-full flex justify-center py-2 px-4 border border-transparent text-sm text-white bg-error-600 hover:bg-error-700 ring-inset focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-error-300 disabled:bg-error-600/50 disabled:text-white/50"
                 >{$_('Delete')}</button>
             </Tooltip>
           </div>
@@ -769,7 +769,7 @@ async function handleSubmit() {
               <button
               type="button"
                 on:click="{() => printNow('order')}"
-                class="w-full flex justify-center py-2 px-4 border border-transparent text-sm text-white bg-primary-600 hover:bg-primary-700 ring-inset focus:outline-none focus:ring-2 focus:ring-offset-0 focus:ring-error-300 disabled:bg-opacity-50 disabled:text-opacity-50">
+                class="w-full flex justify-center py-2 px-4 border border-transparent text-sm text-white bg-primary-600 hover:bg-primary-700 ring-inset focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-error-300 disabled:bg-primary-600/50 disabled:text-white/50">
                 <svg xmlns="http://www.w3.org/2000/svg" class="mr-2 h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                   <path
                     fill-rule="evenodd"
@@ -783,7 +783,7 @@ async function handleSubmit() {
               <button
               type="button"
                 on:click="{() => printNow('bill')}"
-                class="w-full flex justify-center py-2 px-4 border border-transparent text-sm text-white bg-primary-600 hover:bg-primary-700 ring-inset focus:outline-none focus:ring-2 focus:ring-offset-0 focus:ring-error-300 disabled:bg-opacity-50 disabled:text-opacity-50">
+                class="w-full flex justify-center py-2 px-4 border border-transparent text-sm text-white bg-primary-600 hover:bg-primary-700 ring-inset focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-error-300 disabled:bg-primary-600/50 disabled:text-white/50">
                 <svg xmlns="http://www.w3.org/2000/svg" class="mr-2 h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                   <path
                     fill-rule="evenodd"
@@ -797,7 +797,7 @@ async function handleSubmit() {
           <Tooltip title="{$_('Finalize')}" parentWidth="w-1/3" tipClasses="w-28">
             <button
             type="button"
-              class="w-full h-full place-self-center justify-self-stretch self-stretch py-2 px-4 border border-transparent text-sm text-white bg-green-600 hover:bg-green-700 ring-inset focus:outline-none focus:ring-2 focus:ring-offset-0 focus:ring-primary-300 disabled:bg-opacity-50 disabled:text-opacity-50 items-center"
+              class="w-full h-full place-self-center justify-self-stretch self-stretch py-2 px-4 border border-transparent text-sm text-white bg-green-600 hover:bg-green-700 ring-inset focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-300 disabled:bg-green-600/50 disabled:text-white/50 items-center"
               >{$_('Payment')}</button>
           </Tooltip>
         </div> -->
@@ -822,7 +822,7 @@ async function handleSubmit() {
       <button
         type="button"
         on:click="{() => (paymentModal = false)}"
-        class="print:hidden bg-white dark:bg-dark-900 rounded-md text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:outline-none focus:ring-2 focus:ring-offset-0 focus:ring-primary-500">
+        class="print:hidden bg-white dark:bg-dark-900 rounded-md text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-500">
         <span class="sr-only">{$_('Close')}</span>
         <svg class="h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
@@ -847,14 +847,14 @@ async function handleSubmit() {
         </dl>
       </div>
 
-      <span class="mt-6 relative z-0 flex w-full justify-center shadow-sm rounded-md">
+      <span class="mt-6 relative z-0 flex w-full justify-center shadow-xs rounded-md">
         {#each noteOptions as opt, i}
           <button
             type="button"
             on:click="{() => updateCash(opt, i)}"
             class="{i
               ? '-mx-px'
-              : 'ltr:rounded-l-md rtl:rounded-r-md'} relative inline-flex items-center px-6 py-3 border border-dark-300 dark:border-dark-700 bg-white dark:bg-dark-800 font-medium text-dark-700 dark:text-dark-200 hover:bg-dark-50 dark:hover:bg-dark-700 ring-inset focus:z-10 focus:mx-0 focus:outline-none focus:ring-1 focus:ring-primary-500 focus:border-primary-500 dark:focus:border-primary-500">
+              : 'ltr:rounded-l-md rtl:rounded-r-md'} relative inline-flex items-center px-6 py-3 border border-dark-300 dark:border-dark-700 bg-white dark:bg-dark-800 font-medium text-dark-700 dark:text-dark-200 hover:bg-dark-50 dark:hover:bg-dark-700 ring-inset focus:z-10 focus:mx-0 focus:outline-hidden focus:ring-1 focus:ring-primary-500 focus:border-primary-500 dark:focus:border-primary-500">
             {#if noteCounts[i]}
               <span
                 class="absolute top-0 ltr:right-0 rtl:left-0 text-xs py-px px-1 ltr:rounded-bl rtl:rounded-br bg-dark-200 dark:bg-dark-700"
@@ -866,7 +866,7 @@ async function handleSubmit() {
         <button
           type="button"
           on:click="{() => clearNotes()}"
-          class="relative inline-flex items-center px-5 py-3 border border-transparent bg-error-500 font-medium text-white hover:bg-error-600 ring-inset focus:z-10 focus:outline-none focus:ring-1 focus:ring-primary-500 focus:border-primary-500 dark:focus:border-primary-500 ltr:rounded-r-md rtl:rounded-l-md">
+          class="relative inline-flex items-center px-5 py-3 border border-transparent bg-error-500 font-medium text-white hover:bg-error-600 ring-inset focus:z-10 focus:outline-hidden focus:ring-1 focus:ring-primary-500 focus:border-primary-500 dark:focus:border-primary-500 ltr:rounded-r-md rtl:rounded-l-md">
           <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
             <path
               fill-rule="evenodd"
@@ -930,7 +930,7 @@ async function handleSubmit() {
             <button
               type="button"
               on:click="{() => (paymentModal = false)}"
-              class="relative ltr:-mr-px rtl:-ml-px w-0 flex-1 inline-flex items-center justify-center py-4 text-sm font-medium border border-transparent ltr:rounded-bl-lg rtl:rounded-br-lg hover:text-dark-500 dark:hover:text-dark-400 bg-dark-100 dark:bg-dark-800 ring-inset focus:outline-none">
+              class="relative ltr:-mr-px rtl:-ml-px w-0 flex-1 inline-flex items-center justify-center py-4 text-sm font-medium border border-transparent ltr:rounded-bl-lg rtl:rounded-br-lg hover:text-dark-500 dark:hover:text-dark-400 bg-dark-100 dark:bg-dark-800 ring-inset focus:outline-hidden">
               <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                 <path
                   fill-rule="evenodd"
@@ -963,7 +963,7 @@ async function handleSubmit() {
 {#if showModal}
   <Modal on:close="{() => hideItemModal()}" closeable="{false}" maxWidth="max-w-lg">
     {#if selected}
-      <div class="-m-6 flex-1 overflow-y-auto focus:outline-none">
+      <div class="-m-6 flex-1 overflow-y-auto focus:outline-hidden">
         <div class="flex items-center justify-between border-b border-dark-200 dark:border-dark-700 py-4 px-6">
           <h1 class="text-lg font-medium leading-6 sm:truncate">
             {selected.name}
@@ -971,7 +971,7 @@ async function handleSubmit() {
           <button
             type="button"
             on:click="{hideItemModal}"
-            class="bg-white dark:bg-dark-900 rounded-md text-dark-400 hover:text-dark-500 focus:outline-none focus:ring-2 focus:ring-offset-0 focus:ring-primary-500">
+            class="bg-white dark:bg-dark-900 rounded-md text-dark-400 hover:text-dark-500 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-500">
             <span class="sr-only">{$_('Close')}</span>
             <svg
               class="h-6 w-6"
@@ -1092,6 +1092,7 @@ async function handleSubmit() {
         <h4 class="text-sm mb-2">{order_customer.company}</h4>
       {/if}
       <table class="-mx-2 min-w-full divide-y divide-dark-200 dark:divide-dark-700">
+        <tbody>
         {#if order_customer.email}
           <tr>
             <td class="px-2 py-1">{$_('Email')}</td>
@@ -1132,6 +1133,7 @@ async function handleSubmit() {
             </tr>
           {/if}
         {/if}
+        </tbody>
       </table>
     </div>
   </Modal>

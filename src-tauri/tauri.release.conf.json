@@ -1,7 +1,5 @@
 {
-  "tauri": {
-    "updater": {
-      "active": true
-    }
+  "bundle": {
+    "createUpdaterArtifacts": "v1Compatible"
   }
 }

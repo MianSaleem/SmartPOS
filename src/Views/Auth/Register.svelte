@@ -1,18 +1,18 @@
 <script lang="ts">
 // Tauri
-import { relaunch } from '@tauri-apps/api/process';
+import { relaunch } from '@tauri-apps/plugin-process';
 
 import { parse } from 'qs';
 import { validate } from 'class-validator';
 import { onDestroy, onMount } from 'svelte';
-import { push, querystring } from 'svelte-spa-router';
+import { push, querystring } from '@helpers/router';
 
 import { _ } from '@app/i18n';
 import { _db } from '@stores/Setup';
 import { _user } from '@stores/User';
 import Loading from '@shared/Loading.svelte';
 import { _sync_status } from '@stores/AppData';
-import { _state, _win } from '@stores/AppState';
+import { _state } from '@stores/AppState';
 import FormError from '@shared/FormError.svelte';
 import { notifications } from '@stores/Notifications';
 import { _app_settings, _set_initial_data } from '@stores/AppData';
@@ -227,11 +227,7 @@ async function handleSubmit() {
       message="{$_('Synchronizing data, please wait it may take few minutes depending on your internet speed.')}" />
   {:else}
     <div
-      class="fixed {$_win.is_tauri
-        ? $_win.is_tauri
-          ? 'top-7'
-          : 'top-8'
-        : 'top-0'} ltr:right-0 rtl:left-0 ltr:left-0 rtl:right-0 bottom-0 w-full bg-dark-100 dark:bg-dark-800 print:dark:bg-white flex items-center justify-center overflow-auto border-t dark:border-dark-700">
+      class="fixed top-(--titlebar-height) ltr:right-0 rtl:left-0 ltr:left-0 rtl:right-0 bottom-0 w-full bg-dark-100 dark:bg-dark-800 print:dark:bg-white flex items-center justify-center overflow-auto border-t dark:border-dark-700">
       <div class="container m-auto px-4 py-6">
         <h4 class="text-dark-800 dark:text-dark-100 py-2 px-4 mb-4 flex items-center justify-center text-3xl">
           {#if $_app_settings?.company}
@@ -244,7 +240,8 @@ async function handleSubmit() {
             {/if}
           {:else}
             <div class="logo">
-              <img class="block w-full mx-auto max-h-full max-w-full" src="{window.app_logo}" alt="{window.app_title}" />
+              <img class="block dark:hidden w-full mx-auto max-h-full max-w-full" src="{window.app_logo.light}" alt="{window.app_title}" />
+              <img class="hidden dark:block w-full mx-auto max-h-full max-w-full" src="{window.app_logo.dark}" alt="{window.app_title}" />
             </div>
           {/if}
         </h4>

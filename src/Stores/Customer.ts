@@ -2,7 +2,7 @@ import { ulid } from 'ulid';
 import { _db, _rdb } from './Setup';
 import { get, _app_settings } from './AppData';
 // import { escapeRegExp } from 'lodash/escapeRegExp';
-import { info, error } from 'tauri-plugin-log-api';
+import { info, error } from '@tauri-apps/plugin-log';
 import { Account } from '@models/AccountTransaction';
 
 let previous_page = null;

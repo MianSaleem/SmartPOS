@@ -15,7 +15,7 @@ export let fullscreen = false;
   </svg>
 {:else}
   <div
-    class="bg-dark-50 dark:bg-dark-800 bg-opacity-40 w-full flex flex-col items-center justify-center {height} {fullscreen
+    class="bg-dark-50/40 dark:bg-dark-800/40 w-full flex flex-col items-center justify-center {height} {fullscreen
       ? 'fixed inset-0 z-40 min-h-screen'
       : ''}">
     <!-- <div class="loader {size}"></div> -->

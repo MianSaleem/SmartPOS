@@ -2,7 +2,7 @@
 import { parse } from 'qs';
 import { onMount } from 'svelte';
 import { fly } from 'svelte/transition';
-import { link, push, location, querystring, replace } from 'svelte-spa-router';
+import { link, push, location, querystring, replace } from '@helpers/router';
 
 import { _ } from '@app/i18n';
 import Show from './Show.svelte';
@@ -133,7 +133,7 @@ function print() {
       <button
         type="button"
         on:click="{() => print()}"
-        class="rounded-md text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:outline-none focus:ring-2 focus:ring-offset-0 focus:ring-primary-500 p-2">
+        class="rounded-md text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-500 p-2">
         <span class="sr-only">{$_('Print')}</span>
         <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 20 20" fill="currentColor">
           <path
@@ -197,7 +197,7 @@ function print() {
                         <button
                           type="button"
                           on:click="{() => showProduct(row)}"
-                          class="h-16 w-16 rounded-md overflow-hidden flex items-center justify-start focus:outline-none focus:ring-0">
+                          class="h-16 w-16 rounded-md overflow-hidden flex items-center justify-start focus:outline-hidden focus:ring-0">
                           <img src="{URL.createObjectURL(row.photo)}" alt="{row.code}" class="rounded-md" />
                         </button>
                       {/if}

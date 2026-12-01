@@ -1,9 +1,9 @@
 <script>
 // Tauri
-import { invoke } from '@tauri-apps/api/tauri';
+import { invoke } from '@tauri-apps/api/core';
 import { getVersion } from '@tauri-apps/api/app';
-import { exit, relaunch } from '@tauri-apps/api/process';
-import { checkUpdate, installUpdate } from '@tauri-apps/api/updater';
+import { exit, relaunch } from '@tauri-apps/plugin-process';
+import { check } from '@tauri-apps/plugin-updater';
 
 import { _ } from '@app/i18n';
 import { _db } from '@stores/Setup';
@@ -14,7 +14,7 @@ import { scale } from 'svelte/transition';
 import Confirm from '@shared/Confirm.svelte';
 import { shortcut } from '@helpers/shortcut';
 import { _state, _win } from '@stores/AppState';
-import { push, location } from 'svelte-spa-router';
+import { push, location } from '@helpers/router';
 import { notifications } from '@stores/Notifications';
 import { clickOutside } from '@helpers/clickOutside.ts';
 import { openLogs, openBackups, openNative, backupDatabase } from '@helpers/helpers';
@@ -22,6 +22,7 @@ import { openLogs, openBackups, openNative, backupDatabase } from '@helpers/help
 let version = null;
 let confirm = false;
 let updateData = {};
+let pendingUpdate = null;
 let showMenu = false;
 let showHidden = false;
 let confirmUpdate = false;
@@ -108,14 +109,16 @@ async function checkUpdateNow() {
     notifications.info('You are using the latest version.');
     return true;
   }
-  const update = await checkUpdate()
-    .then(res => res)
-    .catch(error => notifications.error('Error!', error.toString()));
-  if (update && update.shouldUpdate) {
-    updateData.current = await getVersion();
-    updateData.new = { ...update.manifest };
+  const update = await check().catch(error => {
+    notifications.error('Error!', error.toString());
+    return undefined;
+  });
+  if (update) {
+    pendingUpdate = update;
+    updateData.current = update.currentVersion;
+    updateData.new = { version: update.version, date: update.date, body: update.body };
     confirmUpdate = true;
-  } else if (update) {
+  } else if (update === null) {
     notifications.info('You are using the latest version.');
   }
 }
@@ -123,8 +126,11 @@ async function checkUpdateNow() {
 async function installUpdateNow() {
   confirmUpdate = false;
   notifications.info('Downloading the latest version & update will start once download completed.');
-  await installUpdate();
-  await relaunch();
+  const update = pendingUpdate ?? (await check());
+  if (update) {
+    await update.downloadAndInstall();
+    await relaunch();
+  }
 }
 
 async function close() {
@@ -167,22 +173,22 @@ async function keyUpEvent(e) {
       type="button"
       on:click="{() => (showMenu = !showMenu)}"
       use:shortcut="{{ alt: true, code: 'KeyM' }}"
-      class="px-1 flex items-center text-black focus:outline-none focus:ring-0 hover:bg-dark-100 dark:hover:bg-black select-none {$_win.is_mac
+      class="px-1 flex items-center text-black focus:outline-hidden focus:ring-0 hover:bg-dark-100 dark:hover:bg-black select-none {$_win.is_mac
         ? 'h-7'
         : 'h-8'}">
       <span class="sr-only">{$_('App Menu')}</span>
-      <img src="/icon.png" alt="POS" class="max-w-8 {$_win.is_mac ? 'h-5' : 'h-6'} select-none focus:outline-none" />
+      <img src="/icon.png" alt="POS" class="max-w-8 {$_win.is_mac ? 'h-5' : 'h-6'} select-none focus:outline-hidden" />
     </button>
   </div>
   {#if showMenu}
     <!-- transition:fly|global={{ y: 20, duration: 200 }} -->
     <div
-      class="w-full fixed top-8 bottom-0 left-0 right-0 bg-dark-500 bg-opacity-0 transition-opacity z-40"
+      class="w-full fixed top-8 bottom-0 left-0 right-0 bg-dark-500/0 transition-opacity z-40"
       on:click="{() => (showMenu = false)}">
     </div>
     <div
       transition:scale|global="{{ duration: 200, delay: 0, opacity: 0, start: 0 }}"
-      class="z-50 absolute top-full mb-4 w-56 bg-white dark:bg-dark-900 focus:outline-none {$_win.is_mac
+      class="z-50 absolute top-full mb-4 w-56 bg-white dark:bg-dark-900 focus:outline-hidden {$_win.is_mac
         ? 'origin-top-right right-0 rounded-bl-lg'
         : 'origin-top-left left-0 rounded-br-lg'}">
       <div
@@ -371,13 +377,13 @@ async function keyUpEvent(e) {
       <button
         type="button"
         on:click="{() => installUpdateNow()}"
-        class="inline-flex justify-center rounded-md border border-transparent shadow-sm print:shadow-none px-4 py-2 bg-primary-600 font-bold text-white hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-0 focus:ring-primary-300 ltr:ml-3 rtl:ltr:mr-3 rtl:ml-3 w-auto text-sm">
+        class="inline-flex justify-center rounded-md border border-transparent shadow-xs print:shadow-none px-4 py-2 bg-primary-600 font-bold text-white hover:bg-primary-700 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-300 ltr:ml-3 rtl:ltr:mr-3 rtl:ml-3 w-auto text-sm">
         Yes, install now
       </button>
       <button
         type="button"
         on:click="{() => (confirmUpdate = false)}"
-        class="inline-flex justify-center rounded-md border border-dark-300 shadow-sm print:shadow-none px-4 py-2 bg-white print:dark:bg-white font-bold text-dark-700 dark:text-dark-300 hover:text-dark-500 focus:outline-none focus:ring-2 focus:ring-offset-0 focus:ring-primary-300 mt-0 w-auto text-sm">
+        class="inline-flex justify-center rounded-md border border-dark-300 shadow-xs print:shadow-none px-4 py-2 bg-white print:dark:bg-white font-bold text-dark-700 dark:text-dark-300 hover:text-dark-500 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-300 mt-0 w-auto text-sm">
         No
       </button>
     </div>

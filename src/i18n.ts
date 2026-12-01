@@ -1,6 +1,7 @@
 // import fs from 'fs';
 import { derived, writable } from 'svelte/store';
-import { error } from 'tauri-plugin-log-api';
+import { isTauri } from '@tauri-apps/api/core';
+import { error } from '@tauri-apps/plugin-log';
 import translations, { languages } from '../src-tauri/resources/Locale/translations';
 
 export const locales = languages;
@@ -24,7 +25,9 @@ function translate(locale, key, vars) {
     // @ts-ignore
     if (!isProduction) {
       // writeToLangFile(locale, key);
-      error('No translation found, locale: ' + locale + ' & key: ' + key);
+      const message = 'No translation found, locale: ' + locale + ' & key: ' + key;
+      // Tauri v2's invoke() throws synchronously outside Tauri, which would break rendering in a browser.
+      isTauri() ? error(message) : console.warn(message);
     }
     Object.keys(vars).map(k => {
       const regex = new RegExp(`{{${k}}}`, 'g');

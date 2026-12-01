@@ -3,7 +3,7 @@ import dayjs from 'dayjs';
 import { _db, _rdb } from './Setup';
 import { get, _app_settings } from './AppData';
 import { format_decimal } from '@helpers/helpers';
-import { info, error } from 'tauri-plugin-log-api';
+import { info, error } from '@tauri-apps/plugin-log';
 import { writable } from 'svelte/store';
 
 // Store to hold the currently open register

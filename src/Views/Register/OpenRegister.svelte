@@ -97,14 +97,14 @@ function handleClose() {
         type="button"
         on:click="{handleClose}"
         disabled="{loading}"
-        class="px-4 py-2 text-sm font-medium text-dark-700 dark:text-dark-300 bg-white dark:bg-dark-800 border border-dark-300 dark:border-dark-600 rounded-md hover:bg-dark-50 dark:hover:bg-dark-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 disabled:opacity-50 disabled:cursor-not-allowed">
+        class="px-4 py-2 text-sm font-medium text-dark-700 dark:text-dark-300 bg-white dark:bg-dark-800 border border-dark-300 dark:border-dark-600 rounded-md hover:bg-dark-50 dark:hover:bg-dark-700 focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 disabled:opacity-50">
         {$_('Cancel')}
       </button>
       <button
         type="button"
         on:click="{openRegister}"
         disabled="{loading}"
-        class="px-4 py-2 text-sm font-medium text-white bg-primary-600 border border-transparent rounded-md hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 disabled:opacity-50 disabled:cursor-not-allowed">
+        class="px-4 py-2 text-sm font-medium text-white bg-primary-600 border border-transparent rounded-md hover:bg-primary-700 focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 disabled:opacity-50">
         {#if loading}
           <svg class="inline w-4 h-4 mr-2 animate-spin" fill="none" viewBox="0 0 24 24">
             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>

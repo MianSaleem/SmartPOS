@@ -38,7 +38,7 @@ onMount(async () => {
 });
 </script>
 
-<div class="-m-6 flex-1 overflow-y-auto focus:outline-none">
+<div class="-m-6 flex-1 overflow-y-auto focus:outline-hidden">
   <div class="flex w-full items-center justify-between border-b border-dark-200 dark:border-dark-700">
     <div class="w-full overflow-hidden rounded-lg">
       <div class="px-4 py-5 sm:px-6">
@@ -62,7 +62,7 @@ onMount(async () => {
             <!-- <dt class="text-sm font-medium text-dark-500"></dt> -->
             <dd class="mt-1 text-sm sm:mt-0 col-span-full">
               <span class="flex items-center justify-around">
-                <div id="barcode-container" class="h-[80px] rounded overflow-hidden bg-white">
+                <div id="barcode-container" class="h-[80px] rounded-sm overflow-hidden bg-white">
                   <Barcode
                     value="{product.code}"
                     elementTag="{'canvas'}"
@@ -77,7 +77,7 @@ onMount(async () => {
                     }}" />
                 </div>
                 <!-- <QRcode value="{product.code}" size="{50}" color="#000000" background="#FAFAFA" /> -->
-                <div id="qr-container" class="h-[80px] w-[80px] rounded overflow-hidden bg-white">
+                <div id="qr-container" class="h-[80px] w-[80px] rounded-sm overflow-hidden bg-white">
                   <img src="{qrcode_text}" alt="" class="mx-w-full max-h-full" />
                 </div>
               </span>

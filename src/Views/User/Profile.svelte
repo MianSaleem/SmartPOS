@@ -1,7 +1,7 @@
 <script lang="ts">
 import { fly } from 'svelte/transition';
 import { onMount, onDestroy } from 'svelte';
-import { error } from 'tauri-plugin-log-api';
+import { error } from '@tauri-apps/plugin-log';
 import { push, link } from 'svelte-spa-router';
 
 import { _ } from '@app/i18n';
@@ -99,7 +99,7 @@ async function handleSubmit() {
       <a
         use:link
         href="/change_password"
-        class="order-0 inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 sm:order-1 sm:ml-3">
+        class="order-0 inline-flex items-center px-4 py-2 border border-transparent shadow-xs text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 sm:order-1 sm:ml-3">
         {$_('Change Password')}
       </a>
     </div>
@@ -128,7 +128,7 @@ async function handleSubmit() {
                 </span>
                 <button
                   type="button"
-                  class="ml-5 bg-white dark:bg-dark-700 py-2 px-3 border border-dark-300 dark:border-transparent rounded-md shadow-sm text-sm leading-4 font-medium text-dark-700 dark:text-dark-300 hover:bg-dark-50 dark:hover:bg-dark-600 focus:outline-none focus:ring-2 focus:ring-offset-0 focus:ring-primary-500">-primary-
+                  class="ml-5 bg-white dark:bg-dark-700 py-2 px-3 border border-dark-300 dark:border-transparent rounded-md shadow-xs text-sm leading-4 font-medium text-dark-700 dark:text-dark-300 hover:bg-dark-50 dark:hover:bg-dark-600 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-500">-primary-
                   Change
                 </button>
               </div>

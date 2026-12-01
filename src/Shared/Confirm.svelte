@@ -70,7 +70,7 @@ const handle_keydown = e => {
       <div
         on:click="{close}"
         transition:fade|global="{{ duration: 200 }}"
-        class="fixed inset-0 bg-dark-500 bg-opacity-50 backdrop-blur-sm transition-opacity">
+        class="fixed inset-0 bg-dark-500/50 backdrop-blur-sm transition-opacity">
       </div>
 
       <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
@@ -78,13 +78,13 @@ const handle_keydown = e => {
       <div
         in:zoom|global="{{ duration: 500 }}"
         out:fade|global="{{ duration: 200 }}"
-        class="inline-block align-bottom bg-white dark:bg-dark-900 rounded-lg px-4 pt-5 pb-4 text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle max-w-sm sm:w-full sm:p-6 ltr:text-left rtl:text-right">
+        class="inline-block align-bottom bg-white dark:bg-dark-900 rounded-lg px-4 pt-5 pb-4 text-left overflow-hidden shadow-xl relative z-10 transition-all sm:my-8 sm:align-middle max-w-sm sm:w-full sm:p-6 ltr:text-left rtl:text-right">
         {#if closeable}
           <div class="hidden sm:block absolute top-0 right-0 pt-4 ltr:pr-4 rtl:pl-4">
             <button
               type="button"
               on:click="{close}"
-              class="bg-white dark:bg-dark-900 rounded-md text-dark-400 hover:text-dark-500 focus:outline-none focus:ring-2 focus:ring-offset-0 focus:ring-primary-500">
+              class="bg-white dark:bg-dark-900 rounded-md text-dark-400 hover:text-dark-500 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-500">
               <span class="sr-only">
                 {$_('Close')}
               </span>

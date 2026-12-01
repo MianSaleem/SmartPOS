@@ -57,7 +57,7 @@ function print() {
 }
 </script>
 
-<div class="-m-6 flex-1 overflow-y-auto focus:outline-none print:p-0 print:-mx-12">
+<div class="-m-6 flex-1 overflow-y-auto focus:outline-hidden print:p-0 print:-mx-12">
   <div class="flex w-full items-center justify-between border-b border-dark-200 dark:border-dark-700 print:border-0 print:dark:border-0">
     <div class="w-full overflow-hidden rounded-lg">
       <div class="print:hidden flex px-4 py-5 sm:px-6">
@@ -73,7 +73,7 @@ function print() {
           <button
             type="button"
             on:click="{() => print()}"
-            class="print:hidden bg-white dark:bg-dark-900 rounded-md text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:outline-none focus:ring-2 focus:ring-offset-0 focus:ring-primary-500">
+            class="print:hidden bg-white dark:bg-dark-900 rounded-md text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-500">
             <span class="sr-only">{$_('Print')}</span>
             <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 20 20" fill="currentColor">
               <path
@@ -85,7 +85,7 @@ function print() {
           <button
             type="button"
             on:click="{close}"
-            class="print:hidden bg-white dark:bg-dark-900 rounded-md text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:outline-none focus:ring-2 focus:ring-offset-0 focus:ring-primary-500">
+            class="print:hidden bg-white dark:bg-dark-900 rounded-md text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-500">
             <span class="sr-only">{$_('Close')}</span>
             <svg
               class="h-6 w-6"
@@ -168,7 +168,7 @@ function print() {
             <!-- <div>{qrcode_text}</div> -->
           </div>
           <div class="">
-            <div id="qr-container" class="h-[100px] w-[100px] rounded overflow-hidden bg-white">
+            <div id="qr-container" class="h-[100px] w-[100px] rounded-sm overflow-hidden bg-white">
               <img src="{qrcode_text}" alt="" class="mx-w-full max-h-full" />
             </div>
           </div>

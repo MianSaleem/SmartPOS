@@ -387,7 +387,7 @@ async function handleSubmit() {
 
               <div class="sm:col-span-3">
                 <label for="reference" class="label"> {$_('Reference')} </label>
-                <div class="mt-1 relative rounded-md shadow-sm">
+                <div class="mt-1 relative rounded-md shadow-xs">
                   <input type="text" bind:value="{keeping.reference}" name="reference" id="reference" class="input" />
                   <button
                     type="button"
@@ -465,7 +465,7 @@ async function handleSubmit() {
                               <button
                                 type="button"
                                 on:click="{() => showItemModal(item)}"
-                                class="transition-all py-px -ml-2 px-2 rounded-md hover:px-4 hover:py-1 hover:bg-dark-100 dark:hover:bg-dark-900 focus:outline-none focus:border-transparent focus:ring-0"
+                                class="transition-all py-px -ml-2 px-2 rounded-md hover:px-4 hover:py-1 hover:bg-dark-100 dark:hover:bg-dark-900 focus:outline-hidden focus:border-transparent focus:ring-0"
                                 >{item.name} ({item.code})</button>
                             </div>
                             <div class="flex flex-col sm:flex-row sm:justify-end items-center gap-4 -mr-4 lg:max-w-2xl">
@@ -596,7 +596,7 @@ async function handleSubmit() {
 {#if showModal}
   <Modal on:close="{() => hideItemModal()}" closeable="{false}" maxWidth="max-w-lg">
     {#if selected}
-      <div class="-m-6 flex-1 overflow-y-auto focus:outline-none">
+      <div class="-m-6 flex-1 overflow-y-auto focus:outline-hidden">
         <div class="flex items-center justify-between border-b border-dark-200 dark:border-dark-700 py-4 px-6">
           <h1 class="text-lg font-medium leading-6 sm:truncate">
             {selected.name}
@@ -604,7 +604,7 @@ async function handleSubmit() {
           <button
             type="button"
             on:click="{hideItemModal}"
-            class="bg-white dark:bg-dark-900 rounded-md text-dark-400 hover:text-dark-500 focus:outline-none focus:ring-2 focus:ring-offset-0 focus:ring-primary-500">
+            class="bg-white dark:bg-dark-900 rounded-md text-dark-400 hover:text-dark-500 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-500">
             <span class="sr-only">{$_('Close')}</span>
             <svg
               class="h-6 w-6"

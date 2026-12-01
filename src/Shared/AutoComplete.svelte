@@ -94,7 +94,7 @@ function suggestionClicked(result) {
         on:input="{getResults}"
         on:blur="{e => hide(e, true)}"
         placeholder="{placeholder || label}"
-        class="block w-full rounded-md bg-transparent dark:bg-transparent border-0 py-1.5 pl-10 text-dark-700 dark:text-dark-100 placeholder:text-dark-400 dark:placeholder:text-dark-500 focus:ring-0 focus:outline-none focus:border-0 sm:text-sm sm:leading-6" />
+        class="block w-full rounded-md bg-transparent dark:bg-transparent border-0 py-1.5 pl-10 text-dark-700 dark:text-dark-100 placeholder:text-dark-400 dark:placeholder:text-dark-500 focus:ring-0 focus:outline-hidden focus:border-0 sm:text-sm sm:leading-6" />
     </div>
 
     <!-- <div> -->
@@ -102,7 +102,7 @@ function suggestionClicked(result) {
       <button
         type="button"
         on:click="{reset}"
-        class="cursor-pointer focus:outline-none absolute top-0 right-8 border border-transparent p-2 text-dark-500 hover:text-red-500">
+        class=" focus:outline-hidden absolute top-0 right-8 border border-transparent p-2 text-dark-500 hover:text-red-500">
         x
       </button>
     {/if} -->
@@ -129,19 +129,19 @@ function suggestionClicked(result) {
       bind:value="{search}"
       on:input="{getResults}"
       placeholder="{placeholder || label}"
-      class="flex-1 grow placeholder-dark-400 dark:placeholder-dark-500 bg-transparent dark:bg-transparent border-0 outline-none focus:outline-none focus:border-0 focus:ring-0" /> -->
+      class="flex-1 grow placeholder-dark-400 dark:placeholder-dark-500 bg-transparent dark:bg-transparent border-0 outline-hidden focus:outline-hidden focus:border-0 focus:ring-0" /> -->
 
     {#if open && results && results.length}
       <div out:fly|global="{{ duration: 100, y: 25 }}" class="absolute w-full rounded-md z-20 mt-2 top-full">
         <ul
-          class="max-h-56 rounded-md bg-white dark:bg-dark-700 border dark:border-dark-700 text-base overflow-auto focus:outline-none sm:text-sm">
+          class="max-h-56 rounded-md bg-white dark:bg-dark-700 border dark:border-dark-700 text-base overflow-auto focus:outline-hidden sm:text-sm">
           {#each results as result, index}
             <li>
               <button
                 type="button"
                 id="{id + '-' + index}"
                 on:click="{() => suggestionClicked(result)}"
-                class="w-full text-left flex items-center select-none relative py-2 focus:outline-none focus:ring-0 focus:rounded-none text-dark-900 dark:text-dark-100 hover:bg-dark-100 hover:text-dark-700 dark:hover:bg-dark-800 dark:hover:text-dark-100">
+                class="w-full text-left flex items-center select-none relative py-2 focus:outline-hidden focus:ring-0 focus:rounded-none text-dark-900 dark:text-dark-100 hover:bg-dark-100 hover:text-dark-700 dark:hover:bg-dark-800 dark:hover:text-dark-100">
                 <span class="ml-3 block font-normal truncate">
                   {result[labelKey] || result}
                 </span>
@@ -153,7 +153,7 @@ function suggestionClicked(result) {
     {:else if !hideEmptyState && !results.length}
       <div out:fly|global="{{ duration: 100, y: 25 }}" class="absolute w-full rounded-md z-20 mt-2 top-full">
         <ul
-          class="max-h-56 rounded-md bg-white dark:bg-dark-700 border dark:border-dark-700 text-base overflow-auto focus:outline-none sm:text-sm">
+          class="max-h-56 rounded-md bg-white dark:bg-dark-700 border dark:border-dark-700 text-base overflow-auto focus:outline-hidden sm:text-sm">
           <li class="bg-blue-600 text-white cursor-default select-none relative py-2">
             <div class="flex items-center">
               <span class="ml-3 block font-normal truncate">

@@ -21,7 +21,7 @@ export let deleteData = undefined;
       type="button"
       disabled="{printing}"
       on:click="{() => printData(data)}"
-      class="relative w-8 -m-2 p-2 text-primary-600 flex items-center justify-center rounded {printing && printing == data.id
+      class="relative w-8 -m-2 p-2 text-primary-600 flex items-center justify-center rounded-sm {printing && printing == data.id
         ? ''
         : 'disabled:opacity-75 disabled:text-dark-500/75 disabled:bg-dark-100 dark:disabled:bg-dark-700'}">
       {#if printing && printing == data.id}
@@ -38,7 +38,7 @@ export let deleteData = undefined;
     </button>
   {/if}
   {#if showData}
-    <button type="button" on:click="{() => showData(data)}" class="rounded -m-2 p-2 text-primary-600 focus:z-10">
+    <button type="button" on:click="{() => showData(data)}" class="rounded-sm -m-2 p-2 text-primary-600 focus:z-10">
       <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
         <path d="M10 12a2 2 0 100-4 2 2 0 000 4z"></path>
         <path
@@ -49,7 +49,7 @@ export let deleteData = undefined;
     </button>
   {/if}
   {#if trail}
-    <button type="button" on:click="{() => trail(data)}" class="rounded -m-2 p-2 text-primary-600 focus:z-10">
+    <button type="button" on:click="{() => trail(data)}" class="rounded-sm -m-2 p-2 text-primary-600 focus:z-10">
       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
         <path
           stroke-linecap="round"
@@ -60,7 +60,7 @@ export let deleteData = undefined;
     </button>
   {/if}
   {#if editData && (edit || $AppUser.admin || $AppUser.manager)}
-    <button type="button" on:click="{() => editData(data)}" class="rounded -m-2 p-2 text-yellow-600 focus:z-10">
+    <button type="button" on:click="{() => editData(data)}" class="rounded-sm -m-2 p-2 text-yellow-600 focus:z-10">
       <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
         <path d="M17.414 2.586a2 2 0 00-2.828 0L7 10.172V13h2.828l7.586-7.586a2 2 0 000-2.828z"></path>
         <path
@@ -72,7 +72,7 @@ export let deleteData = undefined;
   {/if}
   {#if deleteData && $AppUser.admin}
     <Confirm confirmText="Yes, delete" cancelText="No" let:confirm="{confirmThis}">
-      <button type="button" on:click="{() => confirmThis(deleteData, data)}" class="rounded -m-2 p-2 text-error-600 focus:z-10">
+      <button type="button" on:click="{() => confirmThis(deleteData, data)}" class="rounded-sm -m-2 p-2 text-error-600 focus:z-10">
         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
           <path
             fill-rule="evenodd"

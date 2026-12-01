@@ -3,7 +3,7 @@ import aes from 'crypto-js/aes';
 import sha1 from 'crypto-js/sha1';
 import sha256 from 'crypto-js/sha256';
 import Utf8 from 'crypto-js/enc-utf8';
-import { info, error } from 'tauri-plugin-log-api';
+import { info, error } from '@tauri-apps/plugin-log';
 
 import { _db, _rdb } from './Setup';
 import { get, _app_settings } from './AppData';

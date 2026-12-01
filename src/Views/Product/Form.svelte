@@ -337,7 +337,7 @@ async function handleSubmit() {
                   <button
                     type="button"
                     on:click="{() => document.getElementById('photo').click()}"
-                    class="ml-5 bg-white dark:bg-dark-700 py-2 px-3 border border-dark-300 dark:border-transparent rounded-md shadow-sm text-sm leading-4 font-medium text-dark-700 dark:text-dark-300 hover:bg-dark-50 dark:hover:bg-dark-600 focus:outline-none focus:ring-2 focus:ring-offset-0 focus:ring-primary-500">
+                    class="ml-5 bg-white dark:bg-dark-700 py-2 px-3 border border-dark-300 dark:border-transparent rounded-md shadow-xs text-sm leading-4 font-medium text-dark-700 dark:text-dark-300 hover:bg-dark-50 dark:hover:bg-dark-600 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-500">
                     {$_('Select')}
                   </button>
                 </div>
@@ -367,7 +367,7 @@ async function handleSubmit() {
 
               <div class="sm:col-span-3">
                 <label for="code" class="label"> {$_('Code')} </label>
-                <div class="mt-1 relative rounded-md shadow-sm">
+                <div class="mt-1 relative rounded-md shadow-xs">
                   <input type="text" bind:value="{product.code}" name="code" id="code" class="input" />
                   <button
                     type="button"

@@ -54,18 +54,19 @@ onMount(() => {
   }
 });
 
-function cleared(e) {
+// svelte-select v6 uses callback props that receive the payload directly (no event.detail)
+function cleared(removed) {
   value = multiple ? [] : null;
-  update(e?.detail);
+  update(removed);
 }
 
-function selected(e) {
+function selected(selection) {
   if (multiple) {
-    value = e.detail.map(opt => (opt[valueKey] ? opt[valueKey] : opt));
+    value = selection.map(opt => (opt[valueKey] ? opt[valueKey] : opt));
   } else {
-    value = e.detail && e.detail[valueKey] ? e.detail[valueKey] : e.detail;
+    value = selection && selection[valueKey] ? selection[valueKey] : selection;
   }
-  update(e?.detail);
+  update(selection);
 }
 </script>
 
@@ -76,19 +77,19 @@ function selected(e) {
 
   <Select
     id="{id}"
-    on:focus
-    on:input
+    onfocus="{e => dispatch('focus', e)}"
+    oninput="{v => dispatch('input', v)}"
     name="{name}"
     label="{labelKey}"
     itemId="{valueKey}"
     debounceWait="{250}"
     hasError="{!!error}"
-    on:clear="{cleared}"
+    onclear="{cleared}"
     items="{suggestions}"
     multiple="{multiple}"
     disabled="{disabled}"
     bind:value="{current}"
-    on:change="{selected}"
+    onchange="{selected}"
     clearable="{clearable}"
     searchable="{searchable}"
     showChevron="{showChevron}"
@@ -98,7 +99,7 @@ function selected(e) {
     hideEmptyState="{hideEmptyState}"
     placeholder="{placeholder ? placeholder : label ? $_(label) : ''}"
     inputAttributes="{{ autocomplete: 'none' }}">
-    <div slot="chevron-icon">
+    {#snippet chevronIcon()}
       <svg
         fill="none"
         viewBox="0 0 24 24"
@@ -108,7 +109,7 @@ function selected(e) {
         class="w-6 h-6 text-dark-400 dark:text-dark-500">
         <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 15L12 18.75 15.75 15m-7.5-6L12 5.25 15.75 9"></path>
       </svg>
-    </div>
+    {/snippet}
   </Select>
   {#if error}
     <p class="mt-1 text-sm text-error-600" id="email-error">{@html error}</p>

@@ -1,6 +1,7 @@
 use std::net::TcpListener;
 use std::io::{ prelude::*, BufReader, ErrorKind };
 use google_drive::{ Client, types::File, AccessToken };
+use tauri::Emitter;
 
 // Google OAuth credentials are supplied by the user (Settings > Google Drive Backups).
 // Create an OAuth client of type "Desktop app" in Google Cloud Console and enable the Drive API.
@@ -141,7 +142,7 @@ pub async fn expose_server(window: tauri::Window) {
 <html lang=\"en\">\n
     <head>\n
     <meta charset=\"utf-8\" />\n
-    <title>PosApp - Google drive connected!</title>\n
+    <title>SmartPOS - Google drive connected!</title>\n
     <style>\n
         html {\n
         width: 100%;\n
@@ -171,7 +172,7 @@ pub async fn expose_server(window: tauri::Window) {
     </head>\n
     <body>\n
     <div class=\"logo\">\n
-        PosApp\n
+        SmartPOS\n
     </div>\n
     <p>You have connected the Google drive for backups.</p>\n
     </body>\n

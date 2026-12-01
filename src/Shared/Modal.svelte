@@ -4,7 +4,6 @@ import { expoOut } from 'svelte/easing';
 import { createEventDispatcher, onDestroy, onMount } from 'svelte';
 
 import { _ } from '@app/i18n';
-import { _win } from '@stores/AppState';
 
 let modal;
 export let backdrop = true;
@@ -62,48 +61,42 @@ if (previously_focused) {
 }
 </script>
 
-<svelte:window on:keydown="{handle_keydown}" />
+<svelte:window on:keydown={handle_keydown} />
 
 <div
-  bind:this="{modal}"
-  class="modal fixed z-40 {$_win.is_tauri
-    ? $_win.is_mac
-      ? 'top-7 left-0 right-0 bottom-0'
-      : 'top-8 left-0 right-0 bottom-0'
-    : 'inset-0'} overflow-y-auto print:static print:block print:bg-white print:shadow-none print:w-full print:h-full print:max-w-full print:max-h-full print:overflow-auto print:top-0"
+  bind:this={modal}
+  class="modal fixed z-40 top-(--titlebar-height) left-0 right-0 bottom-0 overflow-y-auto print:static print:block print:bg-white print:shadow-none print:w-full print:h-full print:max-w-full print:max-h-full print:overflow-auto print:top-0"
   aria-labelledby="modal-title"
   role="dialog"
-  aria-modal="true">
+  aria-modal="true"
+>
   <div
     class="modal-overlay text-center print:block print:bg-white print:dark:bg-white print:shadow-none print:w-full print:h-full print:max-w-full print:max-h-full print:overflow-auto"
-    style="{$_win.is_tauri ? ($_win.is_mac ? 'height: calc(100vh - 1.75rem);' : 'height: calc(100vh - 2rem);') : 'height: 100vh;'}">
+    style="height: calc(100vh - var(--titlebar-height));"
+  >
     <div
-      transition:fade|global="{{ duration: 200 }}"
-      on:click="{() => (backdrop ? close() : '')}"
-      class="print:hidden fixed z-0 {$_win.is_tauri
-        ? $_win.is_mac
-          ? 'top-7 left-0 right-0 bottom-0'
-          : 'top-8 left-0 right-0 bottom-0'
-        : 'inset-0'} bg-dark-500 bg-opacity-50 backdrop-blur-sm transition-opacity"
-      aria-hidden="true">
-    </div>
-
-    <span
+      transition:fade|global={{ duration: 200 }}
+      on:click={() => (backdrop ? close() : '')}
+      class="print:hidden fixed z-0 top-(--titlebar-height) left-0 right-0 bottom-0 bg-dark-500/50 backdrop-blur-sm transition-opacity"
       aria-hidden="true"
-      class="print:hidden hidden md:inline-block align-middle"
-      style="{$_win.is_tauri ? ($_win.is_mac ? 'height: calc(100vh - 1.75rem);' : 'height: calc(100vh - 2rem);') : 'height: 100vh;'}"
-      >&#8203;</span>
+    ></div>
+
+    <span aria-hidden="true" class="print:hidden hidden md:inline-block align-middle" style="height: calc(100vh - var(--titlebar-height));">
+      &#8203;
+    </span>
 
     <div
-      in:zoom|global="{{ duration: 400 }}"
-      out:fade|global="{{ duration: 200 }}"
-      class="inline-block bg-white dark:bg-dark-900 print:dark:bg-white rounded-lg text-left shadow-xl transform transition-all align-middle w-full my-6 p-6 {maxWidth} print:block print:bg-white print:shadow-none print:w-full print:h-full print:max-w-full print:max-h-full print:overflow-auto ltr:text-left rtl:text-right print:m-0 print:p-0">
+      in:zoom|global={{ duration: 400 }}
+      out:fade|global={{ duration: 200 }}
+      class="inline-block bg-white dark:bg-dark-900 print:dark:bg-white rounded-lg text-left shadow-xl relative z-10 transition-all align-middle w-full my-6 p-6 {maxWidth} print:block print:bg-white print:shadow-none print:w-full print:h-full print:max-w-full print:max-h-full print:overflow-auto ltr:text-left rtl:text-right print:m-0 print:p-0"
+    >
       {#if closeable}
         <div class="block absolute top-0 rtl:left-0 ltr:right-0 t pt-4 ltr:pr-4 rtl:pl-4 print:m-0 print:p-0">
           <button
             type="button"
-            on:click="{close}"
-            class="print:hidden bg-white dark:bg-dark-900 print:dark:bg-white rounded-md text-dark-400 hover:text-dark-500 focus:outline-none focus:ring-2 focus:ring-offset-0 focus:ring-primary-500">
+            on:click={close}
+            class="print:hidden bg-white dark:bg-dark-900 print:dark:bg-white rounded-md text-dark-400 hover:text-dark-500 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-500"
+          >
             <span class="sr-only">{$_('Close')}</span>
             <svg
               class="h-6 w-6"
@@ -111,7 +104,8 @@ if (previously_focused) {
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
-              aria-hidden="true">
+              aria-hidden="true"
+            >
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
             </svg>
           </button>
@@ -126,7 +120,8 @@ if (previously_focused) {
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
-              aria-hidden="true">
+              aria-hidden="true"
+            >
               <path
                 stroke-linecap="round"
                 stroke-linejoin="round"
@@ -154,13 +149,15 @@ if (previously_focused) {
           <div class="mt-5 sm:mt-4 sm:flex sm:flex-row-reverse">
             <button
               type="button"
-              class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm print:shadow-none px-4 py-2 bg-error-600 text-base font-medium text-white hover:bg-error-700 focus:outline-none focus:ring-2 focus:ring-offset-0 focus:ring-error-500 ltr:sm:ml-3 rtl:sm:mr-3 sm:w-auto sm:text-sm">
+              class="w-full inline-flex justify-center rounded-md border border-transparent shadow-xs print:shadow-none px-4 py-2 bg-error-600 text-base font-medium text-white hover:bg-error-700 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-error-500 ltr:sm:ml-3 rtl:sm:mr-3 sm:w-auto sm:text-sm"
+            >
               {$_('Deactivate')}
             </button>
             <button
-              on:click="{close}"
+              on:click={close}
               type="button"
-              class="mt-3 w-full inline-flex justify-center rounded-md border border-dark-300 shadow-sm print:shadow-none px-4 py-2 bg-white dark:bg-dark-800 print:dark:bg-white dark:border-transparent text-base font-medium text-dark-700 dark:text-dark-300 hover:text-dark-500 dark:hover:bg-dark-700 focus:outline-none focus:ring-2 focus:ring-offset-0 focus:ring-primary-500 sm:mt--primary-uto sm:text-sm">
+              class="mt-3 w-full inline-flex justify-center rounded-md border border-dark-300 shadow-xs print:shadow-none px-4 py-2 bg-white dark:bg-dark-800 print:dark:bg-white dark:border-transparent text-base font-medium text-dark-700 dark:text-dark-300 hover:text-dark-500 dark:hover:bg-dark-700 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-500 sm:mt--primary-uto sm:text-sm"
+            >
               {$_('Cancel')}
             </button>
           </div>

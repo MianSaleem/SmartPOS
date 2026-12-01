@@ -1,7 +1,7 @@
 import find from 'pouchdb-find';
 import rel from 'relational-pouch';
 import Pouch from 'pouchdb-browser';
-import { info, error } from 'tauri-plugin-log-api';
+import { info, error } from '@tauri-apps/plugin-log';
 
 import { schema } from './Schema';
 import { push } from 'svelte-spa-router';

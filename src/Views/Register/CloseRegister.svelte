@@ -1,8 +1,8 @@
 <script lang="ts">
 // Tauri
-import { invoke } from '@tauri-apps/api/tauri';
-import { dataDir, sep } from '@tauri-apps/api/path';
-import { writeBinaryFile } from '@tauri-apps/api/fs';
+import { invoke } from '@tauri-apps/api/core';
+import { dataDir, join } from '@tauri-apps/api/path';
+import { writeFile } from '@tauri-apps/plugin-fs';
 
 import dayjs from 'dayjs';
 import { push } from 'svelte-spa-router';
@@ -117,12 +117,11 @@ async function printNow() {
 
       try {
         if ($_app_settings.logo) {
-          let dirPath = await dataDir();
           ext = $_app_settings.logo.type.split('/').pop();
-          logo = dirPath + 'posapp' + sep + 'logo.' + ext;
+          logo = await join(await dataDir(), 'posapp', 'logo.' + ext);
           let contentBuffer = await readFileAsync($_app_settings.logo);
           contentBuffer = base64ToArrayBuffer(contentBuffer.toString().split(',').pop());
-          await writeBinaryFile(logo, contentBuffer);
+          await writeFile(logo, new Uint8Array(contentBuffer));
         }
       } catch (e) {}
 
@@ -213,7 +212,7 @@ async function printNow() {
     <button
       type="button"
       on:click="{() => printNow()}"
-      class="print:hidden bg-white dark:bg-dark-900 rounded-md text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:outline-none focus:ring-2 focus:ring-offset-0 focus:ring-primary-500">
+      class="print:hidden bg-white dark:bg-dark-900 rounded-md text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-500">
       <span class="sr-only">{$_('Print')}</span>
       <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 20 20" fill="currentColor">
         <path
@@ -341,7 +340,7 @@ async function printNow() {
                             class="input"
                             disabled="{register.status == 'Closed'}" />
                         {:else}
-                          <div class="px-2 py-1.5 bg-dark-100 dark:bg-dark-800 rounded text-dark-900 dark:text-white">
+                          <div class="px-2 py-1.5 bg-dark-100 dark:bg-dark-800 rounded-sm text-dark-900 dark:text-white">
                             {format_number(actualAmounts[total.method] || 0)}
                           </div>
                         {/if}
@@ -378,7 +377,7 @@ async function printNow() {
                 rows="3"
                 disabled="{loading}"
                 placeholder="{$_('Add any notes about this register closing')}"
-                class="w-full px-3 py-2 border border-dark-300 dark:border-dark-600 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-dark-800 dark:text-white resize-none"
+                class="w-full px-3 py-2 border border-dark-300 dark:border-dark-600 rounded-md focus:outline-hidden focus:ring-2 focus:ring-primary-500 dark:bg-dark-800 dark:text-white resize-none"
               ></textarea>
             </div>
           {:else if register.note}

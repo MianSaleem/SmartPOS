@@ -1,35 +1,28 @@
 use std::fs::File;
-use tauri::Manager;
 use std::io::prelude::*;
-use window_shadows::set_shadow;
+use std::path::PathBuf;
 use dotenv_parser::parse_dotenv;
+use tauri::{ Emitter, Manager, Runtime, WebviewUrl, WebviewWindowBuilder };
+
+/// `<app data dir>/com.posapp.posapp/app.config`, creating the parent directory if needed.
+pub fn app_config_path<R: Runtime>(app: &tauri::AppHandle<R>) -> PathBuf {
+  let mut path = app.path().app_data_dir().unwrap_or_default();
+  path.push("com.posapp.posapp");
+  if let Err(e) = std::fs::create_dir_all(&path) {
+    println!("Failed to create data directory {:?}", e);
+  }
+  path.push("app.config");
+  path
+}
 
 #[tauri::command]
 pub async fn save_config(data: String, app: tauri::AppHandle) {
-  let mut path = std::path::PathBuf::new();
-  path.push(app.path_resolver().app_data_dir().as_deref().unwrap());
-  path.push("com.posapp.posapp");
-  let res = std::fs::create_dir_all(&path);
-  match res {
-    Err(e) => println!("Failed to create config directory {:?}", e),
-    Ok(_) => {}
-  }
-  path.push("app.config");
-  // println!("path: {:?}", path);
-  std::fs::write(path, data).expect("Unable to write file");
+  std::fs::write(app_config_path(&app), data).expect("Unable to write file");
 }
 
 #[tauri::command]
 pub async fn get_config(app: tauri::AppHandle) -> String {
-  let mut path = std::path::PathBuf::new();
-  path.push(app.path_resolver().app_data_dir().as_deref().unwrap());
-  path.push("com.posapp.posapp");
-  let res = std::fs::create_dir_all(&path);
-  match res {
-    Err(e) => println!("Failed to create data directory {:?}", e),
-    Ok(_) => {}
-  }
-  path.push("app.config");
+  let path = app_config_path(&app);
 
   let lic = std::path::Path::new(&path).exists();
   if lic {
@@ -47,7 +40,7 @@ pub async fn order_updated(window: tauri::Window, data: String) {
   // let _w = window.get_window("customer_view").unwrap();
   // let _ = _w.emit("order_updated", data);
 
-  let w = window.get_window("customer_view");
+  let w = window.get_webview_window("customer_view");
   match w {
     None => {}
     _ => {
@@ -59,17 +52,13 @@ pub async fn order_updated(window: tauri::Window, data: String) {
 
 #[tauri::command]
 pub async fn close_app(window: tauri::Window) {
-  let c = window.get_window("customer_view");
-  match c {
-    None => {}
-    _ => {
-      let _c = c.unwrap();
-      _c.close().unwrap();
-    }
+  // destroy() rather than close(): in Tauri v2 close() re-emits close-requested to the frontend,
+  // whose handler calls this command again. exit() closes the main window and lets plugins
+  // (e.g. window-state) save on shutdown.
+  if let Some(customer_view) = window.get_webview_window("customer_view") {
+    let _ = customer_view.destroy();
   }
-  let _m = window.get_window("main").unwrap();
-  let _ = _m.close().unwrap();
-  std::process::exit(0);
+  window.app_handle().exit(0);
 }
 
 const DEFAULT_ENV: &str = "APP_DATABASE_MODE=\"local\"\nAPP_DATABASE_SYNC=\"0\"\nAPP_DATABASE_URL=\"\"\n";
@@ -79,7 +68,7 @@ const DEFAULT_ENV: &str = "APP_DATABASE_MODE=\"local\"\nAPP_DATABASE_SYNC=\"0\"\
 #[tauri::command]
 pub async fn get_env_vars() -> String {
   let mut config_path = std::path::PathBuf::new();
-  config_path.push(tauri::api::path::config_dir().unwrap());
+  config_path.push(dirs::config_dir().unwrap());
   config_path.push("posapp.env");
 
   let contents = std::fs::read_to_string(&config_path).unwrap_or_default();
@@ -97,25 +86,19 @@ pub async fn get_env_vars() -> String {
 
 #[tauri::command]
 pub async fn hide_cw_menu(window: tauri::Window) {
-  let _bill_window = window.get_window("customer_view").unwrap();
-
-  #[cfg(target_os = "windows")]
-  _bill_window.menu_handle().hide().unwrap();
-
+  // The customer view is created without a menu in Tauri v2, so only showing it is needed.
+  let _bill_window = window.get_webview_window("customer_view").unwrap();
   let _ = _bill_window.show().unwrap();
 }
 
 #[tauri::command]
 pub async fn open_bill(title: String, window: tauri::Window) {
-  if let Some(customer_view) = window.get_window("customer_view") {
-    #[cfg(target_os = "windows")]
-    customer_view.menu_handle().hide().unwrap();
-
+  if let Some(customer_view) = window.get_webview_window("customer_view") {
     customer_view.show().unwrap();
     customer_view.unminimize().unwrap();
   } else {
-    let bill_window = tauri::WindowBuilder
-      ::new(&window, "customer_view", tauri::WindowUrl::App("/#/?view=customer_view".into()))
+    WebviewWindowBuilder
+      ::new(&window, "customer_view", WebviewUrl::App("/#/?view=customer_view".into()))
       // .decorations(false)
       .title(title.to_string())
       .inner_size(400.0, 650.0)
@@ -125,22 +108,17 @@ pub async fn open_bill(title: String, window: tauri::Window) {
       .center()
       .build()
       .unwrap();
-
-    #[cfg(target_os = "windows")]
-    bill_window.menu_handle().hide().unwrap();
   }
 }
 
 #[tauri::command]
 pub async fn close_splashscreen(window: tauri::Window) {
-  if let Some(splashscreen) = window.get_window("splashscreen") {
+  if let Some(splashscreen) = window.get_webview_window("splashscreen") {
     splashscreen.close().unwrap();
   }
-  let w = window.get_window("main").unwrap();
+  // Tauri v2 draws native window shadows itself (including undecorated windows on Windows).
+  let w = window.get_webview_window("main").unwrap();
   w.show().unwrap();
-
-  #[cfg(any(windows, target_os = "macos"))]
-  set_shadow(&w, true).unwrap();
 }
 
 #[tauri::command]
@@ -156,7 +134,7 @@ pub async fn hide_window(window: tauri::Window) {
 #[tauri::command]
 pub async fn quit_window(window: tauri::Window) {
   window.close().unwrap();
-  std::process::exit(0);
+  window.app_handle().exit(0);
 }
 
 #[tauri::command]

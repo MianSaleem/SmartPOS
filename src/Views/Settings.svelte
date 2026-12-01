@@ -1,22 +1,21 @@
 <script lang="ts">
 //Tauri
-import { invoke } from '@tauri-apps/api/tauri';
+import { invoke, isTauri } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
-import { relaunch } from '@tauri-apps/api/process';
-import { isPermissionGranted, requestPermission, sendNotification } from '@tauri-apps/api/notification';
+import { relaunch } from '@tauri-apps/plugin-process';
+import { isPermissionGranted, requestPermission, sendNotification } from '@tauri-apps/plugin-notification';
 
 import { parse } from 'qs';
 import { fly } from 'svelte/transition';
 import { validate } from 'class-validator';
 import { onMount, onDestroy, tick } from 'svelte';
-import { location, push, replace } from 'svelte-spa-router';
+import { location, push, replace } from '@helpers/router';
 
 import { _tax } from '@stores/Tax';
 import { _db } from '@stores/Setup';
 import Modal from '@shared/Modal.svelte';
 import { Setting } from '@models/Setting';
 import { AppUser } from '@stores/AppUser';
-import { _state } from '@stores/AppState';
 import Select from '@shared/Select.svelte';
 import { _settings } from '@stores/AppData';
 import Confirm from '@shared/Confirm.svelte';
@@ -86,7 +85,7 @@ onMount(async () => {
     settings.payment_methods.push('');
   }
 
-  if (window.__TAURI_IPC__ && !$location.includes('/customer_view')) {
+  if (isTauri() && !$location.includes('/customer_view')) {
     // Tauri
     listen('get_token', async res => {
       if (res.payload[0].includes('code=')) {
@@ -310,11 +309,6 @@ async function handleSubmit() {
       } else {
         document.documentElement.classList.remove('dark');
       }
-      let short_name = app_settings?.company.split(' ');
-      short_name = short_name
-        ? short_name[0].charAt(0) + (short_name[1] ? short_name[1].charAt(0) : '') + (short_name[2] ? short_name[2].charAt(0) : '')
-        : '';
-      _state.update(s => ({ ...s, short_name }));
       document.documentElement.dir = app_settings.rtl ? 'rtl' : 'ltr';
       notifications.success($_('Success!'), $_('Settings has been saved.'));
       await invoke('save_config', { data: JSON.stringify(settings) });
@@ -358,7 +352,7 @@ async function handleSubmit() {
         <button
           type="button"
           on:click="{authDriveApp}"
-          class="flex items-center gap-2 rounded-md text-dark-400 hover:text-dark-500 hover:bg-dark-100 dark:hover:bg-dark-700 dark:hover:text-dark-300 focus:outline-none focus:ring-2 focus:ring-offset-0 focus:ring-indigo-500 px-2 md:px-4 py-2">
+          class="flex items-center gap-2 rounded-md text-dark-400 hover:text-dark-500 hover:bg-dark-100 dark:hover:bg-dark-700 dark:hover:text-dark-300 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-indigo-500 px-2 md:px-4 py-2">
           <span class="sr-only">{$_('Enable Google Drive')}</span>
 
           <svg class="h-5 w-5" viewBox="0 0 94 94" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -387,7 +381,7 @@ async function handleSubmit() {
         <button
           type="button"
           on:click="{authDriveApp}"
-          class="flex items-center gap-2 rounded-md text-dark-400 hover:text-dark-500 hover:bg-dark-100 dark:hover:bg-dark-700 dark:hover:text-dark-300 focus:outline-none focus:ring-2 focus:ring-offset-0 focus:ring-indigo-500 px-2 md:px-4 py-2">
+          class="flex items-center gap-2 rounded-md text-dark-400 hover:text-dark-500 hover:bg-dark-100 dark:hover:bg-dark-700 dark:hover:text-dark-300 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-indigo-500 px-2 md:px-4 py-2">
           <span class="sr-only">{$_('Enable Google Drive')}</span>
 
           <svg class="h-5 w-5" viewBox="0 0 94 94" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -418,7 +412,7 @@ async function handleSubmit() {
           <button
             type="button"
             on:click="{() => (showModeMenu = !showModeMenu)}"
-            class="text-dark-500 dark:text-dark-400 hover:bg-dark-100 dark:hover:bg-dark-700 focus:outline-none dark:focus:ring-dark-700 rounded-lg text-sm p-2.5 {showModeMenu
+            class="text-dark-500 dark:text-dark-400 hover:bg-dark-100 dark:hover:bg-dark-700 focus:outline-hidden dark:focus:ring-dark-700 rounded-lg text-sm p-2.5 {showModeMenu
               ? 'bg-dark-100 dark:bg-dark-700'
               : ''}">
             {#if dark}
@@ -438,7 +432,7 @@ async function handleSubmit() {
         {#if showModeMenu}
           <div
             transition:fly|global="{{ y: 20, duration: 200 }}"
-            class="ltr:origin-top-right rtl:origin-top-left absolute ltr:right-0 rtl:left-0 mt-2 w-40 rounded-md shadow-lg ring-1 ring-dark-200 dark:ring-dark-800 bg-white dark:bg-dark-700 focus:outline-none"
+            class="ltr:origin-top-right rtl:origin-top-left absolute ltr:right-0 rtl:left-0 mt-2 w-40 rounded-md shadow-lg ring-1 ring-dark-200 dark:ring-dark-800 bg-white dark:bg-dark-700 focus:outline-hidden"
             role="menu"
             aria-orientation="vertical"
             aria-labelledby="menu-button"
@@ -447,7 +441,7 @@ async function handleSubmit() {
               <button
                 type="button"
                 on:click="{() => toggleMode('light')}"
-                class="focus:outline-none focus:ring-0 text-dark-700 px-4 py-2 w-full text-sm flex items-center gap-3 hover:bg-dark-100 dark:text-dark-200 dark:hover:bg-dark-800 {theme ==
+                class="focus:outline-hidden focus:ring-0 text-dark-700 px-4 py-2 w-full text-sm flex items-center gap-3 hover:bg-dark-100 dark:text-dark-200 dark:hover:bg-dark-800 {theme ==
                 'light'
                   ? 'bg-dark-100 dark:bg-dark-800'
                   : ''}"
@@ -469,7 +463,7 @@ async function handleSubmit() {
               <button
                 type="button"
                 on:click="{() => toggleMode('dark')}"
-                class="focus:outline-none focus:ring-0 text-dark-700 px-4 py-2 w-full text-sm flex items-center gap-3 hover:bg-dark-100 dark:text-dark-200 dark:hover:bg-dark-800 {theme ==
+                class="focus:outline-hidden focus:ring-0 text-dark-700 px-4 py-2 w-full text-sm flex items-center gap-3 hover:bg-dark-100 dark:text-dark-200 dark:hover:bg-dark-800 {theme ==
                 'dark'
                   ? 'bg-dark-100 dark:bg-dark-800'
                   : ''}"
@@ -483,7 +477,7 @@ async function handleSubmit() {
               <button
                 type="button"
                 on:click="{() => toggleMode('system')}"
-                class="focus:outline-none focus:ring-0 text-dark-700 px-4 py-2 w-full text-sm flex items-center gap-3 hover:bg-dark-100 dark:text-dark-200 dark:hover:bg-dark-800 {theme ==
+                class="focus:outline-hidden focus:ring-0 text-dark-700 px-4 py-2 w-full text-sm flex items-center gap-3 hover:bg-dark-100 dark:text-dark-200 dark:hover:bg-dark-800 {theme ==
                 'system'
                   ? 'bg-dark-100 dark:bg-dark-800'
                   : ''}"
@@ -506,7 +500,7 @@ async function handleSubmit() {
         <button
           type="button"
           on:click|preventDefault="{() => askNotificationPermission()}"
-          class="order-0 inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 sm:order-1 sm:ml-3">
+          class="order-0 inline-flex items-center px-4 py-2 border border-transparent shadow-xs text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 sm:order-1 sm:ml-3">
           {$_('Enable Notifications')}
         </button>
       {/if}
@@ -576,7 +570,7 @@ async function handleSubmit() {
                   <button
                     type="button"
                     on:click="{() => document.getElementById('photo').click()}"
-                    class="ltr:ml-5 rtl:mr-5 bg-white dark:bg-dark-700 py-2 px-3 border border-dark-300 dark:border-transparent rounded-md shadow-sm text-sm leading-4 font-medium text-dark-700 dark:text-dark-300 hover:bg-dark-50 dark:hover:bg-dark-600 focus:outline-none focus:ring-2 focus:ring-offset-0 focus:ring-indigo-500">
+                    class="ltr:ml-5 rtl:mr-5 bg-white dark:bg-dark-700 py-2 px-3 border border-dark-300 dark:border-transparent rounded-md shadow-xs text-sm leading-4 font-medium text-dark-700 dark:text-dark-300 hover:bg-dark-50 dark:hover:bg-dark-600 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-indigo-500">
                     {$_('Change')}
                   </button>
                 </div>
@@ -1172,14 +1166,14 @@ async function handleSubmit() {
                       alt="A4 Header"
                       id="header_image_src"
                       style="width: 756px; height: 151px;"
-                      class="rounded border dark:border-dark-700" />
+                      class="rounded-sm border dark:border-dark-700" />
                   </span>
                 {:else if settings.header_image}
                   <span class="header_image rounded-md overflow-hidden flex items-center">
                     <img
                       alt="A4 Header"
                       style="width: 756px; height: 151px;"
-                      class="rounded border dark:border-dark-700"
+                      class="rounded-sm border dark:border-dark-700"
                       src="{URL.createObjectURL(settings.header_image)}" />
                   </span>
                 {/if}
@@ -1206,7 +1200,7 @@ async function handleSubmit() {
                   <button
                     type="button"
                     on:click="{() => document.getElementById('header_image').click()}"
-                    class="bg-white dark:bg-dark-700 py-2 px-3 border border-dark-300 dark:border-transparent rounded-md shadow-sm text-sm leading-4 font-medium text-dark-700 dark:text-dark-300 hover:bg-dark-50 dark:hover:bg-dark-600 focus:outline-none focus:ring-2 focus:ring-offset-0 focus:ring-indigo-500 {!header_image &&
+                    class="bg-white dark:bg-dark-700 py-2 px-3 border border-dark-300 dark:border-transparent rounded-md shadow-xs text-sm leading-4 font-medium text-dark-700 dark:text-dark-300 hover:bg-dark-50 dark:hover:bg-dark-600 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-indigo-500 {!header_image &&
                     !settings.header_image
                       ? 'ltr:ml-5 rtl:mr-5'
                       : 'mt-4'}">
@@ -1217,7 +1211,7 @@ async function handleSubmit() {
                       <button
                         type="button"
                         on:click="{() => confirmThis(() => removeAttachment('header_image'))}"
-                        class="bg-error-600 py-2 px-3 border border-transparent rounded-md shadow-sm text-sm leading-4 font-medium text-error-50 hover:bg-error-550 dark:hover:bg-error-600 focus:outline-none focus:ring-2 focus:ring-offset-0 focus:ring-indigo-500 ltr:ml-5 rtl:mr-5 {!header_image &&
+                        class="bg-error-600 py-2 px-3 border border-transparent rounded-md shadow-xs text-sm leading-4 font-medium text-error-50 hover:bg-error-550 dark:hover:bg-error-600 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-indigo-500 ltr:ml-5 rtl:mr-5 {!header_image &&
                         !settings.header_image
                           ? ''
                           : 'mt-4'}">
@@ -1378,7 +1372,7 @@ async function handleSubmit() {
     <button
       type="button"
       on:click="{connectDrive}"
-      class="mt-4 w-full flex justify-center rounded-md border border-transparent shadow-sm print:shadow-none px-4 py-2 bg-primary-600 font-bold text-white hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-0 focus:ring-primary-300 text-sm">
+      class="mt-4 w-full flex justify-center rounded-md border border-transparent shadow-xs print:shadow-none px-4 py-2 bg-primary-600 font-bold text-white hover:bg-primary-700 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-300 text-sm">
       {$_('Connect Google Drive')}
     </button>
   </Modal>
@@ -1410,7 +1404,7 @@ async function handleSubmit() {
         type="button"
         disabled="{checking_code}"
         on:click="{checkDriveAuthCode}"
-        class="mt-4 w-full flex justify-center rounded-md border border-transparent shadow-sm print:shadow-none px-4 py-2 bg-primary-600 font-bold text-white hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-0 focus:ring-primary-300 text-sm">
+        class="mt-4 w-full flex justify-center rounded-md border border-transparent shadow-xs print:shadow-none px-4 py-2 bg-primary-600 font-bold text-white hover:bg-primary-700 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-300 text-sm">
         {$_('Submit')}
         {#if checking_code}
           <Loading imageOnly size="absolute top-0 my-2 ltr: right-2 rtl:left-2 ltr:ml-4 rtl:mr-4  w-5 h-5" />

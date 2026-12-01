@@ -69,7 +69,7 @@ export let themes = {
               <div class="ltr:ml-4 rtl:mr-4 shrink-0 flex">
                 <button
                   on:click="{() => notifications.hide(notification.id)}"
-                  class="rounded-md inline-flex text-dark-400 hover:text-dark-500 dark:text-dark-300 dark:hover:text-dark-100 focus:outline-none focus:ring-2 focus:ring-offset-0 focus:ring-primary-500">
+                  class="rounded-md inline-flex text-dark-400 hover:text-dark-500 dark:text-dark-300 dark:hover:text-dark-100 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-500">
                   <span class="sr-only">{$_('Close')}</span>
                   <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                     <path

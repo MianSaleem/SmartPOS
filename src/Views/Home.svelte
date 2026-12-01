@@ -104,7 +104,7 @@ onMount(async () => {
       years[years.length] = Number(years[years.length - 1]) + 1;
     }
   }
-  if (document.documentElement.className == 'dark') {
+  if (document.documentElement.classList.contains('dark')) {
     acolors.reverse();
     scolors.reverse();
     pcolors.reverse();
@@ -231,7 +231,7 @@ async function changeYear(y: any) {
     {:else}
       <h2 class="flex items-center justify-between text-xs font-medium uppercase tracking-wide">
         {month.format('MMMM YYYY')}
-        <button type="button" class="focus:outline-none focus:ring-0" on:click="{() => (selectMonth = true)}"> {$_('Change')} </button>
+        <button type="button" class="focus:outline-hidden focus:ring-0" on:click="{() => (selectMonth = true)}"> {$_('Change')} </button>
       </h2>
       <ul class="grid grid-cols-1 gap-4 sm:gap-6 sm:grid-cols-2 lg:grid-cols-4 my-3">
         <li class="relative col-span-1 flex rounded-md">
@@ -273,7 +273,7 @@ async function changeYear(y: any) {
         <h2 class="text-xs font-medium uppercase tracking-wide">
           <div class="flex items-center justify-between">
             {year.format('YYYY')}
-            <button type="button" class="focus:outline-none focus:ring-0" on:click="{() => (selectYear = true)}"> Change </button>
+            <button type="button" class="focus:outline-hidden focus:ring-0" on:click="{() => (selectYear = true)}"> Change </button>
           </div>
         </h2>
         <ul class="grid grid-cols-1 gap-4 sm:gap-6 sm:grid-cols-2 lg:grid-cols-4 my-3">
@@ -308,7 +308,7 @@ async function changeYear(y: any) {
           </li>
         </ul>
         <h2 class="mt-8 text-xs text-center font-medium uppercase tracking-wide">
-          {$_('Sales')} (<button type="button" class="focus:outline-none focus:ring-0" on:click="{() => (selectYear = true)}">
+          {$_('Sales')} (<button type="button" class="focus:outline-hidden focus:ring-0" on:click="{() => (selectYear = true)}">
             {year.format('YYYY')}
           </button>)
         </h2>
@@ -332,7 +332,7 @@ async function changeYear(y: any) {
 
         <div class="mt-6">
           <h2 class="text-xs text-center font-medium uppercase tracking-wide">
-            {$_('Purchases')} (<button type="button" class="focus:outline-none focus:ring-0" on:click="{() => (selectYear = true)}">
+            {$_('Purchases')} (<button type="button" class="focus:outline-hidden focus:ring-0" on:click="{() => (selectYear = true)}">
               {year.format('YYYY')}
             </button>)
           </h2>
@@ -368,7 +368,7 @@ async function changeYear(y: any) {
 
         <div class="mt-6">
           <h2 class="text-xs text-center font-medium uppercase tracking-wide">
-            {$_('Expenses')} (<button type="button" class="focus:outline-none focus:ring-0" on:click="{() => (selectYear = true)}">
+            {$_('Expenses')} (<button type="button" class="focus:outline-hidden focus:ring-0" on:click="{() => (selectYear = true)}">
               {year.format('YYYY')}
             </button>)
           </h2>
@@ -390,7 +390,7 @@ async function changeYear(y: any) {
 
         <div class="mt-6">
           <h2 class="text-xs text-center font-medium uppercase tracking-wide">
-            {$_('Payments')} (<button type="button" class="focus:outline-none focus:ring-0" on:click="{() => (selectYear = true)}">
+            {$_('Payments')} (<button type="button" class="focus:outline-hidden focus:ring-0" on:click="{() => (selectYear = true)}">
               {year.format('YYYY')}
             </button>)
           </h2>

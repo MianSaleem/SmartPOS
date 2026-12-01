@@ -111,7 +111,7 @@ function getStatusColor(status) {
       <!-- {#if $_open_register}
         <div class="mt-4 bg-green-50 dark:bg-green-900/20 border-l-4 border-green-400 p-4">
           <div class="flex">
-            <div class="flex-shrink-0">
+            <div class="shrink-0">
               <svg class="h-5 w-5 text-green-400" fill="currentColor" viewBox="0 0 20 20">
                 <path
                   fill-rule="evenodd"
@@ -134,7 +134,7 @@ function getStatusColor(status) {
       <button
         type="button"
         on:click="{() => print()}"
-        class="rounded-md text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:outline-none focus:ring-2 focus:ring-offset-0 focus:ring-primary-500 p-2">
+        class="rounded-md text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-500 p-2">
         <span class="sr-only">{$_('Print')}</span>
         <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 20 20" fill="currentColor">
           <path
@@ -148,7 +148,7 @@ function getStatusColor(status) {
           {#if $_open_register}
             <button
               on:click="{() => handleCloseRegister($_open_register)}"
-              class="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500">
+              class="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-xs text-sm font-medium text-white bg-red-600 hover:bg-red-700 focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-red-500">
               <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
               </svg>
@@ -157,7 +157,7 @@ function getStatusColor(status) {
           {:else}
             <button
               on:click="{handleOpenRegister}"
-              class="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500">
+              class="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-xs text-sm font-medium text-white bg-primary-600 hover:bg-primary-700 focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-primary-500">
               <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
               </svg>
@@ -166,7 +166,7 @@ function getStatusColor(status) {
           {/if}
         {/if} -->
         {#if showFilters}
-          <div class="mb-6 bg-white dark:bg-dark-800 shadow rounded-lg p-4">
+          <div class="mb-6 bg-white dark:bg-dark-800 shadow-sm rounded-lg p-4">
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
                 <label for="dateFrom" class="block text-sm font-medium text-dark-700 dark:text-dark-300 mb-1">
@@ -177,7 +177,7 @@ function getStatusColor(status) {
                   type="date"
                   bind:value="{dateFrom}"
                   on:change="{filterRegisters}"
-                  class="w-full px-3 py-2 border border-dark-300 dark:border-dark-600 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-dark-700 dark:text-white" />
+                  class="w-full px-3 py-2 border border-dark-300 dark:border-dark-600 rounded-md focus:outline-hidden focus:ring-2 focus:ring-primary-500 dark:bg-dark-700 dark:text-white" />
               </div>
               <div>
                 <label for="dateTo" class="block text-sm font-medium text-dark-700 dark:text-dark-300 mb-1">
@@ -188,12 +188,12 @@ function getStatusColor(status) {
                   type="date"
                   bind:value="{dateTo}"
                   on:change="{filterRegisters}"
-                  class="w-full px-3 py-2 border border-dark-300 dark:border-dark-600 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-dark-700 dark:text-white" />
+                  class="w-full px-3 py-2 border border-dark-300 dark:border-dark-600 rounded-md focus:outline-hidden focus:ring-2 focus:ring-primary-500 dark:bg-dark-700 dark:text-white" />
               </div>
               <div class="flex items-end">
                 <button
                   on:click="{filterRegisters}"
-                  class="w-full px-4 py-2 bg-primary-600 text-white rounded-md hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500">
+                  class="w-full px-4 py-2 bg-primary-600 text-white rounded-md hover:bg-primary-700 focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-primary-500">
                   {$_('Filter')}
                 </button>
               </div>

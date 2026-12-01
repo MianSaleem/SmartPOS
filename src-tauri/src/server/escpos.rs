@@ -1,8 +1,6 @@
-extern crate base64;
 extern crate byteorder;
 extern crate encoding;
 extern crate image;
-extern crate image_base64;
 
 #[cfg(feature = "qrcode_builder")]
 extern crate qrcode;
@@ -70,7 +68,7 @@ pub async fn print(json: &JsonValue) -> io::Result<()> {
   } else {
     // Save to file
     let mut file_path = std::path::PathBuf::new();
-    file_path.push(tauri::api::path::data_dir().unwrap());
+    file_path.push(dirs::data_dir().unwrap());
     file_path.push("PosApp");
     file_path.push("Prints");
     let res = std::fs::create_dir_all(&file_path);
