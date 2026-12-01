@@ -239,6 +239,10 @@ fn main() {
         .inner_size(1024.0, 650.0)
         .min_inner_size(400.0, 650.0);
 
+      // Floating (auto-hiding) scrollbars on Windows; must match the customer view window (cmd::open_bill).
+      #[cfg(windows)]
+      let builder = builder.scroll_bar_style(cmd::SCROLL_BAR_STYLE);
+
       // macOS menus are app-wide; elsewhere the menu belongs to the main window only.
       #[cfg(target_os = "macos")]
       let builder = {

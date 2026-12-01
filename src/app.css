@@ -109,6 +109,8 @@ body,
 }
 .dark {
   @apply bg-dark-800;
+  /* Lets native controls, including macOS/Windows scrollbars, draw their dark variants. */
+  color-scheme: dark;
 }
 .sdt-calendar-colors {
   --sdt-primary: var(--color-primary-600);
@@ -155,28 +157,29 @@ body,
 }
 
 /*
-  One scrollbar style for the whole app (sidebar included):
-  8px on large screens (lg, 1024px+), 4px on tablets and mobiles.
-  Kept always visible: a styled scrollbar reserves its width even when the thumb is transparent,
-  so hiding it would only leave an empty gutter.
+  Scrollbars. macOS and Windows get the system's own (`native-scrollbars`, set in src/main.ts):
+  they float over the content and auto-hide (macOS: per System Settings; Windows: WebView2 Fluent
+  overlay scrollbars, enabled in src-tauri). Any ::-webkit-scrollbar styling would turn those
+  back into fixed, space-taking scrollbars, so the custom style below is only for other platforms
+  (Linux, browsers): 8px on large screens (lg, 1024px+), 4px on tablets and mobiles.
 */
-::-webkit-scrollbar {
+:root:not(.native-scrollbars) ::-webkit-scrollbar {
   @apply h-1 w-1 lg:h-2 lg:w-2;
 }
-::-webkit-scrollbar-track,
-::-webkit-scrollbar-corner {
+:root:not(.native-scrollbars) ::-webkit-scrollbar-track,
+:root:not(.native-scrollbars) ::-webkit-scrollbar-corner {
   @apply bg-transparent;
 }
-::-webkit-scrollbar-thumb {
+:root:not(.native-scrollbars) ::-webkit-scrollbar-thumb {
   @apply bg-dark-300/80 rounded-full;
 }
-::-webkit-scrollbar-thumb:hover {
+:root:not(.native-scrollbars) ::-webkit-scrollbar-thumb:hover {
   @apply bg-dark-400;
 }
-.dark ::-webkit-scrollbar-thumb {
+:root.dark:not(.native-scrollbars) ::-webkit-scrollbar-thumb {
   @apply bg-dark-600;
 }
-.dark ::-webkit-scrollbar-thumb:hover {
+:root.dark:not(.native-scrollbars) ::-webkit-scrollbar-thumb:hover {
   @apply bg-dark-500;
 }
 

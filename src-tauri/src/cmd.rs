@@ -97,7 +97,7 @@ pub async fn open_bill(title: String, window: tauri::Window) {
     customer_view.show().unwrap();
     customer_view.unminimize().unwrap();
   } else {
-    WebviewWindowBuilder
+    let builder = WebviewWindowBuilder
       ::new(&window, "customer_view", WebviewUrl::App("/#/?view=customer_view".into()))
       // .decorations(false)
       .title(title.to_string())
@@ -105,11 +105,18 @@ pub async fn open_bill(title: String, window: tauri::Window) {
       .min_inner_size(400.0, 650.0)
       .skip_taskbar(true)
       .always_on_top(true)
-      .center()
-      .build()
-      .unwrap();
+      .center();
+    #[cfg(windows)]
+    let builder = builder.scroll_bar_style(SCROLL_BAR_STYLE);
+    builder.build().unwrap();
   }
 }
+
+/// WebView2 scrollbar style for every window. Fluent overlay scrollbars float over the content and
+/// auto-hide (WebView2 Runtime 125+; older runtimes keep the classic ones). WebView2 requires all
+/// windows sharing a data directory to use the same value, so main.rs and open_bill both use this.
+#[cfg(windows)]
+pub const SCROLL_BAR_STYLE: tauri::webview::ScrollBarStyle = tauri::webview::ScrollBarStyle::FluentOverlay;
 
 #[tauri::command]
 pub async fn close_splashscreen(window: tauri::Window) {
