@@ -1,0 +1,147 @@
+<script lang="ts">
+import { parse } from 'qs';
+import { onMount } from 'svelte';
+import { fly } from 'svelte/transition';
+import { link, push, location, querystring, replace } from 'svelte-spa-router';
+
+import { _ } from '@app/i18n';
+import Show from './Show.svelte';
+import Modal from '@shared/Modal.svelte';
+import { AppUser } from '@stores/AppUser';
+import { Product } from '@models/Product';
+import { _state } from '@stores/AppState';
+import FormModal from './FormModal.svelte';
+import { _product } from '@stores/Product';
+import Loading from '@shared/Loading.svelte';
+import Pagination from '@shared/Pagination.svelte';
+import { notifications } from '@stores/Notifications';
+import { _product_trail } from '@stores/ProductTrail';
+import { format_datetime, format_quantity } from '@helpers/helpers';
+
+let page = 1;
+let alerts = false;
+let loading = true;
+// let urlCreator = URL;
+export let params = {};
+let product: Product = new Product();
+let data = { total_rows: 0, offset: 0, rows: [] };
+
+onMount(async () => {
+  product = await _product.$get(params.id);
+  await getProductTrails();
+  // urlCreator = window.URL || window.webkitURL;
+  // let low = await _product.$getLowStock(true);
+});
+
+function changePage(p) {
+  page = Number(p.detail);
+  getProductTrails();
+}
+
+async function getProductTrails() {
+  loading = true;
+  data = await _product_trail.$list(params.id, page);
+  loading = false;
+  if (document.getElementById('listings')) {
+    document.getElementById('listings').scrollTo({ top: 0, left: 0, behavior: 'smooth' });
+  }
+}
+
+function print() {
+  window.print();
+}
+</script>
+
+<svelte:head>
+  <title>{alerts ? $_('Low Stock') : $_('Products')} - {window.app_title}</title>
+</svelte:head>
+
+<div in:fly|global="{{ duration: 200, y: 25, delay: 100 }}" out:fly|global="{{ duration: 100, y: 25 }}" class="page" id="page">
+  <div class="border-b border-dark-200 dark:border-dark-700 px-4 py-2 flex items-center justify-between sm:px-6">
+    <div class="flex-1 min-w-0">
+      <h1 class="text-lg font-medium leading-6 sm:truncate flex items-center">
+        {$_('Product Trails')} ({product.name} - {product.code})
+      </h1>
+    </div>
+    <div class="flex ltr:ml-4 rtl:mr-4 print:hidden print:dark:hidden">
+      <button
+        type="button"
+        on:click="{() => print()}"
+        class="rounded-md text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:outline-none focus:ring-2 focus:ring-offset-0 focus:ring-primary-500 p-2">
+        <span class="sr-only">{$_('Print')}</span>
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 20 20" fill="currentColor">
+          <path
+            fill-rule="evenodd"
+            d="M5 4v3H4a2 2 0 00-2 2v3a2 2 0 002 2h1v2a2 2 0 002 2h6a2 2 0 002-2v-2h1a2 2 0 002-2V9a2 2 0 00-2-2h-1V4a2 2 0 00-2-2H7a2 2 0 00-2 2zm8 0H7v3h6V4zm0 8H7v4h6v-4z"
+            clip-rule="evenodd"></path>
+        </svg>
+      </button>
+      <a use:link href="/products" class="order-0 btn-default sm:order-1 ltr:sm:ml-3 rtl:sm:mr-3"> {$_('List Products')} </a>
+    </div>
+  </div>
+
+  <div id="listings" class="flex-1 overflow-x-auto">
+    {#if loading}
+      <Loading height="h-96" />
+    {:else}
+      <div class="align-middle inline-block min-w-full border-b border-dark-200 dark:border-dark-700">
+        <table class="min-w-full">
+          <thead class="relative z-20">
+            <tr class="">
+              <th
+                class="w-56 px-6 py-3 border-b border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 print:dark:bg-white ltr:text-left rtl:text-right text-xs font-medium uppercase tracking-wider">
+                {$_('Date')}
+              </th>
+              <th
+                class="w-36 px-6 py-3 border-b border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 print:dark:bg-white ltr:text-left rtl:text-right text-xs font-medium uppercase tracking-wider">
+                {$_('Model')} ({$_('Action')})
+              </th>
+              <th
+                class="w-36 px-6 py-3 border-b border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 print:dark:bg-white ltr:text-right rtl:text-left text-xs font-medium uppercase tracking-wider">
+                {$_('In')}
+              </th>
+              <th
+                class="w-36 px-6 py-3 border-b border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 print:dark:bg-white ltr:text-right rtl:text-left text-xs font-medium uppercase tracking-wider">
+                {$_('Out')}
+              </th>
+            </tr>
+          </thead>
+          <tbody class="bg-white dark:bg-dark-800 print:dark:bg-white divide-y divide-dark-100 dark:divide-dark-700">
+            {#if data.rows && data.rows.length}
+              {#each data.rows as row}
+                <tr>
+                  <td class="px-6 py-3 max-w-xs whitespace-nowrap text-sm">
+                    <div class="flex items-center gap-2">
+                      {format_datetime(row.doc.data.created_at) || ''}
+                    </div>
+                  </td>
+                  <td class="px-6 py-3 text-sm capitalize">
+                    {row.doc.data.model}
+                    ({row.doc.data.action})
+                  </td>
+                  <td class="px-6 py-3 text-sm text-right">
+                    <strong>{format_quantity(row.doc.data.credit) || ''}</strong>
+                  </td>
+                  <td class="px-6 py-3 text-sm text-right">
+                    <!-- <div class="flex items-center justify-between">
+                      {row.doc.data.type}:
+                      <strong>{format_quantity(row.doc.data.quantity) || ''}</strong>
+                    </div> -->
+                    <strong>{format_quantity(row.doc.data.debit) || ''}</strong>
+                  </td>
+                </tr>
+              {/each}
+            {:else}
+              <tr>
+                <td colspan="100" class="px-6 py-3 whitespace-nowrap text-sm">
+                  {$_('No data to display')}
+                </td>
+              </tr>
+            {/if}
+          </tbody>
+        </table>
+      </div>
+    {/if}
+  </div>
+  <Pagination total="{data.total_rows}" page="{page}" on:change="{changePage}" />
+</div>

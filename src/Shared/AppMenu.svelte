@@ -1,0 +1,385 @@
+<script>
+// Tauri
+import { invoke } from '@tauri-apps/api/tauri';
+import { getVersion } from '@tauri-apps/api/app';
+import { exit, relaunch } from '@tauri-apps/api/process';
+import { checkUpdate, installUpdate } from '@tauri-apps/api/updater';
+
+import { _ } from '@app/i18n';
+import { _db } from '@stores/Setup';
+import { onMount } from 'svelte';
+import Modal from '@shared/Modal.svelte';
+import { AppUser } from '@stores/AppUser';
+import { scale } from 'svelte/transition';
+import Confirm from '@shared/Confirm.svelte';
+import { shortcut } from '@helpers/shortcut';
+import { _state, _win } from '@stores/AppState';
+import { push, location } from 'svelte-spa-router';
+import { notifications } from '@stores/Notifications';
+import { clickOutside } from '@helpers/clickOutside.ts';
+import { openLogs, openBackups, openNative, backupDatabase } from '@helpers/helpers';
+
+let version = null;
+let confirm = false;
+let updateData = {};
+let showMenu = false;
+let showHidden = false;
+let confirmUpdate = false;
+let items = [
+  {
+    name: 'Dashboard',
+    href: '/',
+    key: 'Alt+I',
+    shortcut: { alt: true, code: 'KeyD' },
+    icon: '<svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 ltr:mr-3 rtl:ml-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" /></svg>',
+  },
+  {
+    name: 'POS Sale',
+    href: '/pos',
+    key: 'Alt+P',
+    shortcut: { alt: true, code: 'KeyP' },
+    icon: '<svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 ltr:mr-3 rtl:ml-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" /></svg>',
+  },
+  {
+    name: 'Settings',
+    href: '/settings',
+    key: 'Alt+S',
+    shortcut: { alt: true, code: 'KeyS' },
+    icon: '<svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 ltr:mr-3 rtl:ml-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>',
+  },
+];
+
+let actions = [
+  {
+    name: 'Backup',
+    action: backup,
+    icon: '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="h-4 w-4 ltr:mr-3 rtl:ml-3"><path stroke-linecap="round" stroke-linejoin="round" d="M11.35 3.836c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 00.75-.75 2.25 2.25 0 00-.1-.664m-5.8 0A2.251 2.251 0 0113.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m8.9-4.414c.376.023.75.05 1.124.08 1.131.094 1.976 1.057 1.976 2.192V16.5A2.25 2.25 0 0118 18.75h-2.25m-7.5-10.5H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V18.75m-7.5-10.5h6.375c.621 0 1.125.504 1.125 1.125v9.375m-8.25-3l1.5 1.5 3-3.75" /></svg>',
+  },
+  {
+    name: 'Restore',
+    action: restore,
+    icon: '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="h-4 w-4 ltr:mr-3 rtl:ml-3"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 002.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 00-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 00.75-.75 2.25 2.25 0 00-.1-.664m-5.8 0A2.251 2.251 0 0113.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25zM6.75 12h.008v.008H6.75V12zm0 3h.008v.008H6.75V15zm0 3h.008v.008H6.75V18z" /></svg>',
+  },
+];
+
+onMount(async () => {
+  version = await getVersion();
+});
+
+function goto(page) {
+  showMenu = false;
+  push(page);
+}
+
+
+function showAbout() {
+  _state.update(s => ({ ...s, about: true }));
+  showMenu = false;
+}
+
+async function backup() {
+  showMenu = false;
+  let { done, filePath } = await backupDatabase();
+  if (done) {
+    notifications.success($_('Success!'), $_('Backup has been saved.') + ' (' + filePath + ')');
+  }
+}
+
+async function restore() {
+  showMenu = false;
+  _state.update(s => ({ ...s, restore: true }));
+}
+
+async function openBackupsNow() {
+  showMenu = false;
+  await openBackups();
+}
+
+async function openLogsNow() {
+  showMenu = false;
+  await openLogs();
+}
+
+async function checkUpdateNow() {
+  showMenu = false;
+  if (updateData.new) {
+    confirmUpdate = true;
+  } else if (updateData.current) {
+    notifications.info('You are using the latest version.');
+    return true;
+  }
+  const update = await checkUpdate()
+    .then(res => res)
+    .catch(error => notifications.error('Error!', error.toString()));
+  if (update && update.shouldUpdate) {
+    updateData.current = await getVersion();
+    updateData.new = { ...update.manifest };
+    confirmUpdate = true;
+  } else if (update) {
+    notifications.info('You are using the latest version.');
+  }
+}
+
+async function installUpdateNow() {
+  confirmUpdate = false;
+  notifications.info('Downloading the latest version & update will start once download completed.');
+  await installUpdate();
+  await relaunch();
+}
+
+async function close() {
+  await backupDatabase(true, 'close');
+  await invoke('close_app');
+}
+
+async function resetData() {
+  await _db.destroy();
+  localStorage.removeItem('logged_user');
+  sessionStorage.removeItem('logged_user');
+  AppUser.update(() => null);
+  setTimeout(() => push('/login'), 100);
+  setTimeout(() => window.location.reload(), 150);
+}
+
+async function keyDownEvent(e) {
+  // if (e.key == 'Alt' || e.keyCode == 'keyCode') {
+  if (e.altKey && e.shiftKey) {
+    showHidden = true;
+  }
+}
+
+async function keyUpEvent(e) {
+  // if (e.key == 'Alt' || e.keyCode == 'keyCode') {
+  if (e.altKey || e.shiftKey) {
+    showHidden = false;
+  }
+}
+</script>
+
+<svelte:window on:keydown="{keyDownEvent}" on:keyup="{keyUpEvent}" />
+
+<div
+  class="fixed {$_win.is_mac ? 'right-0' : 'left-0'} inline-block ltr:text-left rtl:text-right"
+  use:clickOutside
+  on:click_outside="{() => (showMenu = false)}">
+  <div class="relative z-10">
+    <button
+      type="button"
+      on:click="{() => (showMenu = !showMenu)}"
+      use:shortcut="{{ alt: true, code: 'KeyM' }}"
+      class="px-1 flex items-center text-black focus:outline-none focus:ring-0 hover:bg-dark-100 dark:hover:bg-black select-none {$_win.is_mac
+        ? 'h-7'
+        : 'h-8'}">
+      <span class="sr-only">{$_('App Menu')}</span>
+      <img src="/icon.png" alt="POS" class="max-w-8 {$_win.is_mac ? 'h-5' : 'h-6'} select-none focus:outline-none" />
+    </button>
+  </div>
+  {#if showMenu}
+    <!-- transition:fly|global={{ y: 20, duration: 200 }} -->
+    <div
+      class="w-full fixed top-8 bottom-0 left-0 right-0 bg-dark-500 bg-opacity-0 transition-opacity z-40"
+      on:click="{() => (showMenu = false)}">
+    </div>
+    <div
+      transition:scale|global="{{ duration: 200, delay: 0, opacity: 0, start: 0 }}"
+      class="z-50 absolute top-full mb-4 w-56 bg-white dark:bg-dark-900 focus:outline-none {$_win.is_mac
+        ? 'origin-top-right right-0 rounded-bl-lg'
+        : 'origin-top-left left-0 rounded-br-lg'}">
+      <div
+        class="overflow-hidden dark:border-dark-700 {$_win.is_mac
+          ? 'origin-top-right right-0 left-auto rounded-bl-lg border-b border-l'
+          : 'origin-top-left left-0 right-auto rounded-br-lg border-b border-r'}">
+        {#if $AppUser?.id}
+          {#each items as item}
+            <button
+              type="button"
+              use:shortcut="{item.shortcut}"
+              on:click="{() => goto(item.href)}"
+              class="w-full text-left flex items-center justify-between px-4 py-1.5 text-sm {$location == item.href
+                ? 'text-dark-700 dark:text-dark-300 bg-dark-100 dark:bg-dark-800 hover:bg-dark-100 dark:hover:bg-dark-800'
+                : 'text-dark-900 dark:text-dark-100 hover:bg-dark-100 dark:hover:bg-dark-800 hover:text-black'}">
+              <span class="flex items-center justify-start">
+                {@html item.icon}
+                {$_(item.name)}
+              </span>
+              <span class="text-[11px] font-mono">{item.key}</span>
+            </button>
+          {/each}
+          <div class="border-t dark:border-dark-700"></div>
+        {/if}
+        {#if $AppUser?.id || showHidden}
+          {#each actions as act}
+            <button
+              type="button"
+              on:click="{() => act.action()}"
+              class="w-full text-left flex items-center justify-between px-4 py-1.5 text-sm text-dark-900 dark:text-dark-100 hover:bg-dark-100 dark:hover:bg-dark-800 hover:text-black">
+              <span class="flex items-center justify-start">
+                {@html act.icon}
+                {$_(act.name)}
+              </span>
+            </button>
+          {/each}
+          <div class="border-t dark:border-dark-700"></div>
+        {/if}
+        {#if showHidden}
+          <Confirm confirmText="Yes, delete" cancelText="No" let:confirm="{confirmThis}">
+            <button
+              type="button"
+              on:click="{() => confirmThis(resetData)}"
+              class="w-full text-left text-dark-700 dark:text-dark-300 flex items-center justify-between px-4 py-1.5 text-sm hover:bg-dark-100 dark:hover:bg-dark-800 hover:text-black">
+              <span class="flex items-center text-error-500">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke-width="1.5"
+                  stroke="currentColor"
+                  class="h-4 w-4 ltr:mr-3 rtl:ml-3">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M11.42 15.17L17.25 21A2.652 2.652 0 0021 17.25l-5.877-5.877M11.42 15.17l2.496-3.03c.317-.384.74-.626 1.208-.766M11.42 15.17l-4.655 5.653a2.548 2.548 0 11-3.586-3.586l6.837-5.63m5.108-.233c.55-.164 1.163-.188 1.743-.14a4.5 4.5 0 004.486-6.336l-3.276 3.277a3.004 3.004 0 01-2.25-2.25l3.276-3.276a4.5 4.5 0 00-6.336 4.486c.091 1.076-.071 2.264-.904 2.95l-.102.085m-1.745 1.437L5.909 7.5H4.5L2.25 3.75l1.5-1.5L7.5 4.5v1.409l4.26 4.26m-1.745 1.437l1.745-1.437m6.615 8.206L15.75 15.75M4.867 19.125h.008v.008h-.008v-.008z"
+                  ></path>
+                </svg>
+                {$_('Reset Data')}
+              </span>
+            </button>
+            <span slot="title">{$_('Delete all the data?')}</span>
+            <span slot="description">{$_('You will not be able to revert this!')}<br />{$_('Are you sure to delete the data?')}</span>
+          </Confirm>
+        {/if}
+        <button
+          type="button"
+          on:click="{() => openLogsNow()}"
+          use:shortcut="{{ alt: true, code: 'KeyL' }}"
+          class="w-full text-left text-dark-700 dark:text-dark-300 flex items-center justify-between px-4 py-1.5 text-sm hover:bg-dark-100 dark:hover:bg-dark-800 hover:text-black">
+          <span class="flex items-center">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="h-4 w-4 ltr:mr-3 rtl:ml-3"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="2">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M5 19a2 2 0 01-2-2V7a2 2 0 012-2h4l2 2h4a2 2 0 012 2v1M5 19h14a2 2 0 002-2v-5a2 2 0 00-2-2H9a2 2 0 00-2 2v5a2 2 0 01-2 2z"
+              ></path>
+            </svg>
+            {$_('Open Logs')}
+          </span>
+          <span class="text-[11px] font-mono">Alt+L</span>
+        </button>
+        {#if $AppUser?.id || showHidden}
+          <button
+            type="button"
+            on:click="{() => openBackupsNow()}"
+            use:shortcut="{{ alt: true, code: 'KeyL' }}"
+            class="w-full text-left text-dark-700 dark:text-dark-300 flex items-center justify-between px-4 py-1.5 text-sm hover:bg-dark-100 dark:hover:bg-dark-800 hover:text-black">
+            <span class="flex items-center">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                class="h-4 w-4 ltr:mr-3 rtl:ml-3"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                stroke-width="2">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M5 19a2 2 0 01-2-2V7a2 2 0 012-2h4l2 2h4a2 2 0 012 2v1M5 19h14a2 2 0 002-2v-5a2 2 0 00-2-2H9a2 2 0 00-2 2v5a2 2 0 01-2 2z"
+                ></path>
+              </svg>
+              {$_('Open Backups')}
+            </span>
+          </button>
+        {/if}
+        <button
+          type="button"
+          on:click="{() => checkUpdateNow()}"
+          class="w-full text-left text-dark-700 dark:text-dark-300 flex items-center px-4 py-1.5 text-sm hover:bg-dark-100 dark:hover:bg-dark-800 hover:text-black">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke-width="2"
+            stroke="currentColor"
+            class="h-4 w-4 ltr:mr-3 rtl:ml-3">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M12 9.75v6.75m0 0l-3-3m3 3l3-3m-8.25 6a4.5 4.5 0 01-1.41-8.775 5.25 5.25 0 0110.233-2.33 3 3 0 013.758 3.848A3.752 3.752 0 0118 19.5H6.75z"
+            ></path>
+          </svg>
+          {$_('Check for update')}
+        </button>
+        <button
+          type="button"
+          on:click="{showAbout}"
+          class="w-full text-left text-dark-700 dark:text-dark-300 flex items-center px-4 py-1.5 text-sm hover:bg-dark-100 dark:hover:bg-dark-800 hover:text-black">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="h-4 w-4 ltr:mr-3 rtl:ml-3"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+          </svg>
+          {$_('About') + ' ' + window.app_title}
+        </button>
+        <div class="border-t dark:border-dark-700"></div>
+        <button
+          type="button"
+          on:click="{() => close()}"
+          use:shortcut="{{ alt: true, code: 'F4' }}"
+          class="w-full text-left text-dark-700 dark:text-dark-300 flex items-center justify-between px-4 py-1.5 text-sm hover:bg-dark-100 dark:hover:bg-dark-800 hover:text-black">
+          <span class="flex items-center">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="h-4 w-4 ltr:mr-3 rtl:ml-3"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="2">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
+            </svg>
+            {$_('Quit')}
+          </span>
+          <span class="text-[11px] font-mono">Alt+F4</span>
+        </button>
+      </div>
+    </div>
+  {/if}
+</div>
+
+{#if confirmUpdate}
+  <Modal on:close="{() => (confirmUpdate = false)}" maxWidth="max-w-xs" closeable="{true}" backdrop="{true}">
+    <div class="-mt-2 mb-4">
+      <h4 class="text-lg font-bold mb-2">Update available</h4>
+      <p class="text-sm mb-2">
+        You are using older version <code class="text-black dark:text-white text-xs font-bold">{updateData.current}</code>, a new version
+        <code class="text-black dark:text-white text-xs font-bold">{updateData.new.version}</code> is available.
+      </p>
+      <p class="text-sm mb-2">Do you want to install update now?</p>
+    </div>
+    <div slot="footer" class="flex flex-row-reverse">
+      <button
+        type="button"
+        on:click="{() => installUpdateNow()}"
+        class="inline-flex justify-center rounded-md border border-transparent shadow-sm print:shadow-none px-4 py-2 bg-primary-600 font-bold text-white hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-0 focus:ring-primary-300 ltr:ml-3 rtl:ltr:mr-3 rtl:ml-3 w-auto text-sm">
+        Yes, install now
+      </button>
+      <button
+        type="button"
+        on:click="{() => (confirmUpdate = false)}"
+        class="inline-flex justify-center rounded-md border border-dark-300 shadow-sm print:shadow-none px-4 py-2 bg-white print:dark:bg-white font-bold text-dark-700 dark:text-dark-300 hover:text-dark-500 focus:outline-none focus:ring-2 focus:ring-offset-0 focus:ring-primary-300 mt-0 w-auto text-sm">
+        No
+      </button>
+    </div>
+  </Modal>
+{/if}

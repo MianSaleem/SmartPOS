@@ -1,0 +1,258 @@
+<script lang="ts">
+import { parse } from 'qs';
+import { onMount } from 'svelte';
+import { fly } from 'svelte/transition';
+import { link, location, querystring, push } from 'svelte-spa-router';
+
+import { _ } from '@app/i18n';
+import Show from './Show.svelte';
+import Modal from '@shared/Modal.svelte';
+import { AppUser } from '@stores/AppUser';
+import { Keeping } from '@models/Keeping';
+import { _keeping } from '@stores/Keeping';
+import { _customer } from '@stores/Customer';
+import { _supplier } from '@stores/Supplier';
+import Loading from '@shared/Loading.svelte';
+import Pagination from '@shared/Pagination.svelte';
+import { notifications } from '@stores/Notifications';
+import { _state, _showingDropdown } from '@stores/AppState';
+import ActionsDropdown from '@shared/ActionsDropdown.svelte';
+import { syncProductQuantityForKeeping } from '@helpers/Order';
+import { format_number, format_date, format_datetime, updateProductsTrail } from '@helpers/helpers';
+
+let page = 1;
+let type = null;
+let loading = true;
+let selected = null;
+let showModal = false;
+let data = { total_rows: 0, offset: 0, rows: [] };
+
+$: {
+  if (showModal) {
+    document.body.classList.add('modal-open');
+  } else {
+    document.body.classList.remove('modal-open');
+  }
+  if ($querystring) {
+    let parsed = parse($querystring);
+    page = parsed && parsed.page ? Number(parsed.page) : 1;
+    if (parsed.show && $location.includes('keepings')) {
+      showModal = true;
+    }
+    type = parsed.type || false;
+  } else {
+    type = false;
+  }
+  getKeepings();
+}
+
+onMount(() => {
+  getKeepings();
+});
+
+function changePage(p) {
+  page = Number(p.detail);
+  getKeepings();
+}
+
+function showKeeping(s) {
+  selected = { ...s };
+  showModal = true;
+}
+
+function editKeeping(s) {
+  push('/keepings/edit/' + s.id);
+}
+
+function hideShowModal() {
+  selected = new Keeping();
+  showModal = false;
+}
+
+async function deleteKeeping(keeping) {
+  if ($AppUser.admin) {
+    const res = await _keeping.$delete(keeping);
+    if (res.deleted) {
+      let shouldAdd = keeping.type == 'Return Sale' || keeping.type == 'Found Unknown';
+      await syncProductQuantityForKeeping(keeping, shouldAdd, true);
+      if (keeping.type == 'Return Sale') {
+        let customerId = keeping.customer?.id || keeping.customer;
+        await _customer.$updateBalance(customerId, keeping.grand_total, false, 'keeping', keeping.id, 'Deleting Keeping Return Sale');
+        await updateProductsTrail(keeping.items, 'withdraw', 'keeping', keeping.id, 'Deleting Keeping Return Sale');
+      } else if (keeping.type == 'Return Purchase') {
+        let supplierId = keeping.supplier?.id || keeping.supplier;
+        await _supplier.$updateBalance(supplierId, keeping.grand_total, false, 'keeping', keeping.id, 'Deleting Keeping Return Purchase');
+        await updateProductsTrail(keeping.items, 'deposit', 'keeping', keeping.id, 'Deleting Keeping Return Purchase');
+      } else if (keeping.type == 'Damage Stock') {
+        await updateProductsTrail(keeping.items, 'deposit', 'keeping', keeping.id, 'Deleting Keeping Damage Stock');
+      } else if (keeping.type == 'Expired Stock') {
+        await updateProductsTrail(keeping.items, 'deposit', 'keeping', keeping.id, 'Deleting Keeping Expired Stock');
+      } else if (keeping.type == 'Found Unknown') {
+        await updateProductsTrail(keeping.items, 'withdraw', 'keeping', keeping.id, 'Deleting Keeping Found Unknown');
+      }
+      getKeepings();
+      notifications.success($_('Success!'), $_('Keeping has been deleted.'));
+    } else {
+      console.log(res);
+      notifications.error($_('Error!'), res);
+    }
+  } else {
+    notifications.error($_('Error!'), $_('You do not have permissions to delete.'));
+  }
+}
+
+async function getKeepings() {
+  loading = true;
+  data = await _keeping.$list(page, $AppUser, type);
+  // data.rows = data.rows.map(r => ({ ...r.doc.data, id: r.doc._id }));
+  loading = false;
+  if (document.getElementById('listings')) {
+    document.getElementById('listings').scrollTo({ top: 0, left: 0, behavior: 'smooth' });
+  }
+}
+
+function print() {
+  window.print();
+}
+</script>
+
+<svelte:head>
+  <title>{selected && selected.reference ? $_('Keeping') + ' ' + selected.reference : $_('House Keepings')} - {window.app_title}</title>
+</svelte:head>
+
+<div
+  in:fly|global="{{ duration: 200, y: 25, delay: 100 }}"
+  out:fly|global="{{ duration: 100, y: 25 }}"
+  class="{$_showingDropdown.showing ? 'page-height' : 'page'}"
+  id="page">
+  <div class="border-b border-dark-200 dark:border-dark-700 px-4 py-2 flex items-center justify-between sm:px-6">
+    <div class="flex-1 min-w-0">
+      <h1 class="text-lg font-medium leading-6 sm:truncate">
+        {$_('House Keepings')}
+        {#if type}
+          ({$_(type)})
+        {/if}
+      </h1>
+    </div>
+    <div class="flex ltr:ml-4 rtl:mr-4 print:hidden print:dark:hidden">
+      <button
+        type="button"
+        on:click="{() => print()}"
+        class="rounded-md text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:outline-none focus:ring-2 focus:ring-offset-0 focus:ring-primary-500 p-2">
+        <span class="sr-only">{$_('Print')}</span>
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 20 20" fill="currentColor">
+          <path
+            fill-rule="evenodd"
+            d="M5 4v3H4a2 2 0 00-2 2v3a2 2 0 002 2h1v2a2 2 0 002 2h6a2 2 0 002-2v-2h1a2 2 0 002-2V9a2 2 0 00-2-2h-1V4a2 2 0 00-2-2H7a2 2 0 00-2 2zm8 0H7v3h6V4zm0 8H7v4h6v-4z"
+            clip-rule="evenodd"></path>
+        </svg>
+      </button>
+      <!-- {#if $_state?.active}
+        <a use:link href="/keepings/import" class="order-0 btn-secondary sm:order-1 sm:ml-3"> {$_('Import')} </a>
+      {/if} -->
+      <a use:link href="/keepings/add" class="order-0 btn-default sm:order-1 ltr:sm:ml-3 rtl:sm:mr-3"> {$_('Create')} </a>
+    </div>
+  </div>
+
+  <div id="listings" class="flex-1 {$_showingDropdown.showing ? '' : 'overflow-x-auto'}">
+    {#if loading}
+      <Loading height="h-96" />
+    {:else}
+      <div class="align-middle inline-block min-w-full border-b border-dark-200 dark:border-dark-700">
+        <table class="min-w-full">
+          <thead class="relative z-20">
+            <tr class="">
+              <th
+                class="w-80 px-6 py-3 border-b border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 print:dark:bg-white ltr:text-left rtl:text-right text-xs font-medium uppercase tracking-wider">
+                {$_('Keeping')}
+              </th>
+              <!-- <th
+                class="w-56 px-6 py-3 border-b border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 print:dark:bg-white ltr:text-left rtl:text-right text-xs font-medium uppercase tracking-wider">
+                {$_('Reference')}
+              </th> -->
+              <!-- <th
+                class="w-32 px-6 py-3 border-b border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 print:dark:bg-white ltr:text-left rtl:text-right text-xs font-medium uppercase tracking-wider">
+                {$_('Status')}
+              </th> -->
+              <th
+                class="w-96 px-6 py-3 border-b border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 print:dark:bg-white ltr:text-left rtl:text-right text-xs font-medium uppercase tracking-wider">
+                {$_('Misc')}
+              </th>
+              <th
+                class="w-56 px-6 py-3 border-b border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 print:dark:bg-white text-center text-xs font-medium uppercase tracking-wider">
+                {$_('Amount')}
+              </th>
+              <!-- <th
+                class="w-36 px-6 py-3 border-b border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 print:dark:bg-white text-center text-xs font-medium uppercase tracking-wider">
+                {$_('Total')}
+              </th> -->
+              <th
+                class="pr-6 py-3 border-b border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 print:dark:bg-white ltr:text-right rtl:text-left text-xs font-medium uppercase tracking-wider w-16 print:hidden print:dark:hidden"
+              ></th>
+            </tr>
+          </thead>
+          <tbody class="bg-white dark:bg-dark-800 print:dark:bg-white divide-y divide-dark-100 dark:divide-dark-700">
+            {#if data.rows && data.rows.length}
+              {#each data.rows as row}
+                <tr>
+                  <td class="px-6 py-3 max-w-xs whitespace-nowrap text-sm">
+                    <div><span class="text-dark-500">{$_('Date')}:</span> {format_date(row.date) || ''}</div>
+                    <div><span class="text-dark-500">{$_('Created at')}:</span> {format_datetime(row.created_at) || ''}</div>
+                    <div>
+                      <span class="text-dark-500">{$_('Reference')}:</span>
+                      <button type="button" class="link ltr:text-left rtl:text-right" on:click="{() => showKeeping(row)}">
+                        {row.reference || ''}
+                      </button>
+                    </div>
+                  </td>
+                  <!-- <td class="px-6 py-3 max-w-xs whitespace-nowrap text-sm">
+                  <div class="flex items-center gap-2">
+                    <button type="button" class="link ltr:text-left rtl:text-right" on:click="{() => showKeeping(row)}">
+                      {row.reference || ''}
+                    </button>
+                  </div>
+                </td> -->
+                  <!-- <td class="px-6 py-3 whitespace-nowrap text-sm ltr:text-left rtl:text-right ">
+                  <div>{$_(row.status)}</div>
+                </td> -->
+                  <td class="px-6 py-3 whitespace-nowrap text-sm ltr:text-left rtl:text-right">
+                    <div><span class="text-dark-500">{$_('Type')}:</span> {$_(row.type)}</div>
+                    {#if row.type == 'Return Sale'}
+                      <div><span class="text-dark-500">{$_('Customer')}:</span> {row.customer?.name || ''}</div>
+                    {:else if row.type == 'Return Purchase'}
+                      <div><span class="text-dark-500">{$_('Supplier')}:</span> {row.supplier?.name || ''}</div>
+                    {/if}
+                    <div><span class="text-dark-500">{$_('Created by')}:</span> {row.user?.name || ''}</div>
+                  </td>
+                  <td class="px-6 py-3 whitespace-nowrap text-sm text-right">
+                    <div><span class="text-dark-500">{$_('Tax')}:</span> {format_number(row.total_tax_amount) || ''}</div>
+                    <div><span class="text-dark-500">{$_('Total')}:</span> <strong>{format_number(row.grand_total) || ''}</strong></div>
+                  </td>
+                  <!-- <td class="px-6 py-3 whitespace-nowrap text-sm ltr:text-right rtl:text-left ">
+                  {format_number(row.grand_total) || ''}
+                </td> -->
+                  <td class="ltr:pr-6 rtl:pl-6 w-16 print:hidden print:dark:hidden">
+                    <ActionsDropdown data="{row}" showData="{showKeeping}" editData="{editKeeping}" deleteData="{deleteKeeping}" />
+                  </td>
+                </tr>
+              {/each}
+            {:else}
+              <tr>
+                <td colspan="100" class="px-6 py-3 whitespace-nowrap text-sm">
+                  {$_('No data to display')}
+                </td>
+              </tr>
+            {/if}
+          </tbody>
+        </table>
+      </div>
+    {/if}
+  </div>
+  <Pagination total="{data.total_rows}" page="{page}" on:change="{changePage}" />
+</div>
+
+{#if showModal}
+  <Modal on:close="{() => (showModal = false)}" closeable="{false}" maxWidth="max-w-3xl">
+    <Show keeping="{selected}" on:close="{hideShowModal}" />
+  </Modal>
+{/if}

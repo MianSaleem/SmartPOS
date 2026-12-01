@@ -1,0 +1,447 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html,
+body,
+#app {
+  min-width: 325px;
+  min-height: 405px;
+  @apply w-full h-screen overflow-hidden bg-white dark:bg-dark-800;
+}
+.dark {
+  @apply bg-dark-800;
+}
+.sdt-calendar-colors {
+  --sdt-primary: theme(colors.primary.600);
+  --sdt-color: theme(colors.dark.600);
+  --sdt-bg-main: #ffffff;
+  --sdt-bg-today: theme(colors.primary.500);
+  --sdt-bg-clear: theme(colors.error.600);
+  --sdt-today-bg: theme(colors.primary.500);
+  --sdt-clear-color: theme(colors.error.600);
+  --sdt-btn-bg-hover: theme(colors.dark.100);
+  --sdt-btn-header-bg-hover: theme(colors.dark.100);
+  --sdt-clock-bg: theme(colors.dark.100);
+  --sdt-clock-bg-minute: theme(colors.dark.50);
+  --sdt-clock-bg-shadow: 0 0 128px 2px theme(colors.dark.200) inset;
+  --sdt-shadow: theme(colors.dark.200);
+  --sdt-radius: theme(borderRadius.md);
+}
+.dark .sdt-calendar-colors {
+  --sdt-primary: theme(colors.primary.500);
+  --sdt-color: theme(colors.dark.100);
+  --sdt-bg-main: theme(colors.dark.700);
+  --sdt-bg-today: theme(colors.primary.500);
+  --sdt-today-bg: theme(colors.primary.500);
+  --sdt-today-color: theme(colors.white);
+  --sdt-btn-bg-hover: theme(colors.dark.800);
+  --sdt-btn-header-bg-hover: theme(colors.dark.800);
+  --sdt-clock-bg: theme(colors.dark.800);
+  --sdt-clock-bg-minute: theme(colors.dark.900);
+  --sdt-clock-bg-shadow: 0 0 128px 2px theme(colors.dark.900) inset;
+  --sdt-shadow: theme(colors.dark.900);
+}
+.std-calendar-wrap {
+  @apply bg-white text-dark-700 dark:bg-dark-700 dark:text-dark-100 border dark:border-dark-600 shadow-lg rounded-md p-1 -mt-9 !important;
+}
+.std-btn-row {
+  @apply flex mt-2 items-center justify-between !important;
+}
+.sdt-today-btn,
+.sdt-clear-btn {
+  @apply flex-1 px-2 py-1 rounded-md border-0 mx-1 !important;
+}
+.sdt-today-btn {
+  @apply text-white bg-primary-600 hover:bg-primary-700 !important;
+}
+
+::-webkit-scrollbar {
+  @apply h-0.5 w-0.5 md:h-2 md:w-2 xl:h-3 xl:w-3;
+}
+::-webkit-scrollbar-track {
+  @apply bg-transparent;
+}
+::-webkit-scrollbar-corner {
+  @apply bg-transparent;
+}
+::-webkit-scrollbar-thumb {
+  @apply bg-dark-300/80 rounded-full;
+}
+::-webkit-scrollbar-track:hover {
+  @apply bg-dark-200/50;
+}
+.dark ::-webkit-scrollbar-thumb {
+  @apply bg-dark-600;
+}
+.dark ::-webkit-scrollbar-track:hover {
+  @apply bg-dark-700/50;
+}
+
+.sidebar.mini ::-webkit-scrollbar,
+.dark .sidebar.mini ::-webkit-scrollbar {
+  @apply h-0.5 w-0.5 md:h-1 md:w-1 !important;
+}
+@media only screen and (max-width: 1280px) {
+  .sidebar ::-webkit-scrollbar,
+  .dark .sidebar ::-webkit-scrollbar {
+    @apply h-0.5 w-0.5 md:h-1 md:w-1 !important;
+  }
+}
+
+:focus {
+  @apply focus:outline-none focus:ring-2 focus:ring-offset-0 focus:ring-primary-300 focus:border-primary-300;
+}
+
+input[type='number'] {
+  @apply relative pr-0;
+  /* @apply relative lg:pr-8; */
+}
+input[type='number']::-webkit-inner-spin-button,
+input[type='number']::-webkit-outer-spin-button {
+  @apply opacity-0;
+}
+input[type='number']:not(.skip):focus::-webkit-inner-spin-button,
+input[type='number']:not(.skip):focus::-webkit-outer-spin-button,
+input[type='number']:not(.skip):hover::-webkit-inner-spin-button,
+input[type='number']:not(.skip):hover::-webkit-outer-spin-button {
+  @apply opacity-100 lg:px-1 lg:absolute lg:top-0 lg:right-0 lg:h-full lg:w-4;
+}
+
+html,
+body,
+.min-w-app {
+  min-width: 400px;
+  @apply text-dark-700 dark:text-dark-300 overflow-hidden print:text-sm;
+}
+form {
+  @apply ltr:text-left rtl:text-right;
+}
+.page {
+  height: calc(100vh - 98px);
+  @apply flex-1 h-full flex flex-col items-stretch overflow-y-auto overflow-x-hidden relative z-0 focus:outline-none;
+}
+.page-height {
+  /* @apply fixed inset-0 min-h-screen h-full w-full z-10; */
+  height: calc(100vh - 98px);
+}
+.page-height .pagination {
+  position: static;
+}
+.loader {
+  @apply border-2 rounded-full;
+  border-color: rgba(125, 125, 125, 0.3);
+  border-top: 2px solid #4f46e5;
+  animation: spin 1s linear infinite;
+}
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.link {
+  @apply text-primary-600 dark:text-primary-200 hover:text-primary-800 dark:hover:text-primary-400 focus:ring-0;
+}
+.label {
+  @apply inline-block text-sm font-medium text-dark-700 dark:text-dark-300 print:dark:text-black;
+}
+.input {
+  @apply focus:ring-2 focus:ring-primary-300 focus:border-primary-300 block w-full sm:text-sm border border-dark-200 dark:border-dark-700 rounded-md text-dark-800 dark:text-dark-100 bg-white dark:bg-dark-700 placeholder-dark-400 dark:placeholder-dark-500 !important;
+}
+.input.error {
+  @apply border-error-500 dark:border-error-500 !important;
+}
+.input.disabled {
+  @apply focus:ring-0 focus:border-dark-200 bg-dark-50 text-dark-500 border-dark-200 dark:bg-dark-800 dark:text-dark-500 dark:border-dark-700 dark:focus:border-dark-700 !important;
+}
+
+.checkbox {
+  @apply rounded text-dark-600 border border-dark-200 dark:border-dark-700 bg-white dark:bg-dark-700 ltr:ml-1 rtl:mr-1 w-5 h-5 focus:outline-none focus:ring-2 focus:ring-offset-0 focus:ring-primary-300;
+}
+.btn-default {
+  @apply inline-flex justify-center py-2 px-4 border border-transparent text-sm rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-0 focus:ring-primary-300 disabled:bg-opacity-50 disabled:text-opacity-50;
+}
+.btn-danger {
+  @apply inline-flex justify-center py-2 px-4 border border-transparent text-sm rounded-md text-white bg-error-600 hover:bg-error-700 focus:outline-none focus:ring-2 focus:ring-offset-0 focus:ring-error-300 disabled:bg-opacity-50 disabled:text-opacity-50;
+}
+.btn-secondary {
+  @apply inline-flex justify-center py-2 px-4 border border-transparent text-sm rounded-md text-white bg-dark-700 hover:bg-dark-600 focus:outline-none focus:ring-2 focus:ring-offset-0 focus:ring-primary-300 disabled:bg-opacity-50 disabled:text-opacity-50;
+}
+#page {
+  padding-bottom: 45px;
+}
+.bg-stripe div:nth-child(odd) {
+  @apply bg-dark-50 dark:bg-dark-800;
+}
+.bg-stripe div:nth-child(even) {
+  @apply bg-white dark:bg-dark-900;
+}
+.bg-stripe div:nth-child(odd) div:nth-child(odd) {
+  @apply bg-transparent;
+}
+.bg-stripe div:nth-child(even) div:nth-child(even) {
+  @apply bg-transparent;
+}
+/* #listings {
+  position: relative;
+  height: calc(100vh - 135px);
+} */
+#listings thead tr th,
+#listings tfoot tr th {
+  @apply sticky top-0;
+}
+.logo {
+  @apply min-w-[10rem] max-w-xs grid justify-items-start;
+}
+.logo img {
+  @apply w-full h-full max-w-[300px] justify-self-start;
+}
+@media print {
+  :root {
+    --oheight: '0px';
+    --dheight: '0px';
+  }
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: auto !important;
+  }
+  @page {
+    margin: 0;
+  }
+  *,
+  .page,
+  #listings {
+    overflow: visible;
+    height: auto !important;
+    color: #000 !important;
+    position: static !important;
+    border-color: #e5e5e5 !important;
+  }
+  #page {
+    padding: 0;
+  }
+  .page {
+    margin: 0;
+    height: 100%;
+    max-height: 100%;
+  }
+  .h-page {
+    height: 100% !important;
+  }
+  .min-h-page {
+    min-height: 100% !important;
+  }
+  thead,
+  tfoot {
+    display: table-row-group;
+  }
+  .modal-open .page {
+    display: none !important;
+  }
+  /* .modal {
+    margin-top: -16px;
+  } */
+  .logo img {
+    max-height: 80px;
+    max-width: 200px;
+  }
+  table tr th,
+  table tr td,
+  table tr td div:first-child {
+    @apply break-inside-avoid whitespace-nowrap;
+  }
+  .-m-6 {
+    margin: 0 !important;
+  }
+}
+
+[dir='rtl'] select {
+  background-position: left 0.5rem center;
+  padding-right: 1rem;
+  padding-left: 2.5rem;
+}
+
+/* Svelte Select */
+.svelte-select {
+  --height: 38px;
+  --font-size: theme(fontSize.sm);
+  --border: solid 1px theme(colors.dark.200);
+  --border-hover: solid 1px theme(colors.dark.300);
+  --error-border: solid 1px theme(colors.error.500);
+  --border-radius: theme(borderRadius.md);
+  --padding: theme(spacing.0) theme(spacing.3);
+  --selected-item-padding: 0 theme(spacing.4) 0 0;
+  --item-padding: theme(spacing.0) theme(spacing.3);
+  --background: theme(colors.white);
+  --error-background: var(--background);
+  --list-background: theme(colors.white);
+  --item-hover-bg: theme(colors.blue.100);
+  --item-is-active-bg: theme(colors.blue.600);
+  --item-active-background: theme(colors.blue.600);
+  --item-is-active-color: theme(colors.white);
+  --placeholder-color: theme(colors.dark.400);
+  --spinner-color: theme(colors.blue.500);
+  /* --spinner-width: */
+  /* --spinner-height */
+  --clear-icon-color: theme(colors.dark.400);
+  --multi-item-bg: theme(colors.dark.100);
+  --multi-item-border-radius: theme(borderRadius.md);
+  --multi-item-clear-icon-color: theme(colors.dark.400);
+  --multi-item-disabled-hover-bg: theme(colors.dark.50);
+  --multi-item-disabled-hover-color: theme(colors.dark.400);
+
+  @apply border block w-full rounded-md shadow-sm focus-within:ring-primary-200 sm:text-sm border-dark-300 dark:border-dark-700 hover:border-dark-300 dark:hover:border-dark-700 focus-within:ring-opacity-50 focus-within:border-primary-300 dark:focus-within:border-dark-600 !important;
+}
+.dark .svelte-select {
+  --border: solid 1px theme(colors.dark.700);
+  --border-hover: solid 1px theme(colors.dark.700);
+  --background: theme(colors.dark.700);
+  --error-background: var(--background);
+  --list-background: theme(colors.dark.700);
+  --item-hover-bg: theme(colors.blue.500);
+  --placeholderColor: theme(colors.dark.600);
+  --clear-icon-color: theme(colors.dark.600);
+  --multi-item-bg: theme(colors.dark.700);
+  --multi-item-clear-icon-color: theme(colors.dark.400);
+  --multi-item-disabled-hover-bg: theme(colors.dark.800);
+  --multi-item-disabled-hover-color: theme(colors.dark.600);
+}
+[dir='rtl'] .svelte-select {
+  --selected-item-padding: 0 0 0 theme(spacing.4);
+}
+.svelte-select.list-open {
+  @apply focus-within:ring-2 focus-within:ring-primary-300 focus-within:border-primary-300 !important;
+}
+.svelte-select.error {
+  @apply border block w-full rounded-md shadow-sm focus-within:ring-primary-200 sm:text-sm border-error-500 hover:border-error-500 focus-within:ring-opacity-50 focus-within:border-primary-300 dark:focus-within:border-dark-600 !important;
+}
+.svelte-select.multi {
+  @apply border block w-full rounded-md shadow-sm focus-within:ring-primary-200 sm:text-sm border-dark-300 dark:border-dark-700 focus-within:ring-opacity-50 focus-within:border-primary-300 dark:focus-within:border-dark-600 !important;
+}
+.svelte-select .value-container {
+  min-height: var(--height);
+  @apply self-stretch rounded-lg bg-transparent border-0 m-0 p-0 sm:text-sm !important;
+}
+.svelte-select .value-container input {
+  @apply m-0 p-0 !important;
+}
+.svelte-select .selected-item {
+  @apply border-0 m-0 p-0 sm:text-sm;
+}
+.svelte-select .multi-item {
+  @apply outline outline-dark-300 dark:outline-dark-700 !important;
+}
+.svelte-select.multi input {
+  @apply focus:ring-0 !important;
+}
+.select {
+  height: 38px !important;
+  line-height: 38px !important;
+  @apply focus:ring-2 focus:ring-primary-300 focus:border-primary-300 block w-full sm:text-sm border border-dark-200 dark:border-dark-700 rounded-md text-dark-800 dark:text-dark-100 bg-white dark:bg-dark-700 placeholder-dark-400 dark:placeholder-dark-500 !important;
+}
+.select input,
+.multi-select input {
+  height: 37px !important;
+  line-height: 37px !important;
+  @apply px-3 py-0 focus:ring-2 focus:ring-primary-300 focus:border-primary-300 block w-full sm:text-sm border border-dark-200 dark:border-dark-700 rounded-md text-dark-800 dark:text-dark-100 placeholder-dark-400 dark:placeholder-dark-500 !important;
+}
+.select.square,
+.select.square input {
+  @apply rounded-none !important;
+}
+[dir='ltr'] .select.input-group,
+[dir='ltr'] .select.input-group input {
+  @apply rounded-r-none !important;
+}
+[dir='rtl'] .select.input-group,
+[dir='rtl'] .select.input-group input {
+  @apply rounded-l-none !important;
+}
+.select.multi-select {
+  @apply flex pl-2 items-center gap-x-2 focus-within:ring-2 focus-within:ring-primary-300 !important;
+}
+.select.multi-select input {
+  @apply -mx-3 focus:ring-0 focus:border-transparent !important;
+}
+.select.multi-select .multi-select-item {
+  @apply leading-8 border-0 mx-0 mb-px mt-px h-8 bg-dark-100 dark:bg-dark-900 hover:text-dark-700 dark:hover:text-dark-100 rounded-md !important;
+}
+.select .selected-ttem {
+  height: 38px !important;
+  line-height: 38px !important;
+  @apply p-0 -my-px text-dark-800 dark:text-dark-100  !important;
+}
+.select .list-container {
+  @apply bg-dark-100 dark:bg-dark-700 -mx-px shadow-none !important;
+}
+.select .list-container .listItem .item {
+  @apply text-dark-700 dark:text-dark-300 h-10 leading-10;
+}
+.select .list-container .listItem .item:hover,
+.select .list-container .listItem .item.hover,
+.select .list-container .listItem .item.active,
+.select .list-container .listItem .item:active {
+  @apply bg-primary-600 text-dark-100 !important;
+}
+.select .list-container .listItem .item.hover:not(.active) {
+  @apply bg-primary-500 text-dark-100 !important;
+}
+.select-container .clear-select,
+.select-container.focused .clear-select {
+  @apply text-dark-500 !important;
+}
+[dir='rtl'] .select-container .clear-select,
+[dir='rtl'] .select-container.focused .clear-select {
+  @apply right-auto !important;
+  left: var(--clear-selectRight, 10px);
+}
+.select .chevron {
+  height: 38px !important;
+  line-height: 38px !important;
+  @apply w-4 top-0 right-3 text-dark-500 !important;
+}
+[dir='rtl'] .select .chevron {
+  @apply right-auto left-3 !important;
+}
+.select.mini {
+  max-width: 200px;
+  @apply flex flex-nowrap items-center !important;
+}
+.select.mini .chevron,
+.select.mini input[type='text'] {
+  @apply hidden !important;
+}
+.select.mini.multi-select .multi-selectItem {
+  @apply bg-transparent bg-opacity-0 p-0 ltr:mr-2 rtl:ml-2 !important;
+}
+.select .indicators {
+  @apply absolute top-0 ltr:right-1 rtl:left-1 !important;
+}
+.autocomplete {
+  @apply border-0 !important;
+}
+.autocomplete::after {
+  @apply hidden !important;
+}
+.autocomplete .input-container input {
+  @apply focus:ring-2 focus:ring-primary-300 focus:border-primary-300 block w-full sm:text-sm border border-dark-200 dark:border-dark-700 rounded-md text-dark-800 dark:text-dark-100 bg-white dark:bg-dark-700 placeholder-dark-400 dark:placeholder-dark-500 !important;
+}
+.autocomplete .autocomplete-list {
+  @apply transition-all h-auto border py-2 mt-2 block w-full bg-white dark:bg-dark-700 rounded-md shadow-sm border-dark-300 dark:border-dark-700 !important;
+}
+/* .autocomplete .autocomplete-list.hidden {
+  @apply h-0 !important;
+} */
+.autocomplete .autocomplete-list-item {
+  @apply py-1.5 text-base text-dark-700 dark:text-white hover:bg-primary-600 hover:text-white !important;
+}
+.autocomplete .autocomplete-list-item.selected {
+  @apply py-1.5 text-base text-white dark:text-white bg-primary-600 dark:bg-primary-600 !important;
+}

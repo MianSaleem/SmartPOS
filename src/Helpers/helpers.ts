@@ -1,0 +1,236 @@
+import dayjs from 'dayjs';
+import ansiRegex from 'ansi-regex';
+import { get } from 'svelte/store';
+import { _db } from '@stores/Setup';
+import { Setting } from '@models/Setting';
+import { _product } from '@stores/Product';
+import { open } from '@tauri-apps/api/shell';
+import { save } from '@tauri-apps/api/dialog';
+import { writeFile } from '@tauri-apps/api/fs';
+import { invoke } from '@tauri-apps/api/tauri';
+import { info, error } from 'tauri-plugin-log-api';
+import { notifications } from '@stores/Notifications';
+import { _app_settings, _settings } from '@stores/AppData';
+import { createDir, exists, readDir, removeFile } from '@tauri-apps/api/fs';
+import { appDataDir, appLogDir, sep, downloadDir } from '@tauri-apps/api/path';
+
+import wcwidth from 'wcwidth';
+
+var ANSI_REGEX = ansiRegex();
+
+export async function openNative(page) {
+  await open(page);
+}
+
+export async function openLogs() {
+  let dataDirPath = await appLogDir().catch(error);
+  // dataDirPath += 'Logs';
+  dataDirPath += 'PosApp.log';
+  await openNative(dataDirPath).catch(error);
+}
+
+export function format_decimal(n) {
+  const settings = get(_app_settings);
+  return Number(Number(n || 0).toFixed(settings.decimal_points || 0));
+}
+
+export function calculate_discount(amount, discount) {
+  if (!discount) {
+    return 0;
+  }
+
+  if (discount.includes('%')) {
+    discount = discount.slice(0, -1);
+    return Number((Number(amount) * Number(discount)) / 100);
+  }
+  return Number(discount);
+}
+
+export function calculate_tax(amount, rate, method = 'Exclusive') {
+  if (method == 'Inclusive') {
+    return Number((Number(amount) * Number(rate)) / (100 + Number(rate)));
+  }
+  return Number((Number(amount) * Number(rate)) / 100);
+}
+
+export function format_number(n) {
+  const settings = get(_app_settings);
+  return Number(n || 0).toLocaleString(settings.number_format, {
+    minimumFractionDigits: settings.decimal_points || 0,
+    maximumFractionDigits: settings.decimal_points || 0,
+  });
+}
+
+export function format_quantity(n) {
+  const settings = get(_app_settings);
+  return Number(n || 0).toLocaleString(settings.number_format, {
+    minimumFractionDigits: settings.quantity_decimal_points || 0,
+    maximumFractionDigits: settings.quantity_decimal_points || 0,
+  });
+}
+
+export function format_quantity_decimal(n) {
+  const settings = get(_app_settings);
+  return Number(Number(n || 0).toFixed(settings.quantity_decimal_points || 0));
+}
+
+export function format_date(d) {
+  if (!d) {
+    return '';
+  }
+  const settings = get(_app_settings);
+  return new Date(d).toLocaleDateString(settings.date_format);
+}
+
+export function format_datetime(d) {
+  if (!d) {
+    return '';
+  }
+  const settings = get(_app_settings);
+  return new Date(d).toLocaleString(settings.date_format);
+}
+
+export function readFileAsync(file) {
+  return new Promise((resolve, reject) => {
+    let reader = new FileReader();
+
+    reader.onload = () => {
+      resolve(reader.result);
+    };
+
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+export function base64ToArrayBuffer(base64) {
+  var binary_string = window.atob(base64);
+  var len = binary_string.length;
+  var bytes = new Uint8Array(len);
+  for (var i = 0; i < len; i++) {
+    bytes[i] = binary_string.charCodeAt(i);
+  }
+  return bytes.buffer;
+}
+
+function length(str) {
+  str += '';
+  try {
+    var s = str.replace(ANSI_REGEX, '');
+    return wcwidth == null ? s.length : wcwidth(s);
+  } catch (e) {
+    return str.length;
+  }
+}
+
+export function padString(str, num = 42, left = false) {
+  if (str.length > num) {
+    return str.slice(0, num) + '...';
+  } else {
+    var len = length(str);
+    var pad = num > len ? Array(num - len + 1).join(' ') : '';
+    return left ? pad + str : str + pad;
+  }
+}
+
+export async function json2Csv(json) {
+  const items = json.data;
+  const replacer = (key, value) => (value === null ? '' : value);
+  const header = Object.keys(items[0]);
+  const csv = [header.join(','), ...items.map(row => header.map(col => JSON.stringify(row[col], replacer)).join(','))].join('\r\n');
+  return csv;
+}
+
+export async function openBackups() {
+  let dataDirPath = await appDataDir();
+  dataDirPath += 'Backups';
+  await openNative(dataDirPath);
+}
+
+export async function backupDatabase(dataDir = false, action = '', days = 7, force = false) {
+  let filePath = '';
+  if (dataDir) {
+    let hours = 1;
+    let last_backup_at = localStorage.getItem('last_backup_at');
+    if (last_backup_at) {
+      hours = dayjs().diff(dayjs(last_backup_at), 'hours');
+    }
+
+    if (hours >= 0) {
+      const settings = get(_app_settings);
+      let data = await _db.allDocs({ include_docs: true, attachments: true }).then(JSON.stringify);
+
+      filePath = await appDataDir();
+      filePath += 'Backups' + sep;
+      let ep = await exists(filePath);
+      if (!ep) {
+        await createDir(filePath, { recursive: true });
+      }
+      if (action == 'open' || action == 'close') {
+        const entries = await readDir(filePath);
+        const days_before = dayjs().subtract(days, 'day');
+        for await (const entry of entries) {
+          if (entry.name.includes('.db')) {
+            let date_string = entry.name.replace('open-', '').replace('close-', '').replace('.db', '').split('-');
+            let date = dayjs(`${date_string[0]}-${date_string[1]}-${date_string[2]}T${date_string[3]}:${date_string[4]}:${date_string[5]}`);
+            if (date.isBefore(days_before)) {
+              await removeFile(entry.path);
+            }
+          }
+        }
+      }
+      filePath += action + '-' + dayjs().format('YYYY-MM-DD-HH-mm-ss-SSS') + '.db';
+      if (settings.drive_access_token) {
+        try {
+          await invoke('upload_file_to_drive', {
+            contents: data,
+            accessToken: settings.drive_access_token,
+            clientId: settings.drive_client_id || '',
+            clientSecret: settings.drive_client_secret || '',
+            filePath: filePath.replace('open', 'PosApp').replace('close', 'PosApp'),
+          }).catch(async e => {
+            error(e.message);
+            let app_settings = await _settings.$get();
+            let settings = new Setting();
+            settings.fromObject(app_settings);
+            settings.drive_access_token = null;
+            await _settings.$update(settings);
+            throw new Error(e);
+          });
+        } catch (e) {
+          error(e);
+          notifications.error('Please reconnect your drive. Error: ' + e.message);
+        }
+      }
+      localStorage.setItem('last_backup_at', dayjs().toISOString());
+    }
+  } else {
+    if (force) {
+      let dataDirPath = await appDataDir();
+      filePath = dataDirPath + 'Backups' + sep + 'Backup-' + dayjs().format('YYYY-MM-DD-HH-mm-ss-SSS') + '.db';
+    } else {
+      const downloadDirPath = await downloadDir();
+      filePath = await save({
+        title: 'Backup database',
+        defaultPath: downloadDirPath + 'Backup-' + dayjs().format('YYYY-MM-DD-HH-mm-ss-SSS') + '.db',
+      });
+    }
+  }
+  if (filePath) {
+    let data = await _db.allDocs({ include_docs: true, attachments: true }).then(JSON.stringify);
+    return writeFile({ path: filePath, contents: data })
+      .then(fileRes => {
+        return { done: true, filePath };
+      })
+      .catch(err => error(err));
+  }
+  return { done: false };
+}
+
+export async function updateProductsTrail(items, type, model, model_id, details = '') {
+  for await (const item of items) {
+    let product = await _product.$get(item.product?.id || item.product);
+    product.trail = await product.trail[type](item.quantity, model, model_id, details);
+    await _product.$update(product.id, product);
+  }
+}

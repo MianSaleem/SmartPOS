@@ -1,0 +1,30 @@
+{
+  "extends": "@tsconfig/svelte/tsconfig.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "composite": true,
+    "sourceMap": true,
+    "target": "ESNext",
+    "module": "ESNext",
+    "importHelpers": true,
+    "stripInternal": true,
+    "resolveJsonModule": true,
+    "moduleResolution": "Node",
+    "experimentalDecorators": true,
+    "allowSyntheticDefaultImports": true,
+    "forceConsistentCasingInFileNames": true,
+    "paths": {
+      "@main/*": ["./*"],
+      "@app/*": ["src/*"],
+      "@views/*": ["src/Views/*"],
+      "@locale/*": ["src/Locale/*"],
+      "@models/*": ["src/Models/*"],
+      "@shared/*": ["src/Shared/*"],
+      "@stores/*": ["src/Stores/*"],
+      "@helpers/*": ["src/Helpers/*"],
+      "@components/*": ["src/Components/*"]
+    }
+  },
+  "include": ["src/**/*.d.ts", "src/**/*.ts", "src/**/*.js", "src/**/*.svelte"],
+  "references": [{ "path": "./tsconfig.node.json" }]
+}

@@ -1,0 +1,18 @@
+✔ Min. Price @done(22-05-08 22:02)
+✔ Display combo item details and sync quantity on sale @done(22-05-13 13:19)
+✔ Import Categories @done(22-05-05 13:42)
+✔ Add product images @done(22-04-23 20:52)
+✔ House Keeping (Damage/Expired Stock & return sale/purchase) @done(22-05-18 11:37)
+✔ User permissions @done(22-05-13 14:21)
+☐ ONLINE PAYMENTS
+☐ BARCODES AND LABELS
+☐ IMPORT YOUR CUSTOMER LIST
+☐ CUSTOMER GROUPS
+☐ On-Screen Keyboard
+
+☐ Fix product loading if no unit
+☐ Fix amount decimals on pos payment modal
+✔ Don't display tax summary when tax is 0 @done(22-07-22 20:53)
+✔ Check delete dialog background os list sale @done(22-07-22 20:47)
+✔ List gift card info @done(22-07-22 21:03)
+✔ Fix enpense and house keeping menus active status @done(22-07-21 21:43)

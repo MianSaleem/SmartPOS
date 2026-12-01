@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <meta name="viewport" content="width=406, maximum-scale=1, minimum-scale=0.80" />
+    <title>PosApp</title>
+    <script>
+      window.global = window;
+      window.process = window.process || {};
+      let mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+      if (mediaQuery.matches) {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+
+      function updateTheme(savedTheme) {
+        let theme = 'system';
+        try {
+          if (!savedTheme) {
+            savedTheme = window.localStorage.theme;
+          }
+          if (savedTheme === 'dark') {
+            theme = 'dark';
+            document.documentElement.classList.add('dark');
+          } else if (savedTheme === 'light') {
+            theme = 'light';
+            document.documentElement.classList.remove('dark');
+          } else if (mediaQuery.matches) {
+            document.documentElement.classList.add('dark');
+          } else {
+            document.documentElement.classList.remove('dark');
+          }
+        } catch {
+          theme = 'light';
+          document.documentElement.classList.remove('dark');
+        }
+        return theme;
+      }
+
+      document.documentElement.setAttribute('data-theme', updateTheme());
+
+      new MutationObserver(([{ oldValue }]) => {
+        let newValue = document.documentElement.getAttribute('data-theme');
+        if (newValue !== oldValue) {
+          try {
+            window.localStorage.setItem('theme', newValue);
+          } catch {}
+          updateTheme(newValue);
+        }
+      }).observe(document.documentElement, { attributeFilter: ['data-theme'], attributeOldValue: true });
+
+      mediaQuery.addEventListener('change', updateTheme);
+      window.addEventListener('storage', updateTheme);
+      window.addEventListener('DOMContentLoaded', function () {
+        setTimeout(function () {
+          document.getElementById('app-loading').style.display = 'none';
+        }, 250);
+      });
+    </script>
+    <style>
+      .app-loading {
+        top: 0px;
+        left: 0px;
+        right: 0px;
+        bottom: 0px;
+        width: 100%;
+        z-index: 40;
+        display: flex;
+        position: fixed;
+        min-height: 100vh;
+        align-items: center;
+        flex-direction: column;
+        justify-content: center;
+      }
+
+      .bg-neutral-100 {
+        --tw-bg-opacity: 1;
+        background-color: rgb(245 245 245 / var(--tw-bg-opacity));
+      }
+      .dark .dark\:bg-neutral-800 {
+        --tw-bg-opacity: 1;
+        background-color: rgb(38 38 38 / var(--tw-bg-opacity));
+      }
+      .text-neutral-800 {
+        --tw-text-opacity: 1;
+        color: rgb(38 38 38 / var(--tw-text-opacity));
+      }
+      .dark .dark\:text-neutral-100 {
+        --tw-text-opacity: 1;
+        color: rgb(245 245 245 / var(--tw-text-opacity));
+      }
+
+      .app-loading svg {
+        animation: spin 1s linear infinite;
+      }
+
+      @keyframes spin {
+        from {
+          transform: rotate(0deg);
+        }
+
+        to {
+          transform: rotate(360deg);
+        }
+      }
+    </style>
+  </head>
+
+  <body
+    class="antialiased bg-neutral-100 dark:bg-neutral-800 print:dark:bg-white text-neutral-800 dark:text-neutral-100 print:dark:text-black m-0 p-0"
+  >
+    <div id="app-loading" class="app-loading">
+      <svg width="48" height="48" fill="none" viewBox="0 0 16 16" class="w-8 h-8">
+        <circle
+          cx="8"
+          cy="8"
+          r="7"
+          stroke-width="2"
+          stroke="currentColor"
+          stroke-opacity="0.25"
+          vector-effect="non-scaling-stroke"
+        ></circle>
+        <path
+          d="M15 8a7.002 7.002 0 00-7-7"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          vector-effect="non-scaling-stroke"
+        ></path>
+      </svg>
+    </div>
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

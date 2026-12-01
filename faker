@@ -1,0 +1,124 @@
+<?php
+
+// Customers Start
+$faker = Faker\Factory::create();
+$faker->addProvider(new Faker\Provider\en_US\Person($faker));
+$faker->addProvider(new Faker\Provider\en_US\Address($faker));
+$faker->addProvider(new Faker\Provider\en_US\PhoneNumber($faker));
+$faker->addProvider(new Faker\Provider\en_US\Company($faker));
+
+echo 'name,company,address,state,country,phone,email,due_limit';
+echo "\n";
+
+for ($i = 1; $i <= 20; $i++) {
+    echo $faker->name() . ',' . str($faker->company())->replace(',', ' ') . ',' . str($faker->streetAddress())->replace(',', ' ') . ' ' . $faker->city() . ' ' . $faker->postcode() . ',' . $faker->state() . ',' . $faker->country() . ',' . $faker->e164PhoneNumber() . ',' . $faker->email() . ',' . ($i % 2 == 0 ? 1000 : 2000);
+    echo "\n";
+}
+// Customers End
+
+// Suppliers Start
+$faker = Faker\Factory::create();
+$faker->addProvider(new Faker\Provider\en_US\Person($faker));
+$faker->addProvider(new Faker\Provider\en_US\Address($faker));
+$faker->addProvider(new Faker\Provider\en_US\PhoneNumber($faker));
+$faker->addProvider(new Faker\Provider\en_US\Company($faker));
+
+echo 'name,company,address,state,country,phone,email';
+echo "\n";
+
+for ($i = 1; $i <= 20; $i++) {
+    echo $faker->name() . ',' . str($faker->company())->replace(',', ' ') . ',' . str($faker->streetAddress())->replace(',', ' ') . ' ' . $faker->city() . ' ' . $faker->postcode() . ',' . $faker->state() . ',' . $faker->country() . ',' . $faker->e164PhoneNumber() . ',' . $faker->email();
+    echo "\n";
+}
+// Suppliers End
+
+// Products Start
+$faker = Faker\Factory::create();
+
+echo 'type,code,name,symbology,cost,price,quantity,alert_quantity,category,subcategory,unit,taxes,tax_method,alt_name,details';
+echo "\n";
+
+$categories = [
+    ['name' => 'Electronics and Gadgets', 'code' => 'EG'],
+    ['name' => 'Clothing and Apparel', 'code' => 'CA'],
+    ['name' => 'Home and Kitchen', 'code' => 'HK'],
+    ['name' => 'Beauty and Personal Care', 'code' => 'BPC'],
+    ['name' => 'Sports and Outdoors', 'code' => 'SO'],
+    ['name' => 'Toys and Games', 'code' => 'TG'],
+    ['name' => 'Health and Wellness', 'code' => 'HW'],
+    ['name' => 'Furniture and Decor', 'code' => 'FD'],
+    ['name' => 'Books and Stationery', 'code' => 'BS'],
+    ['name' => 'Automotive and Tools', 'code' => 'AT'],
+    ['name' => 'Jewelry and Accessories', 'code' => 'JA'],
+    ['name' => 'Pet Supplies', 'code' => 'PS'],
+    ['name' => 'Baby and Kids', 'code' => 'BK'],
+    ['name' => 'Food and Beverages', 'code' => 'FB'],
+    ['name' => 'Electronics Accessories', 'code' => 'EA'],
+    ['name' => 'Art and Craft', 'code' => 'AC'],
+    ['name' => 'Office Supplies', 'code' => 'OS'],
+    ['name' => 'Party and Events', 'code' => 'PE'],
+    ['name' => 'Gardening & Outdoor Living', 'code' => 'GO'],
+    ['name' => 'Travel and Luggage', 'code' => 'TL'],
+];
+
+for ($i = 1; $i <= 5; $i++) {
+    $category = $categories[mt_rand(0, 19)];
+    echo 'Standard,TP' . ($i > 9 ? $i : '0' . $i) . ',' .
+    'Test Product ' . ($i > 9 ? $i : '0' . $i) .
+    ',CODE128,' .
+    ($cost = mt_rand(5, 50)) . ',' .
+    number_format($cost * 1.8, 2) . ',' .
+    mt_rand(10, 20) . ',' .
+    mt_rand(2, 5) . ',' .
+   'General,,' .
+   'Piece,' .
+   implode('|', [['SST'], ['VAT'], ['IGST', 'CGST', 'SGST']][mt_rand(0, 2)]) . ',' .
+   ['Inclusive', 'Exclusive'][mt_rand(0, 1)] . ',' .
+   'منتج اختباري ' . ($i > 9 ? $i : '0' . $i) . ',' .
+   $faker->text(mt_rand(100, 200), true);
+    echo "\n";
+}
+for ($i = 6; $i <= 25; $i++) {
+    $category = $categories[mt_rand(0, 19)];
+    echo 'Standard,TP' . ($i > 9 ? $i : '0' . $i) . ',' .
+    'Test Product ' . ($i > 9 ? $i : '0' . $i) .
+    ',CODE128,' .
+    ($cost = mt_rand(5, 50)) . ',' .
+    number_format($cost * 1.8, 2) . ',' .
+    mt_rand(10, 20) . ',' .
+    mt_rand(2, 5) . ',' .
+   $category['name'] . ',' .
+   $category['code'] . '0' . mt_rand(1, 4) . ',' .
+   'Piece,' .
+   implode('|', [['SST'], ['VAT'], ['IGST', 'CGST', 'SGST']][mt_rand(0, 2)]) . ',' .
+   ['Inclusive', 'Exclusive'][mt_rand(0, 1)] . ',' .
+   'منتج اختباري ' . ($i > 9 ? $i : '0' . $i) . ',' .
+   $faker->text(mt_rand(100, 200), true);
+    echo "\n";
+}
+// Products End
+
+// FB Products Start
+$faker = Faker\Factory::create();
+$faker->addProvider(new \FakerRestaurant\Provider\en_US\Restaurant($faker));
+
+echo 'type,code,name,symbology,cost,price,quantity,alert_quantity,category,subcategory,unit,taxes,tax_method,alt_name,details';
+echo "\n";
+
+for ($i = 1; $i <= 20; $i++) {
+    echo 'Standard,FB' . ($i > 9 ? $i : '0' . $i) .
+    ',' . $faker->foodName() . ',CODE128,' .
+    ($cost = mt_rand(5, 50)) . ',' .
+    number_format($cost * 1.8, 2) . ',' .
+    mt_rand(10, 20) . ',' .
+    mt_rand(2, 5) . ',' .
+   ['FB'][0] . ',' .
+   ['FB01', 'FB02', 'FB03', 'FB04'][mt_rand(0, 3)] . ',' .
+   ['Piece', 'Meter', 'Cup', 'Bottle'][mt_rand(0, 3)] . ',' .
+   implode('|', [['SST'], ['VAT'], ['IGST', 'CGST', 'SGST']][mt_rand(0, 2)]) . ',' .
+   ['Inclusive', 'Exclusive'][mt_rand(0, 1)] . ',' .
+   'Test Product ' . ($i > 9 ? $i : '0' . $i) . ',' .
+   $faker->text(mt_rand(100, 200), true);
+    echo "\n";
+}
+// FB Products End

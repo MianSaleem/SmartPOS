@@ -1,0 +1,57 @@
+# PosApp - Point of Sale
+
+PosApp is a free, open-source desktop Point of Sale application for small and medium businesses, built with [Tauri](https://v1.tauri.app), [Svelte](https://svelte.dev) and [PouchDB](https://pouchdb.com).
+
+Features include POS sales, purchases, products with units and variants, customers and suppliers, gift cards, expenses, stock keeping, cash registers, reports, ESC/POS receipt printing, barcode and QR codes, CSV import, local and Google Drive backups, and optional CouchDB sync. All features are available — there is no license key or activation.
+
+## Requirements
+
+Node.js 20+, pnpm 9+ and Rust (stable). See the [Tauri prerequisites](https://v1.tauri.app/v1/guides/getting-started/prerequisites) for platform-specific dependencies.
+
+## Development
+
+```sh
+pnpm install        # install dependencies
+pnpm tauri dev      # run the app in development mode
+pnpm tauri build    # build installers for the current platform
+```
+
+The Tauri config lives in `src-tauri/tauri.conf.json`.
+
+## Configuration
+
+### Google Drive backups
+
+Each installation uses its own Google OAuth client, so no credentials ship with the app.
+
+1. In [Google Cloud Console](https://console.cloud.google.com/apis/credentials), create a project and enable the **Google Drive API**.
+2. Create an **OAuth client ID** of type **Desktop app**.
+3. In PosApp open **Settings → Enable Google Drive Backups**, paste the client ID and secret, and complete the sign-in in your browser.
+
+### Remote database sync (CouchDB)
+
+The app reads database settings from `posapp.env` in the OS config directory (for example `~/Library/Application Support/posapp.env` on macOS, `%APPDATA%\posapp.env` on Windows, `~/.config/posapp.env` on Linux). It is created with defaults on first launch:
+
+```sh
+APP_DATABASE_MODE="local"
+APP_DATABASE_SYNC="0"          # set to "1" to enable live sync
+APP_DATABASE_URL=""            # e.g. https://user:password@couchdb.example.com/posapp
+```
+
+Restart the app after editing the file.
+
+## Releases and auto-update
+
+Pushing a tag such as `v1.2.3` runs `.github/workflows/build.yml`, which builds macOS, Windows and Linux installers and creates a draft GitHub Release with a `latest.json` updater manifest. The app checks `releases/latest/download/latest.json` for updates.
+
+One-time setup for signed updates:
+
+1. Run `pnpm tauri signer generate -w ~/.tauri/posapp.key` and keep the private key safe.
+2. Put the **public** key in `tauri.updater.pubkey` in `src-tauri/tauri.conf.json`.
+3. Add repository secrets `TAURI_PRIVATE_KEY` (contents of the private key) and `TAURI_KEY_PASSWORD`.
+
+The updater is only enabled for release builds (`src-tauri/tauri.release.conf.json`), so local builds need no keys. Code-signing for macOS and Windows is optional; see the comments in the workflow and the [Tauri distribution guides](https://v1.tauri.app/v1/guides/distribution/sign-windows).
+
+## License
+
+PosApp is licensed under the [GNU General Public License v3.0](LICENSE).

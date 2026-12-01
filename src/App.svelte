@@ -1,0 +1,897 @@
+<style global>
+:root {
+  --oheight: '206px';
+  --dheight: '65px';
+}
+
+.pos-items {
+  min-height: 200px;
+  max-height: 100vh;
+  height: calc(100vh - var(--oheight)) !important;
+}
+.h-page {
+  height: calc(100vh - var(--dheight));
+}
+.min-h-page {
+  min-height: calc(100vh - var(--dheight));
+}
+@media (min-width: 640px) {
+  .sm\:h-page {
+    height: calc(100vh - var(--dheight));
+  }
+  .sm\:min-h-page {
+    min-height: calc(100vh - var(--dheight));
+  }
+  .sm\:max-h-page {
+    max-height: calc(100vh - var(--dheight));
+  }
+}
+@media (min-width: 768px) {
+  .md\:h-page {
+    height: calc(100vh - var(--dheight));
+  }
+  .md\:min-h-page {
+    min-height: calc(100vh - var(--dheight));
+  }
+  .md\:max-h-page {
+    max-height: calc(100vh - var(--dheight));
+  }
+}
+@media (min-width: 1024px) {
+  .lg\:h-page {
+    height: calc(100vh - var(--dheight));
+  }
+  .lg\:min-h-page {
+    min-height: calc(100vh - var(--dheight));
+  }
+  .lg\:max-h-page {
+    max-height: calc(100vh - var(--dheight));
+  }
+}
+</style>
+
+<script lang="ts">
+// Tauri
+import { open } from '@tauri-apps/api/shell';
+import { platform } from '@tauri-apps/api/os';
+import { save } from '@tauri-apps/api/dialog';
+import { invoke } from '@tauri-apps/api/tauri';
+import { listen } from '@tauri-apps/api/event';
+import { writeFile } from '@tauri-apps/api/fs';
+import { getVersion } from '@tauri-apps/api/app';
+import { exit, relaunch } from '@tauri-apps/api/process';
+import { appWindow, WebviewWindow } from '@tauri-apps/api/window';
+import { info, error, attachConsole } from 'tauri-plugin-log-api';
+import { checkUpdate, installUpdate } from '@tauri-apps/api/updater';
+import { isPermissionGranted, requestPermission, sendNotification } from '@tauri-apps/api/notification';
+
+import { parse } from 'qs';
+import Cookies from 'js-cookie';
+import { expoOut } from 'svelte/easing';
+import { fade, fly } from 'svelte/transition';
+import { onMount, onDestroy, tick, createEventDispatcher } from 'svelte';
+import Router, { location, querystring, push, link, replace, pop } from 'svelte-spa-router';
+
+import { _ } from '@app/i18n';
+import routes from '@app/Routes';
+import { _user } from '@stores/User';
+import Modal from '@shared/Modal.svelte';
+import Toast from '@shared/Toast.svelte';
+import { AppUser } from '@stores/AppUser';
+import { _printer } from '@stores/Printer';
+import Topbar from '@shared/Topbar.svelte';
+import AppMenu from '@shared/AppMenu.svelte';
+import Loading from '@shared/Loading.svelte';
+import Sidebar from '@shared/Sidebar.svelte';
+import { reloadDB, _db } from '@stores/Setup';
+import FormError from '@shared/FormError.svelte';
+import { notifications } from '@stores/Notifications';
+import CustomerView from '@views/POS/CustomerView.svelte';
+import { _page, _state, _app_printers, _win } from '@stores/AppState';
+import { openLogs, openNative, backupDatabase } from '@helpers/helpers';
+import { _settings, _app_settings, _sync_status } from '@stores/AppData';
+import { APP_WEBSITE, APP_DOCS } from '@app/config';
+
+// @ts-ignore
+try {
+  // @ts-ignore
+  _state.update(() => ({
+    db_mode: import.meta.env.APP_DATABASE_MODE || 'local',
+    remote_db_url: import.meta.env.APP_DATABASE_URL || '',
+    db_sync: import.meta.env.APP_DATABASE_SYNC == '1' ? true : false,
+  }));
+} catch {
+  // @ts-ignore
+  _state.update(() => ({
+    db_sync: false,
+    db_mode: 'local',
+    remote_db_url: '',
+  }));
+}
+
+let hash = '';
+let detach: any;
+let show = false;
+let saving = false;
+let status: string;
+let version = null;
+let updateData = {};
+let loggedUser: any;
+let dheight = '65px';
+let form_errors = {};
+let oheight = '206px';
+let detecting = false;
+let isLoggedIn = false;
+let previousPage = null;
+let restore_file = null;
+let platformName = null;
+let confirmUpdate = false;
+let restore_filename = null;
+
+$: {
+  isLoggedIn = !!loggedUser;
+  // if (!window.location.href.includes('add')) {
+  _page.update(p => ({ ...p, previous: $_page.current || $location, current: $location }));
+  // }
+  if ($querystring) {
+    let parsed = parse($querystring);
+    // console.log(parsed);
+
+    if (parsed.view && $location == '/') {
+      // push('/' + parsed.view);
+      setTimeout(() => push('/' + parsed.view), 0);
+      // setTimeout(() => console.log(window.location.href), 5000);
+    }
+  }
+}
+// $: { document.dir = $dir; }
+const dispatch = createEventDispatcher();
+const userSub = AppUser.subscribe(u => {
+  loggedUser = u;
+  if (!u) {
+    localStorage.setItem('previous_page', $location);
+    setTimeout(() => push('/login'), 0);
+  }
+});
+
+onDestroy(async () => {
+  userSub();
+  if (window.__TAURI_IPC__) {
+    detach();
+  }
+});
+
+onMount(async () => {
+  window.app_title = 'PosApp';
+  window.app_logo = '/images/posapp.png';
+  document.getElementById('app-loading').style.display = 'none';
+  // let isMac = navigator.platform.indexOf('Mac') === 0;
+  // _win.update(w => ({ ...w, is_mac: isMac }));
+  if ($_app_settings?.rtl) {
+    document.documentElement.dir = 'rtl';
+  }
+  // Tauri
+  if (window.__TAURI_IPC__) {
+    detach = await attachConsole();
+    platformName = await platform();
+    // let isMac = false;
+    let isMac = platformName == 'darwin';
+    const is_fullscreen = await appWindow.isFullscreen();
+    _win.update(w => ({ ...w, is_tauri: true, is_mac: isMac, is_fullscreen }));
+    await appWindow.onFocusChanged(({ payload: focused }) => {
+      _win.update(w => ({ ...w, is_focused: focused }));
+    });
+    await appWindow.onResized(async () => {
+      const is_fullscreen = await appWindow.isFullscreen();
+      _win.update(w => ({ ...w, is_fullscreen }));
+    });
+  }
+  dheight = $_win.is_tauri ? ($_win.is_mac ? '94px' : '98px') : '65px';
+  oheight = $_win.is_tauri ? ($_win.is_mac ? '232px' : '235px') : '206px';
+  // setTimeout(() => console.log(window.location.href), 5000);
+
+  if (window.__TAURI_IPC__ && !$location.includes('/customer_view')) {
+    // Tauri
+    version = await getVersion();
+
+    await invoke('get_env_vars')
+      .then((res: string) => {
+        let env = JSON.parse(res);
+        if (env.APP_DATABASE_MODE) {
+          // @ts-ignore
+          _state.update(() => ({
+            db_mode: env.APP_DATABASE_MODE || 'local',
+            remote_db_url: env.APP_DATABASE_URL || null,
+            db_sync: env.APP_DATABASE_URL && env.APP_DATABASE_SYNC == 1 ? true : false,
+          }));
+        }
+      })
+      .catch(err => error(err));
+
+  }
+
+  if (!$location.includes('/customer_view')) {
+    // @ts-ignore
+    if ($_state.db_mode == 'local' && $_state.db_sync && $_state.remote_db_url) {
+      // Enable remote sync
+      const opts = { live: true, retry: true };
+      // @ts-ignore
+      const remoteCouch = $_state.remote_db_url;
+      // _db.replicate
+      //   .from(remoteCouch)
+      //   .on('complete', res => {
+      //     if (res.ok) {
+      //       show = true;
+      //       status = 'complete';
+      //       _sync_status.update(() => status);
+      //       setTimeout(() => (show = false), 2000);
+      //     }
+
+      _db
+        .sync(remoteCouch, opts)
+        .on('active', () => {
+          show = true;
+          status = 'active';
+          _sync_status.update(() => status);
+          setTimeout(() => (show = false), 2000);
+        })
+        .on('change', () => {
+          show = true;
+          status = 'change';
+          _sync_status.update(() => status);
+          setTimeout(() => (show = false), 2000);
+        })
+        .on('complete', () => {
+          show = true;
+          status = 'complete';
+          _sync_status.update(() => status);
+          setTimeout(() => (show = false), 2000);
+        })
+        .on('paused', err => {
+          show = true;
+          status = 'paused';
+          _sync_status.update(() => status);
+          setTimeout(() => (show = false), 2000);
+          if (err) {
+            console.error('on-paused', err);
+            notifications.error(
+              $_('Remote database error'),
+              $_(err.message) || $_(err.doc.message) || $_(err.doc.reason) || err.toString()
+            );
+          }
+        })
+        .on('denied', err => {
+          show = true;
+          status = 'denied';
+          console.error('on-denied', err);
+          _sync_status.update(() => status);
+          setTimeout(() => (show = false), 2000);
+          if (err && err.doc.error != 'forbidden') {
+            notifications.error(
+              $_('Remote database error'),
+              $_(err.message) || $_(err.doc.message) || $_(err.doc.reason) || err.toString()
+            );
+          }
+        })
+        .on('error', err => {
+          show = true;
+          status = 'error';
+          setTimeout(() => (show = false), 2000);
+          if (err) {
+            console.error('on-error', err);
+            _sync_status.update(() => status);
+            notifications.error(
+              $_('Remote database error'),
+              $_(err.message) || $_(err.doc.message) || $_(err.doc.reason) || err.toString()
+            );
+          }
+        });
+      // })
+      // .on('error', err => {
+      //   show = true;
+      //   status = 'error';
+      //   setTimeout(() => (show = false), 2000);
+      //   if (err) {
+      //     console.error('on-error', err);
+      //     _sync_status.update(() => status);
+      //     notifications.error($_('Remote database error'), $_(err.message) || $_(err.doc.message) || $_(err.doc.reason) || err.toString());
+      //   }
+      // });
+    } else {
+      status = 'error';
+      _sync_status.update(() => 'error');
+    }
+  }
+
+  let user = localStorage.getItem('remember_me') ? localStorage.getItem('logged_user') : sessionStorage.getItem('logged_user');
+
+  if (user) {
+    user = JSON.parse(user);
+  }
+
+  if (user?.id) {
+    user = await _user.$get(user.id);
+    AppUser.update(() => user);
+    delete user.hash;
+    delete user.password;
+
+    sessionStorage.setItem('logged_user', JSON.stringify(user));
+    push($location.replace('login', ''));
+  } else {
+    localStorage.removeItem('remember_me');
+    localStorage.removeItem('logged_user');
+    sessionStorage.removeItem('logged_user');
+    localStorage.setItem('previous_page', $location);
+    setTimeout(() => push('/login'), 0);
+  }
+  await _settings.$get();
+
+  if (window.__TAURI_IPC__ && !$location.includes('/customer_view')) {
+    // Tauri
+    listen('print-failed', async res => {
+      // console.log('print-failed', res);
+      notifications.error($_('Error!'), $_(res.payload));
+      let permissionGranted = await isPermissionGranted();
+      if (!permissionGranted) {
+        const permission = await requestPermission();
+        permissionGranted = permission === 'granted';
+      } else {
+        sendNotification({ title: $_(res.payload) });
+      }
+    }).catch(err => error(err));
+
+    appWindow.listen('tauri://close-requested', async e => {
+      let webview = WebviewWindow.getByLabel('customer_view');
+      if (webview) {
+        webview.close();
+      }
+      await backupDatabase(true, 'close');
+      await close();
+    });
+
+    listen('change-page', async res => {
+      if (res.payload == 'settings') {
+        if (isLoggedIn) {
+          await push('/settings');
+        } else {
+          notifications.info($_('Please login first.'));
+          await push('/login');
+        }
+      } else if (res.payload == 'pos') {
+        if (isLoggedIn) {
+          await push('/pos');
+        } else {
+          notifications.info($_('Please login first.'));
+          await push('/login');
+        }
+      } else if (res.payload == 'logs') {
+        await openLogs();
+      } else if (res.payload == 'restore') {
+        _state.update(s => ({ ...s, restore: true }));
+      } else if (res.payload == 'backup') {
+        let { done, filePath } = await backupDatabase();
+        if (done) {
+          notifications.success($_('Success!'), $_('Backup has been saved.') + ' (' + filePath + ')');
+        }
+      } else if (res.payload == 'relaunch') {
+        await relaunch();
+      } else if (res.payload == 'aboutapp') {
+        _state.update(s => ({ ...s, about: true }));
+      } else if (res.payload == 'updateapp') {
+        await checkUpdateNow();
+      } else if (res.payload == 'docs') {
+        openNative(APP_DOCS);
+      } else if (res.payload == 'website') {
+        openNative(APP_WEBSITE);
+      } else {
+        if (isLoggedIn) {
+          await push('/');
+        } else {
+          notifications.info($_('Please login first.'));
+          await push('/login');
+        }
+      }
+    })
+      .then()
+      .catch(err => error(err));
+  }
+
+  let printers = await _printer.$all();
+  _app_printers.set(printers);
+  // console.log(printers);
+
+  if (window.__TAURI_IPC__ && !$location.includes('/customer_view')) {
+    // setTimeout(() => {
+    invoke('close_splashscreen').catch(err => error(err));
+    // }, 1000);
+    if (import.meta.env.PROD) {
+      document.addEventListener('contextmenu', event => event.preventDefault());
+    }
+  }
+  setTimeout(async () => {
+    await backupDatabase(true, 'open', 30);
+  }, 30000);
+
+  let webview = WebviewWindow.getByLabel('customer_view');
+  if (webview) {
+    await push('/#/customer_view');
+    webview.listen('tauri://close-requested', async e => {
+      await webview.close();
+      return false;
+    });
+  }
+});
+
+// Tauri
+async function openN(path) {
+  if (window.__TAURI_IPC__) {
+    await open(path);
+  }
+}
+
+async function checkUpdateNow() {
+  if (updateData.new) {
+    confirmUpdate = true;
+  } else if (updateData.current) {
+    notifications.info('You are using the latest version.');
+    return true;
+  }
+  const update = await checkUpdate()
+    .then(res => res)
+    .catch(error => notifications.error('Error!', error.toString().replace('Tauri ', '')));
+  if (update && update.shouldUpdate) {
+    updateData.current = await getVersion();
+    updateData.new = { ...update.manifest };
+    confirmUpdate = true;
+  } else if (update) {
+    notifications.info('You are using the latest version.');
+  }
+}
+
+async function installUpdateNow() {
+  confirmUpdate = false;
+  notifications.info('Downloading the latest version & update will start once download completed.');
+  await installUpdate();
+  await relaunch();
+}
+
+function zoom(node, { duration, delay }) {
+  return {
+    duration,
+    css: t => {
+      const eased = expoOut(t);
+      return `transition-delay: ${delay || 50}ms; transform: scale(${eased});`;
+    },
+  };
+}
+
+async function restoreBackup() {
+  saving = true;
+  let bk = await prepareAttachment(restore_file);
+  let data = JSON.parse(bk.data);
+  let docs = data.rows.filter(r => r.doc.data).map(r => r.doc);
+  // console.log(restore_file, docs);
+  if (docs) {
+    let result = await reloadDB(docs);
+    if (result.success) {
+      _state.update(s => ({ ...s, restore: false }));
+      notifications.success($_('Success!'), $_('Backup restored! relaunching the application in 2 seconds.'));
+      setTimeout(() => relaunch(), 2000);
+    } else if (result.error) {
+      _state.update(s => ({ ...s, restore: false }));
+      notifications.error($_('Error!'), $_('Backup restored failed.'));
+    }
+  }
+}
+
+function fileChanged(e) {
+  restore_file = e.target.files[0];
+  restore_filename = e.target.files[0].name;
+}
+
+async function prepareAttachment(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.readAsText(file);
+    let ext = file.name.split('.').pop();
+    reader.onload = () => resolve({ ext, data: reader.result });
+    reader.onerror = error => reject(error);
+  });
+}
+
+function routeLoaded(e: any) {
+  let adminRoutes = ['settings', 'users'];
+  if (e.route != '/login' && e.route != '/register' && e.route != '/reset' && e.route != '/customer_view') {
+    if (!isLoggedIn) {
+      // if (!sessionStorage.getItem('logged_user')) {
+      localStorage.setItem('previous_page', $location);
+      push('/login');
+      window.location.reload();
+      return;
+    } else if (!loggedUser.admin && adminRoutes.some(r => $location.includes(r))) {
+      // if (previousPage && adminRoutes.some(r => previousPage.includes(r))) {
+      if (previousPage) {
+        replace(previousPage || '/');
+        pop();
+      } else {
+        replace('/');
+      }
+      return;
+    }
+    previousPage = $location;
+  }
+}
+
+async function loginWithHash(hash) {
+  let res = await _user.$loginWithHash(hash);
+  if (res && res.success) {
+    AppUser.update(() => res.user);
+    notifications.success($_('Success!'), $_(`You are logged in as ${res.user.username}.`));
+    replace('/');
+    // replace($location);
+    // window.location.reload();
+  } else {
+    hash = '';
+    // notifications.error($_('Error!'), res?.message || 'Login failed.');
+  }
+}
+
+async function authCode(e: any) {
+  let hash = e.clipboardData.getData('text/plain');
+  await loginWithHash(hash);
+}
+
+async function checkAuthCode(e: any) {
+  if (e.keyCode === 13) {
+    await loginWithHash(hash);
+  } else {
+    hash += e.key;
+  }
+
+  if (!detecting) {
+    detecting = true;
+    setTimeout(() => {
+      if (hash.length > 26) {
+        loginWithHash(hash);
+      }
+      hash = '';
+      detecting = false;
+    }, 200);
+  }
+}
+
+async function minimize() {
+  await appWindow.minimize();
+}
+async function maximize() {
+  // await invoke('maximize_window').catch(console.log);
+  let is_max = await appWindow.isMaximized();
+  if (is_max) {
+    await appWindow.unmaximize();
+  } else {
+    await appWindow.maximize();
+  }
+}
+
+async function close() {
+  await invoke('close_app');
+  // await appWindow.close();
+  // await exit(1);
+}
+
+function cssVariables(node, variables) {
+  setCssVariables(node, variables);
+
+  return {
+    update(variables) {
+      setCssVariables(node, variables);
+    },
+  };
+}
+function setCssVariables(node, variables) {
+  for (const name in variables) {
+    node.style.setProperty(`--${name}`, variables[name]);
+  }
+}
+</script>
+
+<svelte:window on:keyup="{checkAuthCode}" on:paste="{authCode}" />
+
+<div class="relative h-screen w-full overflow-hidden" use:cssVariables="{{ dheight, oheight }}">
+  {#if $_win.is_tauri && !$location.includes('/customer_view')}
+    <div id="titlebar" class="w-full bg-white select-none fixed top-0 z-50 print:hidden {$_win.is_mac ? 'h-7' : 'h-8'}">
+      <div
+        class="flex items-center justify-between {$_win.is_focused
+          ? 'bg-white dark:bg-dark-900'
+          : 'bg-white dark:bg-dark-700'} text-dark-900 dark:text-dark-100">
+        {#if $_win.is_mac}
+          <!-- <div class="w-[4.2rem]"></div> -->
+        {:else}
+          <AppMenu />
+        {/if}
+        <div
+          data-tauri-drag-region
+          style="-webkit-app-region: drag"
+          class="{$_win.is_mac
+            ? $_win.is_fullscreen
+              ? 'h-7 justify-start px-2'
+              : 'h-7 justify-around'
+            : 'h-8 pl-12'} transition-all flex items-center cursor-default text-sm font-bold antialiased tracking-wide text-dark-900 dark:text-dark-100 flex-grow text-center">
+          <!-- • -->
+          {window.app_title}
+        </div>
+        {#if $_win.is_mac}
+          <AppMenu />
+        {:else}
+          <div class="flex items-center">
+            <button
+              on:click="{() => minimize()}"
+              class="w-12 h-8 flex items-center justify-center text-dark-900 dark:text-dark-300 hover:text-black dark:hover:text-white hover:bg-dark-200 dark:hover:bg-black focus:outline-none focus:ring-0">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                class="h-4 w-4"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M18 12H6"></path>
+              </svg>
+            </button>
+            <button
+              on:click="{() => maximize()}"
+              class="w-12 h-8 flex items-center justify-center text-dark-900 dark:text-dark-300 hover:text-black dark:hover:text-white hover:bg-dark-200 dark:hover:bg-black focus:outline-none focus:ring-0">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                class="h-4 w-4"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                stroke-width="2">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"
+                ></path>
+              </svg>
+            </button>
+            <button
+              on:click="{() => close()}"
+              class="w-12 h-8 flex items-center justify-center text-dark-900 dark:text-dark-300 hover:text-white hover:bg-error-600 focus:outline-none focus:ring-0">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                class="h-4 w-4"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+              </svg>
+            </button>
+          </div>
+        {/if}
+      </div>
+    </div>
+  {/if}
+
+  {#if $location.includes('customer_view')}
+    <div class="relative h-full flex overflow-hidden print:overflow-auto">
+      <!-- <Router routes="{routes}" /> -->
+      <CustomerView />
+    </div>
+  {:else}
+    <div
+      class="absolute w-full flex flex-col items-stretch overflow-hidden {$_win.is_tauri ? ($_win.is_mac ? 'top-7' : 'top-8') : 'top-0'}"
+      style="{$_win.is_tauri ? ($_win.is_mac ? 'height: calc(100vh - 1.75rem);' : 'height: calc(100vh - 2rem);') : 'height: 100vh;'}">
+      <main
+        scroll-region
+        class="min-w-app grow flex-1 w-full flex flex-col items-stretch {$_win.is_tauri
+          ? 'border-t border-dark-200 dark:border-dark-700'
+          : ''} print:border-0 overflow-auto"
+        style="{$_win.is_tauri ? ($_win.is_mac ? 'height: calc(100vh - 1.75rem);' : 'height: calc(100vh - 2rem);') : 'height: 100vh;'}">
+        {#if !isLoggedIn && ($location == '/login' || $location == '/register' || $location == '/reset')}
+          <div class="relative flex overflow-hidden print:h-full print:overflow-auto">
+            <Router routes="{routes}" />
+          </div>
+        {:else if isLoggedIn}
+          <div
+            class="relative flex overflow-hidden bg-white dark:bg-dark-800 print:dark:bg-white print:h-full print:overflow-auto"
+            style="{$_win.is_tauri ? ($_win.is_mac ? 'height: calc(100vh - 1.75rem);' : 'height: calc(100vh - 2rem);') : 'height: 100vh;'}">
+            <Sidebar />
+            <div class="flex flex-col w-full flex-1 overflow-hidden print:h-full print:overflow-auto">
+              <Topbar />
+              {#if loggedUser && (!loggedUser.questions || loggedUser.questions.length < 1) && !$location.includes('/pos')}
+                <a
+                  use:link
+                  href="/profile"
+                  class="print:hidden py-2 px-4 text-sm flex justify-center border-b border-dark-200 dark:border-dark-700 print:dark:border-dark-200 bg-yellow-100 dark:bg-yellow-700 focus:outline-none focus:ring-0 focus:border-transparent">
+                  {$_('Please set your security questions.')}
+                </a>
+              {/if}
+              {#if loggedUser && loggedUser.username == '_admin' && !$location.includes('/pos')}
+                <a
+                  use:link
+                  href="/users?add=yes"
+                  class="print:hidden py-2 px-4 text-sm flex justify-center border-b border-dark-200 dark:border-dark-700 print:dark:border-dark-200 bg-yellow-100 dark:bg-yellow-700 focus:outline-none focus:ring-0 focus:border-transparent">
+                  {@html $_('You are logged in as default <code class="ml-1">_admin</code>, please add new admin user.')}
+                </a>
+              {/if}
+              <Router routes="{routes}" on:routeLoaded="{routeLoaded}" />
+            </div>
+          </div>
+        {/if}
+      </main>
+    </div>
+  {/if}
+</div>
+
+{#if $_state.restore}
+  <div
+    transition:fade|global="{{ duration: 100 }}"
+    class="modal fixed z-50 {$_win.is_tauri
+      ? $_win.is_mac
+        ? 'top-7 left-0 right-0 bottom-0'
+        : 'top-8 left-0 right-0 bottom-0'
+      : 'inset-0'} flex items-center justify-center p-6 bg-dark-100 dark:bg-dark-800 overflow-y-auto border-t dark:border-dark-700">
+    <div class="block absolute top-0 right-0 pt-4 pr-4">
+      <button
+        type="button"
+        on:click="{() => _state.update(s => ({ ...s, restore: false }))}"
+        class="print:hidden bg-white dark:bg-dark-900 print:dark:bg-white p-2 rounded-full text-dark-400 hover:text-dark-500 focus:outline-none focus:ring-2 focus:ring-offset-0 focus:ring-indigo-500">
+        <span class="sr-only">{$_('Close')}</span>
+        <svg class="h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+        </svg>
+      </button>
+    </div>
+
+    <div in:zoom|global="{{ duration: 300, delay: 200 }}" out:fade|global class="w-full max-w-lg p-6 my-auto">
+      <img class="block h-12 w-auto mx-auto mb-6" src="{window.app_logo}" alt="{window.app_title}" />
+      <div class="w-full max-w-lg p-6 rounded-md bg-white dark:bg-dark-900">
+        <h2 class="text-lg font-light tracking-wide text-center">{$_('Restore Backup')}</h2>
+        <h2 class="text-sm text-bold text-center text-error-500">
+          {$_('Restoring wrong file will destroy your database.')}<br />
+          {$_('Please backup first to avoid any mishap.')}
+        </h2>
+        <div class="mt-4">
+          <label for="restore_file" class="label mb-4"> {$_('Please select the backup file to restore.')} </label>
+          <div class="mt-1 flex items-center">
+            {#if restore_file}
+              {restore_filename}
+            {:else}
+              <span class="h-10 w-10 overflow-hidden">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="h-full w-full text-dark-300 dark:text-dark-700"
+                  viewBox="0 0 20 20"
+                  fill="currentColor">
+                  <path d="M3 12v3c0 1.657 3.134 3 7 3s7-1.343 7-3v-3c0 1.657-3.134 3-7 3s-7-1.343-7-3z"></path>
+                  <path d="M3 7v3c0 1.657 3.134 3 7 3s7-1.343 7-3V7c0 1.657-3.134 3-7 3S3 8.657 3 7z"></path>
+                  <path d="M17 5c0 1.657-3.134 3-7 3S3 6.657 3 5s3.134-3 7-3 7 1.343 7 3z"></path>
+                </svg>
+              </span>
+            {/if}
+            <input accept=".db" type="file" id="restore_file" class="hidden" on:change="{fileChanged}" />
+            <button
+              type="button"
+              on:click="{() => document.getElementById('restore_file').click()}"
+              class="ml-5 bg-white dark:bg-dark-700 py-2 px-3 border border-dark-300 dark:border-transparent rounded-md shadow-sm text-sm leading-4 font-medium text-dark-700 dark:text-dark-300 hover:bg-dark-50 dark:hover:bg-dark-600 focus:outline-none focus:ring-2 focus:ring-offset-0 focus:ring-indigo-500">
+              {$_('Browse')}
+            </button>
+          </div>
+          <FormError errors="{form_errors}" key="restore" />
+        </div>
+        {#if restore_file}
+          <div class="mt-6">
+            <button type="button" on:click="{() => restoreBackup()}" disabled="{saving}" class="btn-default w-full relative">
+              {$_('Restore')}
+              {#if saving}
+                <Loading imageOnly size="absolute top-0 my-2 right-2 ml-4 w-5 h-5" />
+              {/if}
+            </button>
+          </div>
+        {/if}
+      </div>
+    </div>
+  </div>
+{/if}
+
+{#if show && status}
+  <div
+    class="fixed {$_win.is_mac ? 'right-10 w-7 h-7' : 'left-10 w-8 h-8'} top-0 z-50 flex items-stretch justify-stretch pointer-events-none">
+    {#if status}
+      <div
+        class="group relative transition-all flex items-center justify-center opacity-50 hover:opacity-100 w-full h-full pointer-events-auto print:hidden print:dark:hidden">
+        {#if status == 'active'}
+          <svg
+            fill="none"
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            class="h-4 w-4 text-green-600"
+            xmlns="http://www.w3.org/2000/svg">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+          </svg>
+        {:else if status == 'complete'}
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-green-600" viewBox="0 0 20 20" fill="currentColor">
+            <path
+              fill-rule="evenodd"
+              d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+              clip-rule="evenodd"></path>
+          </svg>
+        {:else if status == 'paused'}
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+          </svg>
+        {:else if status == 'error'}
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-error-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+          </svg>
+        {:else if status == 'denied'}
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-error-600" viewBox="0 0 20 20" fill="currentColor">
+            <path
+              fill-rule="evenodd"
+              d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
+              clip-rule="evenodd"></path>
+          </svg>
+        {/if}
+        <div
+          class="absolute top-0 hidden group-hover:flex items-center w-32 {$_win.is_mac
+            ? 'right-full justify-end h-7'
+            : 'left-full justify-start h-8'}">
+          <div
+            class="rounded capitalize select-none cursor-default text-xs bg-dark-200 dark:bg-dark-800 text-dark-700 dark:text-dark-300 py-1 px-2">
+            {status ? status : 'Inactive'}
+          </div>
+        </div>
+      </div>
+    {/if}
+  </div>
+{/if}
+
+{#if confirmUpdate}
+  <Modal on:close="{() => (confirmUpdate = false)}" maxWidth="max-w-xs" closeable="{true}" backdrop="{true}">
+    <div class="-mt-2 mb-4">
+      <h4 class="text-lg font-bold mb-2">Update available</h4>
+      <p class="text-sm mb-2">
+        You are using older version <code class="text-black text-xs font-bold">{updateData.current}</code>, a new version
+        <code class="text-black text-xs font-bold">{updateData.new.version}</code> is available.
+      </p>
+      <p class="text-sm mb-2">Do you want to install update now?</p>
+    </div>
+    <div slot="footer" class="flex flex-row-reverse">
+      <button
+        type="button"
+        on:click="{() => installUpdateNow()}"
+        class="inline-flex justify-center rounded-md border border-transparent shadow-sm print:shadow-none px-4 py-2 bg-primary-600 font-bold text-white hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-0 focus:ring-primary-300 ml-3 w-auto text-sm">
+        Yes, install now
+      </button>
+      <button
+        type="button"
+        on:click="{() => (confirmUpdate = false)}"
+        class="inline-flex justify-center rounded-md border border-dark-300 shadow-sm print:shadow-none px-4 py-2 bg-white print:dark:bg-white font-bold text-dark-700 hover:text-dark-500 focus:outline-none focus:ring-2 focus:ring-offset-0 focus:ring-primary-300 mt-0 w-auto text-sm">
+        No
+      </button>
+    </div>
+  </Modal>
+{/if}
+
+{#if $_state.about}
+  <Modal on:close="{() => _state.update(s => ({ ...s, about: false }))}" maxWidth="max-w-xs" closeable="{true}" backdrop="{true}">
+    <div class="-mt-2">
+      <div class="text-sm mb-4 text-center">
+        <img src="/icon.png" alt="POS" class="w-20 max-h-20 mb-1 mx-auto select-none focus:outline-none" />
+        <h3 class="text-lg font-bold">{window.app_title}</h3>
+        <button type="button" class="text-sm mb-2 hover:text-primary-700" on:click="{() => openNative(APP_WEBSITE)}"
+          >{APP_WEBSITE.replace('https://', '')}</button>
+      </div>
+      <pre class="text-sm text-center"><span class="bg-dark-200 dark:bg-dark-800 px-4 py-2 rounded-md"
+          >Version: <span class="font-bold">{version}</span></span></pre>
+    </div>
+  </Modal>
+{/if}
+
+<Toast />
