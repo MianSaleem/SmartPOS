@@ -1,4 +1,5 @@
 <script lang="ts">
+import { rowClick } from '@helpers/rowClick';
 import { parse } from 'qs';
 import { onMount } from 'svelte';
 import { fly } from 'svelte/transition';
@@ -190,25 +191,22 @@ function print() {
           <tbody class="bg-white dark:bg-dark-800 print:dark:bg-white divide-y divide-dark-100 dark:divide-dark-700">
             {#if data.rows && data.rows.length}
               {#each data.rows as row}
-                <tr>
+                <tr use:rowClick={() => showProduct(row)} class="cursor-pointer hover:bg-dark-50 dark:hover:bg-dark-700/50 focus:outline-hidden focus-visible:bg-dark-50 dark:focus-visible:bg-dark-700/50">
                   <td class="px-6 py-3 max-w-xs whitespace-nowrap text-sm">
                     <div class="flex items-center gap-2">
                       {#if row?.photo}
-                        <button
-                          type="button"
-                          on:click="{() => showProduct(row)}"
-                          class="h-16 w-16 rounded-md overflow-hidden flex items-center justify-start focus:outline-hidden focus:ring-0">
+                        <div class="h-16 w-16 rounded-md overflow-hidden flex items-center justify-start">
                           <img src="{URL.createObjectURL(row.photo)}" alt="{row.code}" class="rounded-md" />
-                        </button>
+                        </div>
                       {/if}
-                      <button type="button" class="link ltr:text-left rtl:text-right" on:click="{() => showProduct(row)}">
+                      <div>
                         {row.name || ''}
                         <span
                           class="inline-flex items-center uppercase px-2 py-px ltr:ml-1 rtl:mr-1 rounded-full text-xs font-medium bg-primary-100 text-primary-800"
                           >{row.type.substr(0, 2)}</span>
                         <div>{row.code || ''} ({row.symbology || ''})</div>
                         <div>{row.alt_name || ''}</div>
-                      </button>
+                      </div>
                     </div>
                   </td>
                   <td class="px-6 py-3 text-sm text-right">
@@ -254,7 +252,7 @@ function print() {
                       </div>
                     {/if}
                   </td>
-                  <td class="ltr:pr-6 rtl:pl-6 w-16 print:hidden print:dark:hidden">
+                  <td data-no-row-click class="ltr:pr-6 rtl:pl-6 w-16 print:hidden print:dark:hidden">
                     <!-- showData="{showProduct}" -->
                     <Actions data="{row}" editData="{editProduct}" trail="{viewTrailProduct}" deleteData="{deleteProduct}" />
                   </td>

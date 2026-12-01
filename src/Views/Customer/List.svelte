@@ -1,4 +1,5 @@
 <script lang="ts">
+import { rowClick } from '@helpers/rowClick';
 import { parse } from 'qs';
 import { onMount } from 'svelte';
 import { fly } from 'svelte/transition';
@@ -167,11 +168,9 @@ function print() {
           <tbody class="bg-white dark:bg-dark-800 print:dark:bg-white divide-y divide-dark-100 dark:divide-dark-700">
             {#if data.rows && data.rows.length}
               {#each data.rows as row}
-                <tr>
+                <tr use:rowClick={() => push(`/reports/customers?customer_id=${row.id}`)} class="cursor-pointer hover:bg-dark-50 dark:hover:bg-dark-700/50 focus:outline-hidden focus-visible:bg-dark-50 dark:focus-visible:bg-dark-700/50">
                   <td class="px-6 py-3 max-w-xs text-sm">
-                    <a class="link" use:link href="{`/reports/customers?customer_id=${row.id}`}">
-                      {row.name || ''}
-                    </a> <br />
+                    <div>{row.name || ''}</div>
                     <span class="font-bold">{row.company || ''}</span>
                   </td>
                   <td class="px-6 py-3 max-w-40 text-sm text-right">
@@ -212,7 +211,7 @@ function print() {
                     {row.state_name || ''}
                     {row.country_name || ''}
                   </td>
-                  <td class="ltr:pr-6 rtl:pl-6 w-16 print:hidden print:dark:hidden">
+                  <td data-no-row-click class="ltr:pr-6 rtl:pl-6 w-16 print:hidden print:dark:hidden">
                     <Actions data="{row}" edit="{true}" editData="{editCustomer}" deleteData="{deleteCustomer}" />
                     <!-- <div class="flex items-center">
                       <button

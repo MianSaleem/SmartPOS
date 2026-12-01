@@ -27,7 +27,7 @@ export async function openNative(page: string) {
 }
 
 export async function openLogs() {
-  const logFile = await join(await appLogDir(), 'PosApp.log');
+  const logFile = await join(await appLogDir(), 'SmartPOS.log');
   await openNative(logFile).catch(error);
 }
 
@@ -188,7 +188,7 @@ export async function backupDatabase(dataDir = false, action = '', days = 7, for
             accessToken: settings.drive_access_token,
             clientId: settings.drive_client_id || '',
             clientSecret: settings.drive_client_secret || '',
-            filePath: filePath.replace('open', 'PosApp').replace('close', 'PosApp'),
+            filePath: filePath.replace('open', 'SmartPOS').replace('close', 'SmartPOS'),
           }).catch(async e => {
             error(e.message);
             let app_settings = await _settings.$get();

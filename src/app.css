@@ -157,6 +157,8 @@ body,
 /*
   One scrollbar style for the whole app (sidebar included):
   8px on large screens (lg, 1024px+), 4px on tablets and mobiles.
+  Kept always visible: a styled scrollbar reserves its width even when the thumb is transparent,
+  so hiding it would only leave an empty gutter.
 */
 ::-webkit-scrollbar {
   @apply h-1 w-1 lg:h-2 lg:w-2;

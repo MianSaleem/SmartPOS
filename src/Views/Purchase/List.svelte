@@ -1,4 +1,5 @@
 <script lang="ts">
+import { rowClick } from '@helpers/rowClick';
 import { parse } from 'qs';
 import { onMount } from 'svelte';
 import { fly } from 'svelte/transition';
@@ -185,15 +186,13 @@ function print() {
           <tbody class="bg-white dark:bg-dark-800 print:dark:bg-white divide-y divide-dark-100 dark:divide-dark-700">
             {#if data.rows && data.rows.length}
               {#each data.rows as row}
-                <tr>
+                <tr use:rowClick={() => showPurchase(row)} class="cursor-pointer hover:bg-dark-50 dark:hover:bg-dark-700/50 focus:outline-hidden focus-visible:bg-dark-50 dark:focus-visible:bg-dark-700/50">
                   <td class="px-6 py-3 max-w-xs whitespace-nowrap text-sm">
                     <div><span class="text-dark-500">{$_('Date')}:</span> {format_date(row.date) || ''}</div>
                     <div><span class="text-dark-500">{$_('Created at')}:</span> {format_datetime(row.created_at) || ''}</div>
                     <div>
                       <span class="text-dark-500">{$_('Reference')}:</span>
-                      <button type="button" class="link ltr:text-left rtl:text-right" on:click="{() => showPurchase(row)}">
-                        {row.reference || ''}
-                      </button>
+                      {row.reference || ''}
                     </div>
                   </td>
                   <!-- <td class="px-6 py-3 max-w-xs whitespace-nowrap text-sm">
@@ -221,7 +220,7 @@ function print() {
                   <!-- <td class="px-6 py-3 whitespace-nowrap text-sm ltr:text-right rtl:text-left ">
                     {format_number(row.grand_total) || ''}
                   </td> -->
-                  <td class="ltr:pr-6 rtl:pl-6 w-16 print:hidden print:dark:hidden">
+                  <td data-no-row-click class="ltr:pr-6 rtl:pl-6 w-16 print:hidden print:dark:hidden">
                     <ActionsDropdown data="{row}" showData="{showPurchase}" editData="{editPurchase}" deleteData="{deletePurchase}" />
                   </td>
                 </tr>

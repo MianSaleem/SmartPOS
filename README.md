@@ -1,6 +1,6 @@
-# PosApp - Point of Sale
+# SmartPOS - Point of Sale
 
-PosApp is a free, open-source desktop Point of Sale application for small and medium businesses, built with [Tauri](https://v2.tauri.app), [Svelte](https://svelte.dev) and [PouchDB](https://pouchdb.com).
+SmartPOS is a free, open-source desktop Point of Sale application for small and medium businesses, built with [Tauri](https://v2.tauri.app), [Svelte](https://svelte.dev) and [PouchDB](https://pouchdb.com).
 
 Features include POS sales, purchases, products with units and variants, customers and suppliers, gift cards, expenses, stock keeping, cash registers, reports, ESC/POS receipt printing, barcode and QR codes, CSV import, local and Google Drive backups, and optional CouchDB sync. All features are available — there is no license key or activation.
 
@@ -26,16 +26,16 @@ Each installation uses its own Google OAuth client, so no credentials ship with 
 
 1. In [Google Cloud Console](https://console.cloud.google.com/apis/credentials), create a project and enable the **Google Drive API**.
 2. Create an **OAuth client ID** of type **Desktop app**.
-3. In PosApp open **Settings → Enable Google Drive Backups**, paste the client ID and secret, and complete the sign-in in your browser.
+3. In SmartPOS open **Settings → Enable Google Drive Backups**, paste the client ID and secret, and complete the sign-in in your browser.
 
 ### Remote database sync (CouchDB)
 
-The app reads database settings from `posapp.env` in the OS config directory (for example `~/Library/Application Support/posapp.env` on macOS, `%APPDATA%\posapp.env` on Windows, `~/.config/posapp.env` on Linux). It is created with defaults on first launch:
+The app reads database settings from `smartpos.env` in the OS config directory (for example `~/Library/Application Support/smartpos.env` on macOS, `%APPDATA%\smartpos.env` on Windows, `~/.config/smartpos.env` on Linux). It is created with defaults on first launch:
 
 ```sh
 APP_DATABASE_MODE="local"
 APP_DATABASE_SYNC="0"          # set to "1" to enable live sync
-APP_DATABASE_URL=""            # e.g. https://user:password@couchdb.example.com/posapp
+APP_DATABASE_URL=""            # e.g. https://user:password@couchdb.example.com/smartpos
 ```
 
 Restart the app after editing the file.
@@ -46,7 +46,7 @@ Pushing a tag such as `v1.2.3` runs `.github/workflows/build.yml`, which builds 
 
 One-time setup for signed updates:
 
-1. Run `pnpm tauri signer generate -w ~/.tauri/posapp.key` and keep the private key safe.
+1. Run `pnpm tauri signer generate -w ~/.tauri/smartpos.key` and keep the private key safe.
 2. Put the **public** key in `plugins.updater.pubkey` in `src-tauri/tauri.conf.json`.
 3. Add repository secrets `TAURI_SIGNING_PRIVATE_KEY` (contents of the private key) and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`.
 
@@ -54,4 +54,4 @@ Updater artifacts are only generated for release builds (`src-tauri/tauri.releas
 
 ## License
 
-PosApp is licensed under the [GNU General Public License v3.0](LICENSE).
+SmartPOS is licensed under the [GNU General Public License v3.0](LICENSE).

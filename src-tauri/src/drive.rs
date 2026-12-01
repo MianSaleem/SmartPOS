@@ -42,7 +42,7 @@ pub async fn upload_file_to_drive(
   let token: AccessToken = serde_json::from_str(&access_token).map_err(|e| e.to_string())?;
   let drive = drive_client(client_id, client_secret, &token.access_token, &token.refresh_token);
 
-  let query = "name = 'PosApp-Backups' and mimeType = 'application/vnd.google-apps.folder'";
+  let query = "name = 'SmartPOS-Backups' and mimeType = 'application/vnd.google-apps.folder'";
   // println!("query: {:?}", query);
 
   let folders = drive.files().list_all("", "", true, "", false, "", &query, "", true, false, "").await;
@@ -64,8 +64,8 @@ pub async fn upload_file_to_drive(
 
   if found.body.is_empty() {
     let mut drive_folder = File::default();
-    drive_folder.description = String::from("PosApp Database Backup");
-    drive_folder.name = "PosApp-Backups".to_string();
+    drive_folder.description = String::from("SmartPOS Database Backup");
+    drive_folder.name = "SmartPOS-Backups".to_string();
     drive_folder.mime_type = "application/vnd.google-apps.folder".to_string();
     let folder = drive.files().create(false, "", true, "", true, true, false, &drive_folder).await;
     let created = folder.unwrap();

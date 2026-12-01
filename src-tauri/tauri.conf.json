@@ -3,7 +3,7 @@
   "productName": "SmartPOS",
   "mainBinaryName": "SmartPOS",
   "version": "1.0.0",
-  "identifier": "com.posapp.posapp",
+  "identifier": "co.smartpos.app",
   "build": {
     "beforeBuildCommand": "pnpm run build",
     "beforeDevCommand": "pnpm run dev",

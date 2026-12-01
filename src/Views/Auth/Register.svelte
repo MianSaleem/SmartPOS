@@ -11,11 +11,12 @@ import { _ } from '@app/i18n';
 import { _db } from '@stores/Setup';
 import { _user } from '@stores/User';
 import Loading from '@shared/Loading.svelte';
+import Brand from '@components/Auth/Brand.svelte';
 import { _sync_status } from '@stores/AppData';
 import { _state } from '@stores/AppState';
 import FormError from '@shared/FormError.svelte';
 import { notifications } from '@stores/Notifications';
-import { _app_settings, _set_initial_data } from '@stores/AppData';
+import { _set_initial_data } from '@stores/AppData';
 import { User } from '@models/User';
 
 let timer: any;
@@ -229,22 +230,7 @@ async function handleSubmit() {
     <div
       class="fixed top-(--titlebar-height) ltr:right-0 rtl:left-0 ltr:left-0 rtl:right-0 bottom-0 w-full bg-dark-100 dark:bg-dark-800 print:dark:bg-white flex items-center justify-center overflow-auto border-t dark:border-dark-700">
       <div class="container m-auto px-4 py-6">
-        <h4 class="text-dark-800 dark:text-dark-100 py-2 px-4 mb-4 flex items-center justify-center text-3xl">
-          {#if $_app_settings?.company}
-            {#if $_app_settings.logo}
-              <div class="logo mx-auto rounded-md overflow-hidden">
-                <img src="{URL.createObjectURL($_app_settings.logo)}" alt="{$_app_settings.company}" class="w-full max-h-full max-w-full" />
-              </div>
-            {:else}
-              <span class="font-bold">{$_app_settings.company}</span>
-            {/if}
-          {:else}
-            <div class="logo">
-              <img class="block dark:hidden w-full mx-auto max-h-full max-w-full" src="{window.app_logo.light}" alt="{window.app_title}" />
-              <img class="hidden dark:block w-full mx-auto max-h-full max-w-full" src="{window.app_logo.dark}" alt="{window.app_title}" />
-            </div>
-          {/if}
-        </h4>
+        <Brand />
         <div class="w-full max-w-2xl mx-auto bg-white dark:bg-dark-900 print:dark:bg-white rounded-lg border dark:border-dark-700">
           <div class="pt-4 px-4 sm:px-6">
             <form on:submit|preventDefault="{handleSubmit}" class="space-y-6 divide-y divide-dark-200 dark:divide-dark-700">

@@ -39,9 +39,9 @@
     {
       "identifier": "fs:scope",
       "allow": [
-        { "path": "$DATA/posapp" },
-        { "path": "$DATA/posapp/**" },
-        { "path": "$DATA/PosApp_QR_image.png" },
+        { "path": "$DATA/smartpos" },
+        { "path": "$DATA/smartpos/**" },
+        { "path": "$DATA/SmartPOS_QR_image.png" },
         { "path": "$APPDATA" },
         { "path": "$APPDATA/**" },
         { "path": "$DESKTOP/product_photos/**" },

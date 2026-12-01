@@ -118,7 +118,7 @@ async function printNow() {
       try {
         if ($_app_settings.logo) {
           ext = $_app_settings.logo.type.split('/').pop();
-          logo = await join(await dataDir(), 'posapp', 'logo.' + ext);
+          logo = await join(await dataDir(), 'smartpos', 'logo.' + ext);
           let contentBuffer = await readFileAsync($_app_settings.logo);
           contentBuffer = base64ToArrayBuffer(contentBuffer.toString().split(',').pop());
           await writeFile(logo, new Uint8Array(contentBuffer));

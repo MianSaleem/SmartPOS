@@ -4,10 +4,10 @@ use std::path::PathBuf;
 use dotenv_parser::parse_dotenv;
 use tauri::{ Emitter, Manager, Runtime, WebviewUrl, WebviewWindowBuilder };
 
-/// `<app data dir>/com.posapp.posapp/app.config`, creating the parent directory if needed.
+/// `<app data dir>/co.smartpos.app/app.config`, creating the parent directory if needed.
 pub fn app_config_path<R: Runtime>(app: &tauri::AppHandle<R>) -> PathBuf {
   let mut path = app.path().app_data_dir().unwrap_or_default();
-  path.push("com.posapp.posapp");
+  path.push("co.smartpos.app");
   if let Err(e) = std::fs::create_dir_all(&path) {
     println!("Failed to create data directory {:?}", e);
   }
@@ -63,13 +63,13 @@ pub async fn close_app(window: tauri::Window) {
 
 const DEFAULT_ENV: &str = "APP_DATABASE_MODE=\"local\"\nAPP_DATABASE_SYNC=\"0\"\nAPP_DATABASE_URL=\"\"\n";
 
-/// Reads the database settings from `<config dir>/posapp.env` (plain dotenv file).
+/// Reads the database settings from `<config dir>/smartpos.env` (plain dotenv file).
 /// Set APP_DATABASE_SYNC="1" and APP_DATABASE_URL to a CouchDB URL to enable remote sync.
 #[tauri::command]
 pub async fn get_env_vars() -> String {
   let mut config_path = std::path::PathBuf::new();
   config_path.push(dirs::config_dir().unwrap());
-  config_path.push("posapp.env");
+  config_path.push("smartpos.env");
 
   let contents = std::fs::read_to_string(&config_path).unwrap_or_default();
   match parse_dotenv(&contents) {

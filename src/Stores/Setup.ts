@@ -13,9 +13,9 @@ Pouch.plugin(find).plugin(rel);
 // if (db_mode == 'live' && remote_db_url) {
 //   _db = new Pouch(remote_db_url);
 // } else {
-//   _db = new Pouch('posapp');
+//   _db = new Pouch('smartpos');
 // }
-let _db = new Pouch('posapp');
+let _db = new Pouch('smartpos');
 let _rdb = _db.setSchema(schema);
 
 _db.viewCleanup().catch(err => error(err));
@@ -29,7 +29,7 @@ _db.createIndex({ index: { fields: ['data.table', 'data.created_at'] } }).catch(
 async function reloadDB(docs = []) {
   try {
     await _db.destroy();
-    _db = new Pouch('posapp');
+    _db = new Pouch('smartpos');
     _rdb = _db.setSchema(schema);
     if (docs.length == 0) {
       await push('/register');

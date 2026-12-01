@@ -105,7 +105,7 @@ async function printNow() {
       try {
         if ($_app_settings.logo) {
           ext = $_app_settings.logo.type.split('/').pop();
-          logo = await join(await dataDir(), 'posapp', 'logo.' + ext);
+          logo = await join(await dataDir(), 'smartpos', 'logo.' + ext);
           let contentBuffer = await readFileAsync($_app_settings.logo);
           contentBuffer = base64ToArrayBuffer(contentBuffer.toString().split(',').pop());
           await writeFile(logo, new Uint8Array(contentBuffer));
@@ -114,7 +114,7 @@ async function printNow() {
 
       if (type == 'Receipt') {
         try {
-          let qr_image = await join(await dataDir(), 'PosApp_QR_image.png');
+          let qr_image = await join(await dataDir(), 'SmartPOS_QR_image.png');
           let contentBuffer = base64ToArrayBuffer(qrcode_text.toString().split(',').pop());
           await writeFile(qr_image, new Uint8Array(contentBuffer));
         } catch (e) {}

@@ -3701,37 +3701,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "posapp"
-version = "1.0.0"
-dependencies = [
- "byteorder",
- "chrono",
- "dirs",
- "dotenv-parser",
- "encoding",
- "google-drive",
- "image",
- "log",
- "qrcode",
- "serde",
- "serde_json",
- "snailquote",
- "tauri",
- "tauri-build",
- "tauri-plugin-dialog",
- "tauri-plugin-fs",
- "tauri-plugin-log",
- "tauri-plugin-notification",
- "tauri-plugin-opener",
- "tauri-plugin-os",
- "tauri-plugin-process",
- "tauri-plugin-single-instance",
- "tauri-plugin-updater",
- "tauri-plugin-window-state",
- "unicode-segmentation",
-]
-
-[[package]]
 name = "potential_utf"
 version = "0.1.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4947,6 +4916,37 @@ name = "smallvec"
 version = "1.16.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3244542535d5de959d90ec55d1b5ff0fd2bb7b1310223907d5f11932847f7b59"
+
+[[package]]
+name = "smartpos"
+version = "1.0.0"
+dependencies = [
+ "byteorder",
+ "chrono",
+ "dirs",
+ "dotenv-parser",
+ "encoding",
+ "google-drive",
+ "image",
+ "log",
+ "qrcode",
+ "serde",
+ "serde_json",
+ "snailquote",
+ "tauri",
+ "tauri-build",
+ "tauri-plugin-dialog",
+ "tauri-plugin-fs",
+ "tauri-plugin-log",
+ "tauri-plugin-notification",
+ "tauri-plugin-opener",
+ "tauri-plugin-os",
+ "tauri-plugin-process",
+ "tauri-plugin-single-instance",
+ "tauri-plugin-updater",
+ "tauri-plugin-window-state",
+ "unicode-segmentation",
+]
 
 [[package]]
 name = "snailquote"

@@ -56,7 +56,7 @@ pub fn write_data(data: String) {
   // println!("data: {:?}", data);
   let mut path = std::path::PathBuf::new();
   path.push(dirs::config_dir().unwrap());
-  path.push("com.posapp.rpps");
+  path.push("co.smartpos.rpps");
   let res = std::fs::create_dir_all(&path);
   match res {
     Err(e) => error!("Failed to create log directory {:?}", e),
@@ -72,7 +72,7 @@ pub fn save_printers(data: String) -> Result<Printers, String> {
   // println!("data: {:?}", data);
   let mut path = std::path::PathBuf::new();
   path.push(dirs::config_dir().unwrap());
-  path.push("com.posapp.rpps");
+  path.push("co.smartpos.rpps");
   let res = std::fs::create_dir_all(&path);
   match res {
     Err(e) => error!("Failed to create log directory {:?}", e),
@@ -88,7 +88,7 @@ pub fn save_printers(data: String) -> Result<Printers, String> {
 pub fn read_printers() -> Result<Printers, String> {
   let mut path = std::path::PathBuf::new();
   path.push(dirs::config_dir().unwrap());
-  path.push("com.posapp.rpps");
+  path.push("co.smartpos.rpps");
   path.push("printers.json");
   // println!("Printers:\n{:?}", path);
   let data = std::path::Path::new(&path).exists();
@@ -109,7 +109,7 @@ pub fn read_printers() -> Result<Printers, String> {
 pub fn read_data() -> Totals {
   let mut path = std::path::PathBuf::new();
   path.push(dirs::config_dir().unwrap());
-  path.push("com.posapp.rpps");
+  path.push("co.smartpos.rpps");
   path.push("data.json");
   let data = std::path::Path::new(&path).exists();
   // println!("{}", data);

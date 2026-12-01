@@ -9,7 +9,7 @@ import { _user } from '@stores/User';
 import { _state } from '@stores/AppState';
 import Confirm from '@shared/Confirm.svelte';
 import Loading from '@shared/Loading.svelte';
-import { _app_settings } from '@stores/AppData';
+import Brand from '@components/Auth/Brand.svelte';
 import FormError from '@shared/FormError.svelte';
 import { notifications } from '@stores/Notifications';
 
@@ -147,22 +147,7 @@ async function keyUpEvent(e) {
     <!-- <div class="absolute top-0 w-full h-full bg-dark-800 bg-no-repeat bg-cover" style="background-image: url(&quot;/images/bg_2.png&quot;);">
     </div> -->
     <div class="container m-auto px-4">
-      <h4 class="text-dark-800 dark:text-dark-100 py-2 px-4 mb-4 flex items-center justify-center text-3xl">
-        {#if $_app_settings?.company}
-          {#if $_app_settings.logo}
-            <div class="logo mx-auto rounded-md overflow-hidden">
-              <img src="{URL.createObjectURL($_app_settings.logo)}" alt="{$_app_settings.company}" class="w-full max-h-full max-w-full" />
-            </div>
-          {:else}
-            <span class="font-bold">{$_app_settings.company}</span>
-          {/if}
-        {:else}
-          <div class="logo">
-            <img class="block dark:hidden w-full mx-auto max-h-full max-w-full" src="{window.app_logo.light}" alt="{window.app_title}" />
-            <img class="hidden dark:block w-full mx-auto max-h-full max-w-full" src="{window.app_logo.dark}" alt="{window.app_title}" />
-          </div>
-        {/if}
-      </h4>
+      <Brand />
       <div class="flex content-center items-center justify-center h-full">
         <div class="w-full max-w-sm px-4">
           <div class="relative flex flex-col min-w-0 wrap-break-word w-full mb-6 shadow-sm rounded-lg bg-white dark:bg-dark-900 border-0">
