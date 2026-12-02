@@ -10,7 +10,7 @@ export class Printer {
   name: string;
 
   @IsNotEmpty()
-  @IsIn(['Network', 'Shared'])
+  @IsIn(['Network', 'Shared', 'File'])
   type: string;
 
   @IsOptional()
@@ -21,6 +21,9 @@ export class Printer {
 
   @IsOptional()
   shared_path: string;
+
+  @IsOptional()
+  file_path: string;
 
   @IsOptional()
   codepage: string;
@@ -53,8 +56,10 @@ export class Printer {
     order: Boolean = true,
     receipt: Boolean = true,
     created_at: string = new Date().toISOString(),
-    updated_at: string = new Date().toISOString()
+    updated_at: string = new Date().toISOString(),
+    file_path: string = null
   ) {
+    this.file_path = file_path;
     this.id = id;
     this.rev = rev;
     this.name = name;

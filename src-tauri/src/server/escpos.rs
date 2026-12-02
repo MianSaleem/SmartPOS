@@ -66,6 +66,36 @@ pub async fn print(json: &JsonValue) -> io::Result<()> {
       file => file,
     };
     file = Some(DeviceFile::from(temp_file.unwrap()));
+  } else if json["printer"]["type"] == "File" {
+    // File printer: saves each print as a plain-text file (printer commands and images are dropped).
+    if json["type"] == "open-cashdrawer" {
+      return Ok(());
+    }
+    let mut dir = match json["printer"]["file_path"].as_str().map(str::trim).filter(|p| !p.is_empty()) {
+      Some(p) => std::path::PathBuf::from(p),
+      None => {
+        let mut d = dirs::data_dir().unwrap_or_else(std::env::temp_dir);
+        d.push("SmartPOS");
+        d.push("Prints");
+        d
+      }
+    };
+    if let Err(e) = std::fs::create_dir_all(&dir) {
+      error!("Printing failed. Couldn't create print folder {}: {}", dir.display(), e);
+      return Err(io::Error::new(e.kind(), format!("Couldn't create print folder {}.", dir.display())));
+    }
+    let kind = match json["type"].as_str().map(|t| t.trim_start_matches("print-")) {
+      Some(t) if !t.is_empty() => t.to_string(),
+      _ => "print".to_string(),
+    };
+    dir.push(format!("{}_{}.txt", kind, Local::now().format("%Y-%m-%d_%H-%M-%S_%6f")));
+    match std::fs::OpenOptions::new().write(true).create_new(true).open(&dir) {
+      Ok(f) => file = Some(DeviceFile::from(f)),
+      Err(e) => {
+        error!("Printing failed. Couldn't create print file {}: {}", dir.display(), e);
+        return Err(io::Error::new(e.kind(), format!("Couldn't create print file {}.", dir.display())));
+      }
+    }
   } else {
     // Save to file
     let mut file_path = std::path::PathBuf::new();
@@ -89,150 +119,109 @@ pub async fn print(json: &JsonValue) -> io::Result<()> {
     return Ok(());
   }
 
-  if !file.is_none() {
-    // println!("file = {:?} ", file);
-    let mut printer = printer::Printer::new(file.unwrap(), None, None, None);
-
-    let null_value = serde_json::json!(null);
-
-    if json["type"] == "open-cashdrawer" {
-      printer.chain_cashdraw(2)?.chain_cashdraw(5)?;
-      return printer.flush();
-    } else {
-      if json["data"]["cash_drawer"] != null_value {
-        printer.chain_cashdraw(2)?.chain_cashdraw(5)?;
-      }
-
-      // print logo image
-      if json["logo"] != null_value {
-        let limg = image::open(json["logo"].as_str().unwrap()).unwrap();
-        let image = Image::from(limg);
-        // println!("image {:?}", image);
-        printer.chain_align("CT")?.chain_raster(&image, Some("dwdh"))?.chain_align("LT")?.chain_feed(1)?;
-      }
-      // if json["data"]["logo"] != null_value {
-      //   // let url = reqwest::Url::parse(json["data"]["logo"].as_str().unwrap());
-      //   // println!("url = {:?}", url);
-      //   // let img_bytes = reqwest::get(json["data"]["logo"].as_str().unwrap()).await;
-      //   match img_bytes {
-      //     Err(err) => {
-      //       error!("Logo fetch failed, {:?}", err.to_string());
-      //     }
-      //     Ok(_) => {
-      //       let img = img_bytes.unwrap().bytes().await.unwrap();
-      //       let limg = image::load_from_memory(&img).unwrap();
-      //       // println!("limg = {:?}", limg);
-      //       let image = Image::from(limg);
-      //       printer
-      //         .chain_align("CT")?
-      //         .chain_raster(&image, Some("dwdh"))?
-      //         .chain_align("LT")?
-      //         .chain_feed(1)?;
-      //     }
-      //   }
-      // }
-
-      if json["type"] == "print-receipt" {
-        if json["data"]["text"]["store_name"] != null_value {
-          printer
-            .chain_align("CT")?
-            .chain_style("B")?
-            .chain_size(2, 2)?
-            .chain_text(json["data"]["text"]["store_name"].as_str().unwrap())?
-            .chain_style("NORMAL")?
-            .chain_size(0, 0)?
-            .chain_align("LT")?;
-        }
-        if json["data"]["text"]["heading"] != null_value {
-          printer.chain_align("CT")?.chain_text(json["data"]["text"]["info"].as_str().unwrap())?.chain_align("LT")?;
-        }
-        if json["data"]["text"]["header"] != null_value {
-          printer
-            .chain_align("CT")?
-            .chain_style("B")?
-            .chain_text(json["data"]["text"]["header"].as_str().unwrap())?
-            .chain_align("LT")?
-            .chain_style("NORMAL")?;
-        }
-        if json["data"]["text"]["info"] != null_value {
-          printer.chain_text(json["data"]["text"]["info"].as_str().unwrap())?;
-        }
-        if json["data"]["text"]["items"] != null_value {
-          printer.chain_text(json["data"]["text"]["items"].as_str().unwrap())?;
-        }
-        if json["data"]["text"]["totals"] != null_value {
-          printer.chain_text(json["data"]["text"]["totals"].as_str().unwrap())?;
-        }
-        if json["data"]["text"]["footer"] != null_value {
-          printer.chain_align("CT")?.chain_text(json["data"]["text"]["footer"].as_str().unwrap())?.chain_align("LT")?;
-        }
-      }
-      return printer.chain_feed(1)?.chain_cut(false)?.flush();
+  if let Some(f) = file {
+    let mut printer = printer::Printer::new(f, None, None, None);
+    if json["printer"]["type"] == "File" {
+      // Same default as the receipt formatter in Receipt.svelte.
+      let cpl = &json["printer"]["chars_per_line"];
+      let width = cpl.as_u64().or_else(|| cpl.as_str().and_then(|s| s.trim().parse().ok())).filter(|w| *w > 0).unwrap_or(42);
+      printer.set_text_only(width as usize);
     }
+    return render(&mut printer, json);
   }
 
-  if !network_printer.is_none() {
-    let n = network_printer.unwrap();
-    // println!("network_printer = {:?} ", &n.as_ref().unwrap());
+  if let Some(n) = network_printer {
     let mut printer = printer::Printer::new(n.unwrap(), None, None, None);
-
-    let null_value = serde_json::json!(null);
-
-    if json["type"] == "open-cashdrawer" {
-      printer.chain_cashdraw(2)?.chain_cashdraw(5)?;
-      return printer.flush();
-    } else {
-      if json["data"]["cash_drawer"] != null_value {
-        printer.chain_cashdraw(2)?.chain_cashdraw(5)?;
-      }
-
-      // print logo image
-      if json["logo"] != null_value {
-        let limg = image::open(json["logo"].as_str().unwrap()).unwrap();
-        let image = Image::from(limg);
-        // println!("image {:?}", image);
-        printer.chain_align("CT")?.chain_raster(&image, Some("dwdh"))?.chain_align("LT")?.chain_feed(1)?;
-      }
-
-      // println!("TYPE {} {}", json["type"], json["data"]["type"]);
-      if json["type"] == "print-receipt" {
-        if json["data"]["text"]["store_name"] != null_value {
-          printer
-            .chain_align("CT")?
-            .chain_style("B")?
-            .chain_size(2, 2)?
-            .chain_text(json["data"]["text"]["store_name"].as_str().unwrap())?
-            .chain_style("NORMAL")?
-            .chain_size(0, 0)?
-            .chain_align("LT")?;
-        }
-        if json["data"]["text"]["heading"] != null_value {
-          printer.chain_align("CT")?.chain_text(json["data"]["text"]["info"].as_str().unwrap())?.chain_align("LT")?;
-        }
-        if json["data"]["text"]["header"] != null_value {
-          printer
-            .chain_align("CT")?
-            .chain_style("B")?
-            .chain_text(json["data"]["text"]["header"].as_str().unwrap())?
-            .chain_align("LT")?
-            .chain_style("NORMAL")?;
-        }
-        if json["data"]["text"]["info"] != null_value {
-          printer.chain_text(json["data"]["text"]["info"].as_str().unwrap())?;
-        }
-        if json["data"]["text"]["items"] != null_value {
-          printer.chain_text(json["data"]["text"]["items"].as_str().unwrap())?;
-        }
-        if json["data"]["text"]["totals"] != null_value {
-          printer.chain_text(json["data"]["text"]["totals"].as_str().unwrap())?;
-        }
-        if json["data"]["text"]["footer"] != null_value {
-          printer.chain_align("CT")?.chain_text(json["data"]["text"]["footer"].as_str().unwrap())?.chain_align("LT")?;
-        }
-      }
-      return printer.chain_feed(1)?.chain_cut(false)?.flush();
-    }
+    return render(&mut printer, json);
   }
 
   Ok(())
+}
+
+fn render<W: io::Write>(printer: &mut printer::Printer<W>, json: &JsonValue) -> io::Result<()> {
+  if json["type"] == "open-cashdrawer" {
+    printer.chain_cashdraw(2)?.chain_cashdraw(5)?;
+    return printer.flush();
+  }
+
+  // The frontend sends `cash_drawer: false` on reprints, so only an explicit true opens the drawer.
+  if json["data"]["cash_drawer"].as_bool() == Some(true) {
+    printer.chain_cashdraw(2)?.chain_cashdraw(5)?;
+  }
+
+  if let Some(logo) = json["logo"].as_str() {
+    match image::open(logo) {
+      Ok(limg) => {
+        let image = Image::from(limg);
+        printer.chain_align("CT")?.chain_raster(&image, Some("dwdh"))?.chain_align("LT")?.chain_feed(1)?;
+      }
+      Err(e) => error!("Couldn't load receipt logo {}: {}", logo, e),
+    }
+  }
+
+  // Receipt fields are sent directly in `data`; also accept the older nested `data.text` shape.
+  let data = if json["data"]["text"].is_object() { &json["data"]["text"] } else { &json["data"] };
+  let field = |key: &str| data[key].as_str().filter(|s| !s.trim().is_empty());
+
+  if let Some(t) = field("store_name") {
+    printer
+      .chain_align("CT")?
+      .chain_style("B")?
+      .chain_size(2, 2)?
+      .chain_text(t)?
+      .chain_style("NORMAL")?
+      .chain_size(0, 0)?
+      .chain_align("LT")?;
+  }
+  if let Some(t) = field("heading") {
+    printer.chain_align("CT")?.chain_text(t)?.chain_align("LT")?;
+  }
+  if let Some(t) = field("header") {
+    printer.chain_align("CT")?.chain_style("B")?.chain_text(t)?.chain_align("LT")?.chain_style("NORMAL")?;
+  }
+  for key in ["info", "items", "totals"] {
+    if let Some(t) = field(key) {
+      printer.chain_text(t)?;
+    }
+  }
+  if let Some(t) = field("footer") {
+    printer.chain_align("CT")?.chain_text(t)?.chain_align("LT")?;
+  }
+  printer.chain_feed(1)?.chain_cut(false)?.flush()
+}
+
+#[cfg(test)]
+mod tests {
+  use super::{printer::Printer, render};
+
+  #[test]
+  fn renders_receipt_payload_sent_by_frontend() {
+    // Same shape Receipt.svelte sends when reprinting from the sales list.
+    let json = serde_json::json!({
+      "logo": null,
+      "type": "",
+      "printer": { "type": "File" },
+      "data": {
+        "store_name": "Acme",
+        "heading": "Tax No.: 42\n",
+        "header": "Receipt",
+        "cash_drawer": false,
+        "info": "Order Ref: S-1",
+        "items": "#1   Tea\n     1 x 2.00      2.00\n",
+        "totals": "Grand Total : 2.00\n",
+        "footer": "Thanks"
+      }
+    });
+    let mut out: Vec<u8> = Vec::new();
+    {
+      let mut p = Printer::new(&mut out, None, None, None);
+      p.set_text_only(20);
+      render(&mut p, &json).unwrap();
+    }
+    let text = String::from_utf8(out).unwrap();
+    print!("{}", text);
+    for part in ["        Acme", "    Tax No.: 42", "Receipt", "Order Ref: S-1", "#1   Tea", "Grand Total : 2.00", "       Thanks"] {
+      assert!(text.contains(part), "missing {:?} in:\n{}", part, text);
+    }
+  }
 }

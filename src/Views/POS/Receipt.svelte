@@ -120,7 +120,7 @@ async function printNow() {
         } catch (e) {}
       }
 
-      var heading = $_app_settings.company;
+      var heading = '';
       var item_text = '';
       var totals_text = '';
       if (type == 'Order') {

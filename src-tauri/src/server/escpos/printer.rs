@@ -22,9 +22,54 @@ pub struct Printer<W: io::Write> {
   codec: EncodingRef,
   trap: EncoderTrap,
   width: Option<usize>,
+  // Text-only mode (File printer): drop ESC/POS commands and images, keep text with alignment applied.
+  text_only: bool,
+  text_align: TextAlign,
+  line_buf: String,
+}
+
+#[derive(Clone, Copy)]
+enum TextAlign {
+  Left,
+  Center,
+  Right,
 }
 
 impl<W: io::Write> Printer<W> {
+  /// Switch to plain-text output, padding aligned lines to `width` chars.
+  pub fn set_text_only(&mut self, width: usize) {
+    self.text_only = true;
+    self.width = Some(width);
+  }
+
+  fn write_text(&mut self, content: &str) -> io::Result<usize> {
+    if !self.text_only {
+      let rv = self.encode(content);
+      return self.write(rv.as_slice());
+    }
+    for (i, part) in content.split(consts::EOL).enumerate() {
+      if i > 0 {
+        let line = std::mem::take(&mut self.line_buf);
+        self.write_text_line(&line)?;
+      }
+      self.line_buf.push_str(part);
+    }
+    Ok(content.len())
+  }
+
+  fn write_text_line(&mut self, line: &str) -> io::Result<()> {
+    let line = line.trim_end_matches('\r').trim_end();
+    let len = UnicodeSegmentation::graphemes(line, true).count();
+    let width = self.width.unwrap_or(48);
+    let pad = match self.text_align {
+      _ if len == 0 || len >= width => 0,
+      TextAlign::Left => 0,
+      TextAlign::Center => (width - len) / 2,
+      TextAlign::Right => width - len,
+    };
+    writeln!(self.writer, "{}{}", " ".repeat(pad), line)
+  }
+
   pub fn new(
     writer: W,
     codec: Option<EncodingRef>,
@@ -39,6 +84,9 @@ impl<W: io::Write> Printer<W> {
         Some(width) => Some(width),
         None => Some(48),
       },
+      text_only: false,
+      text_align: TextAlign::Left,
+      line_buf: String::new(),
     }
   }
 
@@ -47,6 +95,9 @@ impl<W: io::Write> Printer<W> {
   }
 
   fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
+    if self.text_only {
+      return Ok(buf.len());
+    }
     self.writer.write(buf)
   }
 
@@ -64,6 +115,10 @@ impl<W: io::Write> Printer<W> {
   }
 
   pub fn flush(&mut self) -> io::Result<()> {
+    if self.text_only && !self.line_buf.is_empty() {
+      let line = std::mem::take(&mut self.line_buf);
+      self.write_text_line(&line)?;
+    }
     self.writer.flush()
   }
 
@@ -92,8 +147,7 @@ impl<W: io::Write> Printer<W> {
     self.print(content).map(|_| self)
   }
   pub fn print(&mut self, content: &str) -> io::Result<usize> {
-    let rv = self.encode(content);
-    self.write(rv.as_slice())
+    self.write_text(content)
   }
 
   pub fn chain_println(&mut self, content: &str) -> io::Result<&mut Self> {
@@ -126,12 +180,7 @@ impl<W: io::Write> Printer<W> {
   }
   pub fn feed(&mut self, n: usize) -> io::Result<usize> {
     let n = if n < 1 { 1 } else { n };
-    self.write(
-      iter::repeat(consts::EOL)
-        .take(n)
-        .collect::<String>()
-        .as_ref(),
-    )
+    self.write_text(&iter::repeat(consts::EOL).take(n).collect::<String>())
   }
 
   pub fn chain_control(&mut self, ctrl: &str) -> io::Result<&mut Self> {
@@ -170,6 +219,11 @@ impl<W: io::Write> Printer<W> {
           format!("Invalid alignment: {}", alignment),
         ))
       }
+    };
+    self.text_align = match align_upper.as_ref() {
+      "CT" => TextAlign::Center,
+      "RT" => TextAlign::Right,
+      _ => TextAlign::Left,
     };
     self.write(align_value)
   }
@@ -370,6 +424,10 @@ impl<W: io::Write> Printer<W> {
   }
 
   pub fn cut(&mut self, part: bool) -> io::Result<usize> {
+    if self.text_only {
+      // The 3-line feed only exists to clear the cutter; skip it in text files.
+      return Ok(0);
+    }
     let mut n_bytes = 0;
     n_bytes += self.print(
       iter::repeat(consts::EOL)
@@ -675,4 +733,23 @@ impl<W: io::Write> Printer<W> {
   //   return this
   // }
   // }
+}
+
+#[cfg(test)]
+mod tests {
+  use super::Printer;
+
+  #[test]
+  fn text_only_drops_commands_and_aligns() {
+    let mut out: Vec<u8> = Vec::new();
+    {
+      let mut p = Printer::new(&mut out, None, None, None);
+      p.set_text_only(10);
+      p.chain_align("CT").unwrap().chain_style("B").unwrap().chain_size(2, 2).unwrap().chain_text("Shop").unwrap();
+      p.chain_align("LT").unwrap().chain_text("a  1\nb  2").unwrap();
+      p.chain_align("RT").unwrap().chain_text("9.99").unwrap();
+      p.chain_feed(1).unwrap().chain_cut(false).unwrap().flush().unwrap();
+    }
+    assert_eq!(String::from_utf8(out).unwrap(), "   Shop\na  1\nb  2\n      9.99\n\n");
+  }
 }

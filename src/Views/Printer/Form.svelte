@@ -5,6 +5,7 @@ import { validate } from 'class-validator';
 import { notifyUnshownErrors } from '@helpers/formErrors';
 import { Printer } from '@models/Printer';
 import { createEventDispatcher, onMount } from 'svelte';
+import { open } from '@tauri-apps/plugin-dialog';
 
 import { _ } from '@app/i18n';
 import { AppUser } from '@stores/AppUser';
@@ -25,7 +26,15 @@ export let printer: any;
 let types = [
   { value: 'Shared', label: 'Shared' },
   { value: 'Network', label: 'Network' },
+  { value: 'File', label: 'File' },
 ];
+
+async function chooseFolder() {
+  const folder = await open({ directory: true, multiple: false, defaultPath: printer.file_path || undefined });
+  if (typeof folder === 'string') {
+    printer.file_path = folder;
+  }
+}
 let encodings = [
   { label: 'UTF-8', value: 'UTF-8' },
   { label: 'UTF-16', value: 'UTF-16' },
@@ -145,6 +154,24 @@ async function handleSubmit() {
                   <input type="text" bind:value={printer.shared_path} name="shared_path" id="shared_path" class="input" />
                 </div>
                 <FormError errors={form_errors} key="shared_path" />
+              </div>
+            {/if}
+
+            {#if printer.type == 'File'}
+              <div class="col-span-full">
+                <label for="file_path" class="label"> {$_('Save Prints To Folder')} </label>
+                <div class="mt-1 flex gap-3">
+                  <input
+                    type="text"
+                    bind:value={printer.file_path}
+                    name="file_path"
+                    id="file_path"
+                    class="input"
+                    placeholder={$_('Leave empty to use the app data Prints folder')}
+                  />
+                  <button type="button" class="btn-secondary whitespace-nowrap" on:click={chooseFolder}> {$_('Browse')} </button>
+                </div>
+                <FormError errors={form_errors} key="file_path" />
               </div>
             {/if}
 

@@ -253,6 +253,13 @@ function print() {
                             {row.ip_address || ''}<span class="text-dark-500 dark:text-dark-400">:</span>{row.port || ''}
                           </code><span class="text-dark-500 dark:text-dark-400">]</span>
                         {/if}
+                        {#if row.type == 'File' && row.file_path}
+                          <span class="text-dark-500 dark:text-dark-400">[</span><code class="text-xs">{row.file_path}</code><span
+                            class="text-dark-500 dark:text-dark-400"
+                          >
+                            ]
+                          </span>
+                        {/if}
                         {#if row.type == 'Shared'}
                           <span class="text-dark-500 dark:text-dark-400">[</span><code class="text-xs">{row.shared_path || ''}</code><span
                             class="text-dark-500 dark:text-dark-400"
