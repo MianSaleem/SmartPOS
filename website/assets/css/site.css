@@ -247,14 +247,17 @@ p {
   position: sticky;
   top: 0;
   z-index: 50;
-  background: color-mix(in srgb, var(--paper) 82%, transparent);
-  backdrop-filter: saturate(1.4) blur(14px);
-  -webkit-backdrop-filter: saturate(1.4) blur(14px);
-  border-bottom: 1px solid transparent;
-  transition: border-color 0.2s ease;
+  /* a light sky-blue tint, see-through, with the page blurred behind it */
+  background: color-mix(in srgb, color-mix(in srgb, var(--sky) 1%, var(--paper)) 89%, transparent);
+  backdrop-filter: saturate(1.6) blur(24px);
+  -webkit-backdrop-filter: saturate(1.6) blur(16px);
+  border-bottom: 1px solid color-mix(in srgb, var(--sky) 4%, transparent);
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease;
 }
 .site-header.scrolled {
-  border-bottom-color: var(--line);
+  border-bottom-color: color-mix(in srgb, var(--sky) 10%, transparent);
 }
 .nav {
   display: flex;
@@ -271,6 +274,7 @@ p {
   font-style: italic;
   font-weight: 500;
   letter-spacing: -0.01em;
+  flex-shrink: 0;
 }
 .brand .mark {
   width: 28px;
@@ -311,7 +315,7 @@ p {
   text-decoration: none;
   color: var(--ink-2);
   font-size: 15px;
-  padding: 8px 12px;
+  padding: 6px 12px;
   border-radius: 999px;
 }
 .nav-links a:hover {
@@ -325,8 +329,8 @@ p {
   gap: 8px;
 }
 .icon-btn {
-  width: 40px;
-  height: 40px;
+  width: 36px;
+  height: 36px;
   display: inline-grid;
   place-items: center;
   border-radius: 999px;
@@ -532,7 +536,9 @@ p {
   font-size: 11.5px;
   line-height: 1.55;
   border-radius: 4px;
-  box-shadow: 0 30px 50px -18px rgb(0 0 0 / 0.35), 0 2px 6px rgb(0 0 0 / 0.08);
+  box-shadow:
+    0 30px 50px -18px rgb(0 0 0 / 0.35),
+    0 2px 6px rgb(0 0 0 / 0.08);
   transform: rotate(2.5deg);
   --tooth: 8px;
   mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(var(--tooth) * 2) 100%;
