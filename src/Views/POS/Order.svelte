@@ -137,6 +137,18 @@ function updateCash(opt, i) {
   // payment.amount == sale.grand_total + sale.rounding ? (payment.amount = Number(opt)) : (payment.amount += Number(opt));
 }
 
+// Cash Tendered / Change Returned, shared by the payment screen and the saved sale (printed on the receipt).
+// `paying` comes from the cash note buttons; without them the entered amount is what was tendered.
+// Cash handed over can't be less than the cash being paid, so for Cash it's at least the amount
+// (a missing method counts as Cash, as in the register totals).
+function cashTender(paying, amount, payable, method) {
+  const notes = Number(paying) || 0;
+  const paid = Number(amount) || 0;
+  const tendered = format_decimal((method || 'Cash') === 'Cash' ? Math.max(notes, paid) : notes > 0 ? notes : paid);
+  return { tendered, change: format_decimal(Math.max(0, tendered - payable)) };
+}
+$: tender = cashTender(payment.paying, payment.amount, sale_payable(sale), payment.method);
+
 function clearNotes() {
   payment.paying = 0; //sale.grand_total + sale.rounding;
   noteCounts = noteCounts.map(() => 0);
@@ -444,11 +456,10 @@ async function handleSubmit() {
     delete sale.table;
     sale.date = dayjs().format('YYYY-MM-DD');
     // Record what the customer handed over and the change given back, for the receipt.
-    // `paying` comes from the cash note buttons; without them the entered amount is what was tendered.
     // Read before payment.amount is capped to the payable total below.
-    const tendered = format_decimal(Number(payment.paying) > 0 ? payment.paying : payment.amount);
+    const { tendered, change } = cashTender(payment.paying, payment.amount, sale_payable(sale), payment.method);
     sale.paying = tendered;
-    sale.change = format_decimal(Math.max(0, tendered - sale_payable(sale)));
+    sale.change = change;
     let res = await _sale.$create(sale);
 
     if (res.id) {
@@ -885,9 +896,9 @@ async function handleSubmit() {
             {format_number(sale.grand_total + sale.rounding)}
           </dd>
           <dt class="col-end-1 font-semibold">{$_('Cash Tendered')}</dt>
-          <dd class="font-bold ltr:text-right rtl:text-left">{format_number(payment.paying)}</dd>
+          <dd class="font-bold ltr:text-right rtl:text-left">{format_number(tender.tendered)}</dd>
           <dt class="col-end-1 font-semibold">{$_('Change Returned')}</dt>
-          <dd class="font-bold ltr:text-right rtl:text-left">{format_number(payment.paying - sale.grand_total - sale.rounding)}</dd>
+          <dd class="font-bold ltr:text-right rtl:text-left">{format_number(tender.change)}</dd>
         </dl>
       </div>
 
