@@ -11,7 +11,7 @@ website/
 └── assets/
     ├── css/site.css
     ├── js/site.js      theme toggle, OS detection, gallery tabs, live release links
-    ├── fonts/          Instrument Sans (self-hosted, OFL)
+    ├── fonts/          Instrument Sans, plus Inter Display as the non-Apple fallback for the SF Pro Display hero headline (self-hosted, OFL)
     ├── icons/
     └── img/            og.png, logo mark, app screenshots (WebP, light + dark)
 ```
