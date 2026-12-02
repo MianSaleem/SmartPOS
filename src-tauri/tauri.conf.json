@@ -44,7 +44,7 @@
   },
   "plugins": {
     "updater": {
-      "pubkey": "",
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDgyMEZBMjk3MDI4RjQxMEUKUldRT1FZOENsNklQZ2kvY0t2MWQ4T3drdkQ5Sk9uazBWKytDbm5wQWRpUzRHVWxoTmlYWEEvZlcK",
       "endpoints": ["https://github.com/MianSaleem/SmartPOS/releases/latest/download/latest.json"]
     }
   },
