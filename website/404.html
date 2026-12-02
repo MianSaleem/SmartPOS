@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Page not found — SmartPOS</title>
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d0d0c" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/assets/css/site.css" />
+    <script>
+      try {
+        var t = localStorage.getItem('theme');
+        if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    </script>
+    <style>
+      .nf {
+        min-height: 100vh;
+        min-height: 100dvh;
+        display: grid;
+        place-items: center;
+        text-align: center;
+        padding: 40px var(--gutter);
+      }
+      .nf .logo {
+        display: inline-block;
+        margin-bottom: 32px;
+      }
+      .nf .brand-logo {
+        height: 36px;
+      }
+      .nf h1 {
+        font-size: clamp(36px, 6vw, 60px);
+        letter-spacing: -0.035em;
+      }
+      .nf p {
+        margin: 16px auto 0;
+        max-width: 440px;
+        color: var(--ink-2);
+        font-size: 18px;
+      }
+      .nf .hero-cta {
+        margin-top: 30px;
+        display: flex;
+        gap: 12px;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="nf">
+      <div>
+        <a class="logo" href="/" aria-label="SmartPOS home">
+          <img class="brand-logo on-light" src="/assets/img/smartpos-logo-dark.png" width="252" height="36" alt="SmartPOS" />
+          <img class="brand-logo on-dark" src="/assets/img/smartpos-logo-light.png" width="252" height="36" alt="SmartPOS" />
+        </a>
+        <br />
+        <span class="eyebrow">404</span>
+        <h1 style="margin-top: 14px">This item isn't in stock.</h1>
+        <p>The page you're looking for doesn't exist or has moved.</p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="/">Back to SmartPOS</a>
+          <a class="btn" href="/#download">Download</a>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

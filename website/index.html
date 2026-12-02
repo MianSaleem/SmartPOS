@@ -1,0 +1,1147 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SmartPOS — Free, open-source point of sale for Mac, Windows &amp; Linux</title>
+    <meta
+      name="description"
+      content="SmartPOS is a free, open-source desktop point of sale for shops, cafés and small businesses. Sell, track stock, run cash registers and see reports — offline, with no subscription or license key."
+    />
+    <link rel="canonical" href="https://smartpos.co/" />
+    <meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d0d0c" media="(prefers-color-scheme: dark)" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="SmartPOS" />
+    <meta property="og:url" content="https://smartpos.co/" />
+    <meta property="og:title" content="SmartPOS — Free, open-source point of sale" />
+    <meta
+      property="og:description"
+      content="A complete desktop POS for shops and cafés. Works offline. No subscription, no license key. macOS, Windows and Linux."
+    />
+    <meta property="og:image" content="https://smartpos.co/assets/img/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="preload" href="/assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/assets/css/site.css" />
+
+    <script>
+      try {
+        var t = localStorage.getItem('theme');
+        if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    </script>
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "SmartPOS",
+        "url": "https://smartpos.co/",
+        "applicationCategory": "BusinessApplication",
+        "applicationSubCategory": "Point of Sale",
+        "operatingSystem": "macOS 11+, Windows 10+, Linux",
+        "description": "Free, open-source desktop point of sale for small and medium businesses.",
+        "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+        "isAccessibleForFree": true,
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "image": "https://smartpos.co/assets/img/og.png",
+        "screenshot": "https://smartpos.co/assets/img/screens/light-pos.webp",
+        "codeRepository": "https://github.com/MianSaleem/SmartPOS",
+        "inLanguage": ["en", "ar", "es"]
+      }
+    </script>
+  </head>
+  <body>
+    <!-- icon sprite -->
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <defs>
+        <symbol id="mark" viewBox="0 0 100 100" fill="currentColor">
+          <circle cx="50" cy="50" r="10.2" />
+          <circle cx="50" cy="20.5" r="7.8" />
+          <circle cx="79.5" cy="50" r="7.8" />
+          <circle cx="50" cy="79.5" r="7.8" />
+          <circle cx="20.5" cy="50" r="7.8" />
+          <circle cx="30.4" cy="30.4" r="7.8" />
+          <circle cx="69.6" cy="30.4" r="7.8" />
+          <circle cx="30.4" cy="69.6" r="7.8" />
+          <circle cx="69.6" cy="69.6" r="7.8" />
+        </symbol>
+        <symbol id="i-github" viewBox="0 0 36 36" fill="currentColor">
+          <path
+            d="M18 2C9.16 2 2 9.16 2 18c0 7.07 4.58 13.07 10.94 15.18.8.15 1.1-.35 1.1-.77v-2.72c-4.45.97-5.39-2.15-5.39-2.15-.73-1.85-1.78-2.34-1.78-2.34-1.45-.99.11-.97.11-.97 1.6.11 2.45 1.65 2.45 1.65 1.43 2.44 3.75 1.74 4.66 1.33.15-1.03.56-1.74 1.02-2.14-3.55-.4-7.29-1.78-7.29-7.91 0-1.75.62-3.18 1.65-4.3-.17-.4-.71-2.03.16-4.23 0 0 1.34-.43 4.4 1.64A15.3 15.3 0 0 1 18 9.74c1.36 0 2.73.18 4 .54 3.06-2.07 4.4-1.64 4.4-1.64.87 2.2.32 3.83.16 4.23 1.03 1.12 1.64 2.55 1.64 4.3 0 6.15-3.74 7.5-7.3 7.9.57.49 1.08 1.47 1.08 2.96v4.39c0 .43.29.93 1.1.77C29.42 31.06 34 25.07 34 18 34 9.16 26.84 2 18 2"
+          />
+        </symbol>
+        <symbol
+          id="i-check"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <circle cx="12" cy="12" r="9" />
+          <path d="m8.5 12.3 2.4 2.4 4.8-5.2" />
+        </symbol>
+        <symbol
+          id="i-arrow"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M5 12h14m-6-6 6 6-6 6" />
+        </symbol>
+        <symbol
+          id="i-down"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M12 4v12m0 0-5-5m5 5 5-5M5 20h14" />
+        </symbol>
+        <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+        </symbol>
+        <symbol
+          id="i-moon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a7 7 0 0 0 10.7 10.7Z" />
+        </symbol>
+        <symbol
+          id="i-bag"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M5 8h14l-1 12H6L5 8Z" />
+          <path d="M9 8V6a3 3 0 0 1 6 0v2" />
+        </symbol>
+        <symbol
+          id="i-box"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z" />
+          <path d="m4 7.5 8 4.5 8-4.5M12 12v9" />
+        </symbol>
+        <symbol
+          id="i-truck"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M3 6h11v10H3zM14 9h4l3 3v4h-7" />
+          <circle cx="7" cy="18" r="2" />
+          <circle cx="17" cy="18" r="2" />
+        </symbol>
+        <symbol
+          id="i-users"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <circle cx="9" cy="8" r="3.5" />
+          <path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6" />
+          <path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.3c1.8.9 3 2.9 3 5.7" />
+        </symbol>
+        <symbol
+          id="i-cash"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <rect x="3" y="6" width="18" height="12" rx="2" />
+          <circle cx="12" cy="12" r="2.5" />
+          <path d="M6.5 9.5v.01M17.5 14.5v.01" />
+        </symbol>
+        <symbol
+          id="i-gift"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <rect x="3.5" y="8" width="17" height="4" rx="1" />
+          <path d="M5 12v8h14v-8M12 8v12M12 8S10.5 3.5 8 4.5 9 8 12 8Zm0 0s1.5-4.5 4-3.5S15 8 12 8Z" />
+        </symbol>
+        <symbol
+          id="i-wallet"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M4 7a2 2 0 0 1 2-2h11v4" />
+          <path d="M4 7v11a2 2 0 0 0 2 2h14V9H6a2 2 0 0 1-2-2Z" />
+          <path d="M16.5 14.5h.01" />
+        </symbol>
+        <symbol
+          id="i-return"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M9 14 4 9l5-5" />
+          <path d="M4 9h11a5 5 0 0 1 0 10h-3" />
+        </symbol>
+        <symbol
+          id="i-chart"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M4 4v16h16" />
+          <path d="M8 16v-4M12 16V8M16 16v-6M20 16V6" />
+        </symbol>
+        <symbol
+          id="i-printer"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M7 9V3h10v6" />
+          <rect x="3" y="9" width="18" height="8" rx="2" />
+          <path d="M7 14h10v7H7z" />
+        </symbol>
+        <symbol id="i-barcode" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <path d="M4 6v12M7.5 6v12M10 6v12M13.5 6v12M16 6v12M20 6v12" />
+        </symbol>
+        <symbol
+          id="i-lock"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <rect x="4.5" y="10.5" width="15" height="10" rx="2" />
+          <path d="M8 10.5V7a4 4 0 0 1 8 0v3.5M12 14.5v2" />
+        </symbol>
+        <symbol
+          id="i-upload"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z" />
+          <path d="M14 3v5h5M12 18v-6m-2.5 2.5L12 12l2.5 2.5" />
+        </symbol>
+        <symbol
+          id="i-monitor"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <rect x="3" y="4" width="18" height="12" rx="2" />
+          <path d="M8 20h8M12 16v4" />
+        </symbol>
+        <symbol
+          id="i-db"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <ellipse cx="12" cy="5.5" rx="7.5" ry="2.5" />
+          <path d="M4.5 5.5v13c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5v-13M4.5 12c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5" />
+        </symbol>
+        <symbol
+          id="i-cloud"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M7 18a4.5 4.5 0 0 1-.6-9 6 6 0 0 1 11.5 1.5A3.8 3.8 0 0 1 17.5 18H7Z" />
+        </symbol>
+        <symbol
+          id="i-sync"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M20 11a8 8 0 0 0-14.3-4.3L4 8.5M4 4v4.5h4.5M4 13a8 8 0 0 0 14.3 4.3l1.7-1.8M20 20v-4.5h-4.5" />
+        </symbol>
+        <symbol
+          id="i-file"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z" />
+          <path d="M14 3v5h5M9 13h6M9 17h4" />
+        </symbol>
+        <symbol
+          id="i-globe"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <circle cx="12" cy="12" r="9" />
+          <path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z" />
+        </symbol>
+        <symbol
+          id="i-keyboard"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <rect x="2.5" y="6" width="19" height="12" rx="2" />
+          <path d="M6 10h.01M9.5 10h.01M13 10h.01M16.5 10h.01M8 14h8" />
+        </symbol>
+        <symbol
+          id="i-qr"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <rect x="4" y="4" width="6" height="6" rx="1" />
+          <rect x="14" y="4" width="6" height="6" rx="1" />
+          <rect x="4" y="14" width="6" height="6" rx="1" />
+          <path d="M14 14h2v2M20 14v.01M14 20h.01M17 17h3v3h-3z" />
+        </symbol>
+        <symbol
+          id="i-apple"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path
+            d="M12 7.5c-1.2-1-2.6-1.3-3.8-1-2.4.6-3.8 3.1-3.2 6.6.6 3.6 2.8 7 4.6 6.9.9 0 1.4-.6 2.4-.6s1.5.6 2.4.6c1.8.1 4-3.3 4.6-6.9.6-3.5-.8-6-3.2-6.6-1.2-.3-2.6 0-3.8 1Z"
+          />
+          <path d="M12 7.5c0-2 1.3-3.6 3-4" />
+        </symbol>
+        <symbol id="i-windows" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M3 5.6 10.4 4.6v6.8H3V5.6Zm8.5-1.1L21 3.2v8.2h-9.5V4.5ZM3 12.6h7.4v6.8L3 18.4v-5.8Zm8.5 0H21v8.2l-9.5-1.3v-6.9Z" />
+        </symbol>
+        <symbol
+          id="i-linux"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <rect x="3" y="4" width="18" height="16" rx="2.5" />
+          <path d="m7 10 3 2.5L7 15M12.5 15H17" />
+        </symbol>
+      </defs>
+    </svg>
+
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap nav">
+        <a class="brand" href="/" aria-label="SmartPOS home">
+          <img class="brand-logo on-light" src="/assets/img/smartpos-logo-dark.png" width="168" height="24" alt="SmartPOS" />
+          <img class="brand-logo on-dark" src="/assets/img/smartpos-logo-light.png" width="168" height="24" alt="SmartPOS" />
+        </a>
+        <nav class="nav-links" aria-label="Primary">
+          <a href="#features">Features</a>
+          <a href="#tour">Tour</a>
+          <a href="#data">Your data</a>
+          <a href="#open-source">Open source</a>
+          <a href="#faq">FAQ</a>
+        </nav>
+        <div class="nav-end">
+          <a class="icon-btn" href="https://github.com/MianSaleem/SmartPOS" aria-label="SmartPOS on GitHub">
+            <svg aria-hidden="true"><use href="#i-github" /></svg>
+          </a>
+          <button class="icon-btn theme-toggle" type="button" aria-label="Toggle dark mode">
+            <svg class="i-moon" aria-hidden="true"><use href="#i-moon" /></svg>
+            <svg class="i-sun" aria-hidden="true"><use href="#i-sun" /></svg>
+          </button>
+          <a class="btn btn-primary btn-sm" href="#download">Download</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <!-- ============ HERO ============ -->
+      <section class="hero">
+        <div class="wrap">
+          <div class="hero-copy">
+            <a class="badge" href="#open-source"><b>GPL-3.0</b> Free and open source — every feature included</a>
+            <h1>Run the counter.<br /><em>Keep the money.</em></h1>
+            <p class="lede">
+              SmartPOS is a complete point of sale for shops, cafés and small businesses. Sell, track stock, close registers and read your
+              reports — on your own computer, even without internet. No subscription, no license key, no account.
+            </p>
+            <div class="hero-cta">
+              <a class="btn btn-primary" href="#download">
+                <svg aria-hidden="true"><use href="#i-down" /></svg>
+                <span data-os-label>Download SmartPOS</span>
+              </a>
+              <a class="btn" href="https://github.com/MianSaleem/SmartPOS">
+                <svg aria-hidden="true"><use href="#i-github" /></svg>
+                View source
+              </a>
+            </div>
+            <p class="hero-meta">macOS 11+ · Windows 10+ · Linux &nbsp;·&nbsp; English, العربية, Español</p>
+          </div>
+
+          <div class="hero-stage">
+            <div class="window">
+              <div class="window-bar" aria-hidden="true"><span></span><span></span><span></span><span class="title">SmartPOS</span></div>
+              <img
+                class="shot-light"
+                src="/assets/img/screens/light-pos.webp"
+                width="2000"
+                height="1250"
+                alt="SmartPOS point-of-sale screen: product grid of café drinks on the left, an order with four items and a 29.20 total on the right, and a Payment button."
+              />
+              <img
+                class="shot-dark"
+                src="/assets/img/screens/dark-pos.webp"
+                width="2000"
+                height="1250"
+                loading="lazy"
+                alt="SmartPOS point-of-sale screen in dark mode with a product grid and an open order."
+              />
+            </div>
+
+            <div class="receipt" aria-hidden="true">
+              <div class="r-head">CORNER CAFÉ</div>
+              <div class="r-sub">Sale #A381 · Register 1</div>
+              <hr />
+              <div class="row"><span>2 × Espresso</span><span>5.00</span></div>
+              <div class="row"><span>4 × Caffe Latte</span><span>15.20</span></div>
+              <div class="row"><span>2 × Iced Americano</span><span>6.00</span></div>
+              <div class="row"><span>2 × Sparkling Water</span><span>3.00</span></div>
+              <hr />
+              <div class="row"><span>VAT 5% (incl.)</span><span>1.39</span></div>
+              <div class="row total"><span>TOTAL</span><span>29.20</span></div>
+              <div class="row"><span>Cash</span><span>50.00</span></div>
+              <div class="row"><span>Change</span><span>20.80</span></div>
+              <svg class="r-qr" viewBox="0 0 25 25" shape-rendering="crispEdges">
+                <path
+                  stroke="currentColor"
+                  d="M0 0.5h7m2 0h1m1 0h2m3 0h1m1 0h7M0 1.5h1m5 0h1m3 0h2m1 0h1m1 0h1m2 0h1m5 0h1M0 2.5h1m1 0h3m1 0h1m1 0h1m1 0h2m2 0h1m1 0h1m1 0h1m1 0h3m1 0h1M0 3.5h1m1 0h3m1 0h1m1 0h1m1 0h2m1 0h2m3 0h1m1 0h3m1 0h1M0 4.5h1m1 0h3m1 0h1m1 0h2m1 0h3m4 0h1m1 0h3m1 0h1M0 5.5h1m5 0h1m1 0h2m1 0h6m1 0h1m5 0h1M0 6.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M8 7.5h1m1 0h1m3 0h1M0 8.5h1m1 0h5m2 0h4m2 0h2m1 0h5M0 9.5h1m1 0h2m7 0h3m2 0h1m2 0h1m3 0h1M0 10.5h3m1 0h3m1 0h1m1 0h1m2 0h5m1 0h3m1 0h2M0 11.5h1m1 0h1m7 0h2m1 0h1m2 0h3m5 0h1M0 12.5h4m2 0h1m1 0h1m2 0h2m1 0h1m2 0h4m1 0h3M0 13.5h1m1 0h1m4 0h1m1 0h2m5 0h1m2 0h1m1 0h1m1 0h1M0 14.5h1m1 0h1m2 0h2m1 0h1m1 0h3m2 0h1m2 0h4m1 0h2M0 15.5h1m2 0h1m5 0h3m2 0h2m1 0h4m3 0h1M0 16.5h1m1 0h3m1 0h1m1 0h1m2 0h1m3 0h6m1 0h1M8 17.5h1m1 0h1m1 0h3m1 0h1m3 0h2M0 18.5h7m3 0h1m2 0h2m1 0h1m1 0h1m1 0h1m1 0h3M0 19.5h1m5 0h1m1 0h2m2 0h2m2 0h1m3 0h2m1 0h1M0 20.5h1m1 0h3m1 0h1m1 0h3m1 0h1m1 0h7m1 0h1m1 0h1M0 21.5h1m1 0h3m1 0h1m1 0h1m1 0h1m4 0h1m1 0h2m1 0h5M0 22.5h1m1 0h3m1 0h1m1 0h5m4 0h1m3 0h2m1 0h1M0 23.5h1m5 0h1m4 0h1m2 0h1m1 0h1m1 0h4m2 0h1M0 24.5h7m1 0h1m2 0h1m7 0h6"
+                />
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="facts">
+          <div class="wrap">
+            <ul>
+              <li><strong>$0</strong><span>No subscription, no per-till fees</span></li>
+              <li><strong>Offline</strong><span>Keeps selling when the internet drops</span></li>
+              <li><strong>3 platforms</strong><span>macOS, Windows and Linux</span></li>
+              <li><strong>3 languages</strong><span>English, Arabic (RTL) and Spanish</span></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ POS ============ -->
+      <section class="section" id="features">
+        <div class="wrap split">
+          <div class="split-copy reveal">
+            <span class="eyebrow">At the counter</span>
+            <h2>Fast enough for the morning rush.</h2>
+            <p>
+              Scan a barcode or tap a photo, and the item is on the order. Keep several orders open at once — one per table, one on hold —
+              and take payment with quick-cash buttons that work out the change for you.
+            </p>
+            <ul class="ticks">
+              <li>
+                <svg aria-hidden="true"><use href="#i-check" /></svg
+                ><span><b>Barcode and scale labels.</b> Reads price- and weight-embedded barcodes from weighing scales.</span>
+              </li>
+              <li>
+                <svg aria-hidden="true"><use href="#i-check" /></svg
+                ><span><b>Multiple open orders.</b> Name them by table or reference and switch between them.</span>
+              </li>
+              <li>
+                <svg aria-hidden="true"><use href="#i-check" /></svg
+                ><span><b>Customer display.</b> A second window shows the shopper their items and total.</span>
+              </li>
+              <li>
+                <svg aria-hidden="true"><use href="#i-check" /></svg
+                ><span><b>Receipts on thermal printers.</b> ESC/POS printing, with optional auto-print after each sale.</span>
+              </li>
+              <li>
+                <svg aria-hidden="true"><use href="#i-check" /></svg
+                ><span><b>Keyboard shortcuts.</b> Search, add, pay and print without reaching for the mouse.</span>
+              </li>
+            </ul>
+          </div>
+          <div class="frame reveal">
+            <img
+              class="shot-light"
+              src="/assets/img/screens/light-pay.webp"
+              width="2000"
+              height="1250"
+              loading="lazy"
+              alt="Finalize Sale dialog: payable 29.20, paying 50.00 with the 50 quick-cash button, change 20.80, payment method Cash."
+            />
+            <img
+              class="shot-dark"
+              src="/assets/img/screens/dark-pay.webp"
+              width="2000"
+              height="1250"
+              loading="lazy"
+              alt="Finalize Sale dialog in dark mode showing 20.80 change from 50.00."
+            />
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ FEATURE GRID ============ -->
+      <section class="section alt" aria-labelledby="all-h">
+        <div class="wrap">
+          <div class="section-head reveal">
+            <span class="eyebrow">Back office</span>
+            <h2 id="all-h">Everything behind the counter, too.</h2>
+            <p>The parts of running a shop that happen after the customer leaves. All included, nothing to unlock.</p>
+          </div>
+          <div class="grid reveal">
+            <div class="cell">
+              <div class="ico">
+                <svg aria-hidden="true"><use href="#i-box" /></svg>
+              </div>
+              <h3>Products &amp; stock</h3>
+              <p>Units, variants, photos and categories. Live quantities, low-stock alerts and a trail of every movement.</p>
+            </div>
+            <div class="cell">
+              <div class="ico">
+                <svg aria-hidden="true"><use href="#i-truck" /></svg>
+              </div>
+              <h3>Purchases &amp; suppliers</h3>
+              <p>Record what you buy, track what you owe and pay suppliers in part or in full.</p>
+            </div>
+            <div class="cell">
+              <div class="ico">
+                <svg aria-hidden="true"><use href="#i-users" /></svg>
+              </div>
+              <h3>Customers</h3>
+              <p>Customer accounts with credit sales, payments received and a printable statement.</p>
+            </div>
+            <div class="cell">
+              <div class="ico">
+                <svg aria-hidden="true"><use href="#i-cash" /></svg>
+              </div>
+              <h3>Cash registers</h3>
+              <p>Open a shift with a float, close it with a count. See exactly what each register took.</p>
+            </div>
+            <div class="cell">
+              <div class="ico">
+                <svg aria-hidden="true"><use href="#i-return" /></svg>
+              </div>
+              <h3>Returns &amp; write-offs</h3>
+              <p>Sale and purchase returns, damaged and expired stock — kept separate so the numbers stay honest.</p>
+            </div>
+            <div class="cell">
+              <div class="ico">
+                <svg aria-hidden="true"><use href="#i-chart" /></svg>
+              </div>
+              <h3>Reports</h3>
+              <p>Sales, purchases, expenses, payments, customers, suppliers and tax totals — for any date range.</p>
+            </div>
+            <div class="cell">
+              <div class="ico">
+                <svg aria-hidden="true"><use href="#i-gift" /></svg>
+              </div>
+              <h3>Gift cards</h3>
+              <p>Issue cards with a balance and accept them as payment at the till.</p>
+            </div>
+            <div class="cell">
+              <div class="ico">
+                <svg aria-hidden="true"><use href="#i-wallet" /></svg>
+              </div>
+              <h3>Expenses</h3>
+              <p>Rent, wages, deliveries. Log them with attachments so profit means profit.</p>
+            </div>
+            <div class="cell">
+              <div class="ico">
+                <svg aria-hidden="true"><use href="#i-lock" /></svg>
+              </div>
+              <h3>Staff accounts</h3>
+              <p>Separate admin and staff logins for everyone who works the till.</p>
+            </div>
+            <div class="cell">
+              <div class="ico">
+                <svg aria-hidden="true"><use href="#i-upload" /></svg>
+              </div>
+              <h3>CSV import</h3>
+              <p>Bring products, categories, customers, suppliers, sales and purchases from your old system.</p>
+            </div>
+            <div class="cell">
+              <div class="ico">
+                <svg aria-hidden="true"><use href="#i-barcode" /></svg>
+              </div>
+              <h3>Barcodes</h3>
+              <p>Code 128, Code 39, EAN-8, EAN-13 and UPC — use your suppliers' codes or generate your own.</p>
+            </div>
+            <div class="cell">
+              <div class="ico">
+                <svg aria-hidden="true"><use href="#i-printer" /></svg>
+              </div>
+              <h3>Printers</h3>
+              <p>Network and shared receipt printers, with code-page settings for non-Latin receipts.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ TOUR ============ -->
+      <section class="section" id="tour" aria-labelledby="tour-h">
+        <div class="wrap">
+          <div class="section-head center reveal">
+            <span class="eyebrow">Take a look</span>
+            <h2 id="tour-h">The whole shop on one screen.</h2>
+          </div>
+
+          <div class="tabs" role="tablist" aria-label="Screens">
+            <button class="tab" role="tab" id="t-home" aria-controls="p-home" aria-selected="true">Dashboard</button>
+            <button class="tab" role="tab" id="t-products" aria-controls="p-products" aria-selected="false" tabindex="-1">Products</button>
+            <button class="tab" role="tab" id="t-reports" aria-controls="p-reports" aria-selected="false" tabindex="-1">Reports</button>
+            <button class="tab" role="tab" id="t-sales" aria-controls="p-sales" aria-selected="false" tabindex="-1">Sales</button>
+            <button class="tab" role="tab" id="t-customers" aria-controls="p-customers" aria-selected="false" tabindex="-1">
+              Customers
+            </button>
+          </div>
+
+          <figure class="panel" role="tabpanel" id="p-home" aria-labelledby="t-home" style="margin: 0">
+            <div class="frame">
+              <img
+                class="shot-light"
+                src="/assets/img/screens/light-home.webp"
+                width="2000"
+                height="1250"
+                loading="lazy"
+                alt="Dashboard with monthly and yearly totals for sales, purchases, expenses and payments, plus a calendar heatmap of daily sales."
+              />
+              <img
+                class="shot-dark"
+                src="/assets/img/screens/dark-home.webp"
+                width="2000"
+                height="1250"
+                loading="lazy"
+                alt="Dashboard in dark mode."
+              />
+            </div>
+            <figcaption>This month and this year at a glance, with a heatmap of your busiest days.</figcaption>
+          </figure>
+          <figure class="panel" role="tabpanel" id="p-products" aria-labelledby="t-products" hidden style="margin: 0">
+            <div class="frame">
+              <img
+                class="shot-light"
+                src="/assets/img/screens/light-products.webp"
+                width="2000"
+                height="1250"
+                loading="lazy"
+                alt="Product list with photos, codes, stock quantities, alert levels, cost, price, category, unit and tax."
+              />
+              <img
+                class="shot-dark"
+                src="/assets/img/screens/dark-products.webp"
+                width="2000"
+                height="1250"
+                loading="lazy"
+                alt="Product list in dark mode."
+              />
+            </div>
+            <figcaption>Stock, cost, price and tax for every product, with an alert level you choose.</figcaption>
+          </figure>
+          <figure class="panel" role="tabpanel" id="p-reports" aria-labelledby="t-reports" hidden style="margin: 0">
+            <div class="frame">
+              <img
+                class="shot-light"
+                src="/assets/img/screens/light-reports.webp"
+                width="2000"
+                height="1250"
+                loading="lazy"
+                alt="Tax and totals report showing sales, purchases, expenses, payments, returns, damaged and expired stock."
+              />
+              <img
+                class="shot-dark"
+                src="/assets/img/screens/dark-reports.webp"
+                width="2000"
+                height="1250"
+                loading="lazy"
+                alt="Tax and totals report in dark mode."
+              />
+            </div>
+            <figcaption>Tax and totals for any period — ready for your accountant.</figcaption>
+          </figure>
+          <figure class="panel" role="tabpanel" id="p-sales" aria-labelledby="t-sales" hidden style="margin: 0">
+            <div class="frame">
+              <img
+                src="/assets/img/screens/light-sales.webp"
+                width="2000"
+                height="1250"
+                loading="lazy"
+                alt="List of sales with date, reference, customer, totals and payment status."
+              />
+            </div>
+            <figcaption>Every sale with its payment status. Open one to reprint the receipt or take a payment.</figcaption>
+          </figure>
+          <figure class="panel" role="tabpanel" id="p-customers" aria-labelledby="t-customers" hidden style="margin: 0">
+            <div class="frame">
+              <img
+                src="/assets/img/screens/light-customers.webp"
+                width="2000"
+                height="1250"
+                loading="lazy"
+                alt="Customer list with contact details and balances."
+              />
+            </div>
+            <figcaption>Customers with balances and statements, for shops that sell on account.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- ============ DATA ============ -->
+      <section class="section alt" id="data" aria-labelledby="data-h">
+        <div class="wrap">
+          <div class="section-head reveal">
+            <span class="eyebrow">Your data</span>
+            <h2 id="data-h">Your sales live on your computer. Not ours.</h2>
+            <p>
+              SmartPOS keeps its database on the machine it runs on. There is no SmartPOS cloud and no account to create. You decide if and
+              where your data is copied.
+            </p>
+          </div>
+          <div class="cards3">
+            <article class="card reveal">
+              <div class="flow" aria-hidden="true">
+                <span class="node"
+                  ><svg><use href="#i-monitor" /></svg
+                ></span>
+                <span class="wire"></span>
+                <span class="node"
+                  ><svg><use href="#i-db" /></svg
+                ></span>
+              </div>
+              <h3>Local by default</h3>
+              <p>A built-in database on your computer. Sales keep going when the internet doesn't.</p>
+            </article>
+            <article class="card reveal">
+              <div class="flow" aria-hidden="true">
+                <span class="node"
+                  ><svg><use href="#i-db" /></svg
+                ></span>
+                <span class="wire"></span>
+                <span class="node"
+                  ><svg><use href="#i-file" /></svg
+                ></span>
+                <span class="wire"></span>
+                <span class="node"
+                  ><svg><use href="#i-cloud" /></svg
+                ></span>
+              </div>
+              <h3>Backups you control</h3>
+              <p>Save a backup file whenever you like, or turn on automatic backups to your own Google Drive.</p>
+            </article>
+            <article class="card reveal">
+              <div class="flow" aria-hidden="true">
+                <span class="node"
+                  ><svg><use href="#i-monitor" /></svg
+                ></span>
+                <span class="wire"></span>
+                <span class="node"
+                  ><svg><use href="#i-sync" /></svg
+                ></span>
+                <span class="wire"></span>
+                <span class="node"
+                  ><svg><use href="#i-monitor" /></svg
+                ></span>
+              </div>
+              <h3>Optional multi-till sync</h3>
+              <p>Point several tills at your own CouchDB server and they stay in sync live.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ WORLDWIDE ============ -->
+      <section class="section" aria-labelledby="world-h">
+        <div class="wrap">
+          <div class="section-head center reveal">
+            <span class="eyebrow">Wherever you trade</span>
+            <h2 id="world-h">Speaks your customers' language.</h2>
+            <p>Switch the language in Settings. Arabic runs right-to-left, including receipts.</p>
+          </div>
+          <div class="langs reveal">
+            <div class="lang">
+              <div class="hello">Thank you</div>
+              <div class="meta">English</div>
+            </div>
+            <div class="lang" dir="rtl" lang="ar">
+              <div class="hello">شكراً لك</div>
+              <div class="meta">العربية · من اليمين إلى اليسار</div>
+            </div>
+            <div class="lang" lang="es">
+              <div class="hello">Gracias</div>
+              <div class="meta">Español</div>
+            </div>
+          </div>
+          <div class="pills reveal">
+            <span class="pill"
+              ><svg aria-hidden="true"><use href="#i-moon" /></svg>Light and dark themes</span
+            >
+            <span class="pill"
+              ><svg aria-hidden="true"><use href="#i-qr" /></svg>ZATCA QR codes on receipts</span
+            >
+            <span class="pill"
+              ><svg aria-hidden="true"><use href="#i-globe" /></svg>Your own tax rates</span
+            >
+            <span class="pill"
+              ><svg aria-hidden="true"><use href="#i-keyboard" /></svg>Keyboard-first</span
+            >
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ OPEN SOURCE ============ -->
+      <section class="section alt" id="open-source" aria-labelledby="oss-h">
+        <div class="wrap oss">
+          <div class="reveal">
+            <span class="eyebrow">Open source</span>
+            <h2 id="oss-h" style="margin-top: 14px; font-size: clamp(30px, 4vw, 46px); letter-spacing: -0.03em">
+              Free like a public library, not like a trial.
+            </h2>
+            <p style="margin-top: 16px; font-size: 18px; color: var(--ink-2)">
+              SmartPOS is licensed under the GNU GPL v3. Read every line, change what you need, and run it in as many shops as you like.
+              There's no paid edition holding features back.
+            </p>
+            <div class="hero-cta" style="justify-content: flex-start">
+              <a class="btn btn-primary" href="https://github.com/MianSaleem/SmartPOS">
+                <svg aria-hidden="true"><use href="#i-github" /></svg>
+                Star on GitHub
+              </a>
+              <a class="btn" href="https://github.com/MianSaleem/SmartPOS/issues">Report an issue</a>
+            </div>
+            <div class="stack">
+              <span>Built with</span>
+              <span><img src="/assets/img/stack/tauri.svg" alt="" width="22" height="22" />Tauri</span>
+              <span><img src="/assets/img/stack/svelte.svg" alt="" width="22" height="22" />Svelte</span>
+              <span
+                ><svg width="22" height="22" aria-hidden="true"><use href="#i-db" /></svg>PouchDB</span
+              >
+            </div>
+          </div>
+          <div class="terminal reveal" role="img" aria-label="Commands to build SmartPOS from source">
+            <div class="window-bar" aria-hidden="true"><span></span><span></span><span></span><span class="title">~/SmartPOS</span></div>
+            <pre><span class="c"># build it yourself</span>
+<span class="p">$ </span>git clone https://github.com/MianSaleem/SmartPOS
+<span class="p">$ </span>cd SmartPOS
+<span class="p">$ </span>pnpm install
+<span class="p">$ </span>pnpm tauri dev
+
+<span class="c"># or package installers for your platform</span>
+<span class="p">$ </span>pnpm tauri build</pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ DOWNLOAD ============ -->
+      <section class="section" id="download" aria-labelledby="dl-h">
+        <div class="wrap">
+          <div class="section-head center reveal">
+            <span class="eyebrow">Download</span>
+            <h2 id="dl-h">Install it in a minute.</h2>
+            <p data-release-line>Free for every platform. Updates install themselves from inside the app.</p>
+          </div>
+          <div class="dl-grid">
+            <article class="dl reveal" data-os="mac">
+              <span class="yours">Your system</span>
+              <svg class="os-ico" aria-hidden="true"><use href="#i-apple" /></svg>
+              <h3>macOS</h3>
+              <p class="req">macOS 11 Big Sur or later · Apple silicon and Intel</p>
+              <ul class="files">
+                <li>
+                  <a href="https://github.com/MianSaleem/SmartPOS/releases/latest"
+                    ><span class="k">Universal (.dmg)</span><span class="s">Latest</span><svg aria-hidden="true"><use href="#i-down" /></svg
+                  ></a>
+                </li>
+              </ul>
+            </article>
+            <article class="dl reveal" data-os="windows">
+              <span class="yours">Your system</span>
+              <svg class="os-ico" aria-hidden="true"><use href="#i-windows" /></svg>
+              <h3>Windows</h3>
+              <p class="req">Windows 10 or 11 · 64-bit</p>
+              <ul class="files">
+                <li>
+                  <a href="https://github.com/MianSaleem/SmartPOS/releases/latest"
+                    ><span class="k">Installer (.exe)</span><span class="s">Latest</span><svg aria-hidden="true"><use href="#i-down" /></svg
+                  ></a>
+                </li>
+                <li>
+                  <a href="https://github.com/MianSaleem/SmartPOS/releases/latest"
+                    ><span class="k">MSI package (.msi)</span><span class="s">Latest</span
+                    ><svg aria-hidden="true"><use href="#i-down" /></svg
+                  ></a>
+                </li>
+              </ul>
+            </article>
+            <article class="dl reveal" data-os="linux">
+              <span class="yours">Your system</span>
+              <svg class="os-ico" aria-hidden="true"><use href="#i-linux" /></svg>
+              <h3>Linux</h3>
+              <p class="req">64-bit · Ubuntu 22.04+, Debian, Fedora and others</p>
+              <ul class="files">
+                <li>
+                  <a href="https://github.com/MianSaleem/SmartPOS/releases/latest"
+                    ><span class="k">AppImage</span><span class="s">Latest</span><svg aria-hidden="true"><use href="#i-down" /></svg
+                  ></a>
+                </li>
+                <li>
+                  <a href="https://github.com/MianSaleem/SmartPOS/releases/latest"
+                    ><span class="k">Debian / Ubuntu (.deb)</span><span class="s">Latest</span
+                    ><svg aria-hidden="true"><use href="#i-down" /></svg
+                  ></a>
+                </li>
+                <li>
+                  <a href="https://github.com/MianSaleem/SmartPOS/releases/latest"
+                    ><span class="k">Fedora / RHEL (.rpm)</span><span class="s">Latest</span
+                    ><svg aria-hidden="true"><use href="#i-down" /></svg
+                  ></a>
+                </li>
+              </ul>
+            </article>
+          </div>
+          <p class="dl-note">
+            First time? Sign in as the admin, open <b>Settings</b> and click <b>Load Demo Data</b> to explore a sample café &amp; mini-mart.
+            &nbsp;·&nbsp; <a href="https://github.com/MianSaleem/SmartPOS/releases">All releases</a>
+          </p>
+        </div>
+      </section>
+
+      <!-- ============ FAQ ============ -->
+      <section class="section alt" id="faq" aria-labelledby="faq-h">
+        <div class="wrap">
+          <div class="section-head center reveal">
+            <span class="eyebrow">Questions</span>
+            <h2 id="faq-h">Good to know.</h2>
+          </div>
+          <div class="faq">
+            <details>
+              <summary>Is SmartPOS really free? What's the catch?</summary>
+              <div class="a">
+                <p>
+                  It's free and open source under the GPL v3. There's no license key, no activation, no feature limits and no paid tier. Use
+                  it in one shop or fifty.
+                </p>
+              </div>
+            </details>
+            <details>
+              <summary>Do I need an internet connection?</summary>
+              <div class="a">
+                <p>
+                  No. SmartPOS stores everything on your computer and works fully offline. You only need a connection for app updates,
+                  Google Drive backups or syncing between tills.
+                </p>
+              </div>
+            </details>
+            <details>
+              <summary>Can I use it on more than one till?</summary>
+              <div class="a">
+                <p>
+                  Yes. Each computer can run on its own, or you can connect them to a CouchDB server you host so products, stock and sales
+                  stay in sync. Set the server address in <code>smartpos.env</code> and restart the app — the
+                  <a href="https://github.com/MianSaleem/SmartPOS#remote-database-sync-couchdb">README</a> has the details.
+                </p>
+              </div>
+            </details>
+            <details>
+              <summary>Which receipt printers and barcode scanners work?</summary>
+              <div class="a">
+                <p>
+                  Receipts print to ESC/POS thermal printers — most receipt printers sold today — over the network or as a shared printer.
+                  Any USB or Bluetooth barcode scanner that types like a keyboard works out of the box, including weighing scales that print
+                  price- or weight-embedded labels.
+                </p>
+              </div>
+            </details>
+            <details>
+              <summary>Where is my data, and how do I back it up?</summary>
+              <div class="a">
+                <p>
+                  In a database inside the app's data folder on your computer. From Settings you can save a backup file at any time, restore
+                  from one, or turn on automatic backups to your own Google Drive using your own Google OAuth client.
+                </p>
+              </div>
+            </details>
+            <details>
+              <summary>macOS or Windows won't open the app the first time.</summary>
+              <div class="a">
+                <p>
+                  On macOS, if the app is blocked, open <b>System Settings → Privacy &amp; Security</b> and click <b>Open Anyway</b>. On
+                  Windows, if SmartScreen appears, click <b>More info → Run anyway</b>. You only need to do this once.
+                </p>
+              </div>
+            </details>
+            <details>
+              <summary>How do updates work?</summary>
+              <div class="a">
+                <p>
+                  The app checks for new releases and asks before installing. Updates are cryptographically signed, so the app only installs
+                  builds published from the official repository.
+                </p>
+              </div>
+            </details>
+            <details>
+              <summary>I forgot the admin password.</summary>
+              <div class="a">
+                <p>
+                  Click <b>Forgot password? Reset Now</b> on the sign-in screen and answer your security questions. If you never set them,
+                  the app walks you through a one-time recovery code saved to a file on that computer — so only someone with access to the
+                  machine can reset it.
+                </p>
+              </div>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ CTA ============ -->
+      <section class="cta">
+        <div class="wrap">
+          <svg class="mark-xl" aria-hidden="true"><use href="#mark" /></svg>
+          <h2>Open the shop on SmartPOS.</h2>
+          <p>Download it, load the demo café, and ring up your first sale in the next five minutes.</p>
+          <div class="hero-cta">
+            <a class="btn btn-primary" href="#download">
+              <svg aria-hidden="true"><use href="#i-down" /></svg>
+              <span data-os-label>Download SmartPOS</span>
+            </a>
+            <a class="btn" href="https://github.com/MianSaleem/SmartPOS">
+              <svg aria-hidden="true"><use href="#i-github" /></svg>
+              GitHub
+            </a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <div class="foot">
+          <div>
+            <a class="brand" href="/" aria-label="SmartPOS home" style="color: var(--ink)">
+              <img class="brand-logo on-light" src="/assets/img/smartpos-logo-dark.png" width="168" height="24" alt="SmartPOS" />
+              <img class="brand-logo on-dark" src="/assets/img/smartpos-logo-light.png" width="168" height="24" alt="SmartPOS" />
+            </a>
+            <p class="blurb">A free, open-source point of sale for small and medium businesses.</p>
+          </div>
+          <div>
+            <h4>Product</h4>
+            <ul>
+              <li><a href="#features">Features</a></li>
+              <li><a href="#tour">Tour</a></li>
+              <li><a href="#download">Download</a></li>
+              <li><a href="#faq">FAQ</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4>Project</h4>
+            <ul>
+              <li><a href="https://github.com/MianSaleem/SmartPOS">Source code</a></li>
+              <li><a href="https://github.com/MianSaleem/SmartPOS/releases">Releases</a></li>
+              <li><a href="https://github.com/MianSaleem/SmartPOS/issues">Issues</a></li>
+              <li><a href="https://github.com/MianSaleem/SmartPOS#readme">Documentation</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4>Legal</h4>
+            <ul>
+              <li><a href="/privacy.html">Privacy</a></li>
+              <li><a href="https://github.com/MianSaleem/SmartPOS/blob/main/LICENSE">GPL-3.0 License</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="legal">
+          <span>© <span data-year>2026</span> <a href="https://tecdiary.com">Tecdiary IT Solutions</a></span>
+          <span>Released under the GNU General Public License v3.0</span>
+        </div>
+      </div>
+    </footer>
+
+    <script src="/assets/js/site.js" defer></script>
+  </body>
+</html>

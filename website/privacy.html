@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Privacy — SmartPOS</title>
+    <meta name="description" content="How the SmartPOS website and desktop app handle your data. Short version: your business data stays on your computer." />
+    <link rel="canonical" href="https://smartpos.co/privacy.html" />
+    <meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d0d0c" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
+    <link rel="preload" href="/assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/assets/css/site.css" />
+    <script>
+      try {
+        var t = localStorage.getItem('theme');
+        if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <defs>
+        <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+        </symbol>
+        <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a7 7 0 0 0 10.7 10.7Z" />
+        </symbol>
+      </defs>
+    </svg>
+
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="wrap nav">
+        <a class="brand" href="/" aria-label="SmartPOS home">
+          <img class="brand-logo on-light" src="/assets/img/smartpos-logo-dark.png" width="168" height="24" alt="SmartPOS" />
+          <img class="brand-logo on-dark" src="/assets/img/smartpos-logo-light.png" width="168" height="24" alt="SmartPOS" />
+        </a>
+        <div class="nav-end">
+          <button class="icon-btn theme-toggle" type="button" aria-label="Toggle dark mode">
+            <svg class="i-moon" aria-hidden="true"><use href="#i-moon" /></svg>
+            <svg class="i-sun" aria-hidden="true"><use href="#i-sun" /></svg>
+          </button>
+          <a class="btn btn-primary btn-sm" href="/#download">Download</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="wrap">
+      <article class="prose">
+        <span class="eyebrow">Privacy</span>
+        <h1>Your data stays yours.</h1>
+        <p class="updated">Last updated 2 December 2026</p>
+
+        <p>
+          SmartPOS is free, open-source software. We don't run a SmartPOS cloud, we don't ask you to create an account,
+          and we don't collect your sales, products, customers or any other business data. This page explains the few
+          places where data does leave your computer, and why.
+        </p>
+
+        <h2>The SmartPOS app</h2>
+        <ul>
+          <li>
+            <b>Your business data is stored locally</b>, in a database in the app's data folder on your computer. It
+            isn't sent to us.
+          </li>
+          <li>
+            <b>Update checks.</b> The app asks GitHub whether a newer release is available and, if you agree, downloads
+            it from GitHub. GitHub sees a normal web request (including your IP address) under
+            <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">its own privacy statement</a>.
+          </li>
+          <li>
+            <b>Google Drive backups</b> are off until you turn them on. They use a Google OAuth client that you create,
+            and the backups go to your own Google Drive. We never see them.
+          </li>
+          <li>
+            <b>Database sync</b> is off by default. If you set a CouchDB server in <code>smartpos.env</code>, the app
+            syncs with the server you chose — nobody else.
+          </li>
+          <li>
+            <b>Receipt printers</b> on your network receive the receipts you print. Nothing else is sent to them.
+          </li>
+        </ul>
+
+        <h2>This website</h2>
+        <ul>
+          <li>No cookies, no analytics, no advertising or tracking scripts.</li>
+          <li>Fonts and images are served from smartpos.co itself.</li>
+          <li>
+            The download section asks the GitHub API for the latest release so it can link to the right files.
+            Installers are downloaded from GitHub.
+          </li>
+          <li>
+            The light/dark choice is saved in your browser's local storage, and the release information is cached for
+            the session. Neither leaves your device.
+          </li>
+          <li>Like any website, our hosting provider may keep standard server logs, such as IP addresses and pages requested.</li>
+        </ul>
+
+        <h2>Questions</h2>
+        <p>
+          Open an issue on <a href="https://github.com/MianSaleem/SmartPOS/issues">GitHub</a>. Because SmartPOS is open
+          source, you can also read the code to check any of the above for yourself.
+        </p>
+      </article>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap legal" style="margin-top: 0; border-top: 0; padding-top: 0">
+        <span>© <span data-year>2026</span> SmartPOS.co and SmartPOS contributors</span>
+        <span><a href="/">Home</a> · <a href="https://github.com/MianSaleem/SmartPOS">GitHub</a></span>
+      </div>
+    </footer>
+    <script src="/assets/js/site.js" defer></script>
+  </body>
+</html>
