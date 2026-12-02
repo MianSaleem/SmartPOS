@@ -27,7 +27,28 @@ Then open http://localhost:8765. Paths are root-relative (`/assets/...`), so ser
 
 ## Deploy
 
-Upload the contents of `website/` to the web root of smartpos.co. Any static host works (Cloudflare Pages, Netlify, GitHub Pages, S3, nginx/Apache). Point the host's "not found" page at `404.html`.
+The `website` workflow (`.github/workflows/website.yml`) deploys this folder to **GitHub Pages**, **Cloudflare Pages**, or both. `README.md` is left out of the upload. Both hosts serve `404.html` for missing pages automatically.
+
+- **Manual:** Actions → website → Run workflow, then pick `both`, `github-pages` or `cloudflare-pages`.
+- **On push:** set the repository variable `WEBSITE_DEPLOY_TARGET` to one of those values. After that, every push to `main` that changes `website/` deploys there. If the variable isn't set, pushes don't deploy.
+
+### GitHub Pages
+
+1. Settings → Pages → Source: **GitHub Actions**.
+2. Set the custom domain to `smartpos.co` in the same screen and add the DNS records GitHub shows you.
+
+Paths are root-relative, so the site has to be served from a domain root. It won't work at `<user>.github.io/<repo>/` without a custom domain.
+
+### Cloudflare Pages
+
+1. Create the project once: `npx wrangler pages project create smartpos --production-branch main`
+2. Add the repository secrets `CLOUDFLARE_API_TOKEN` (a token with the *Cloudflare Pages: Edit* permission) and `CLOUDFLARE_ACCOUNT_ID`.
+3. Optional: set the repository variable `CLOUDFLARE_PAGES_PROJECT` if the project isn't called `smartpos`.
+4. Add `smartpos.co` under the project's Custom domains.
+
+To deploy from your machine instead: `npx wrangler pages deploy website --project-name smartpos --branch main`. This uploads `README.md` too, which does no harm.
+
+Any other static host works as well (Netlify, S3, nginx/Apache). Upload the contents of `website/` to the web root and point the host's "not found" page at `404.html`.
 
 ## Documentation
 

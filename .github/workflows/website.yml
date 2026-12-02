@@ -1,0 +1,112 @@
+name: website
+
+# Deploys the static site in `website/` to GitHub Pages, Cloudflare Pages, or both.
+#
+# Manual deploy: Actions → website → Run workflow, then pick a target.
+# Automatic deploy: pushes to main that touch `website/` deploy to the target set
+# in the repository variable WEBSITE_DEPLOY_TARGET (github-pages, cloudflare-pages
+# or both). If the variable isn't set, pushes don't deploy anything.
+#
+# GitHub Pages setup:
+#   Settings → Pages → Source: "GitHub Actions", and set the custom domain
+#   (smartpos.co). The site uses root-relative paths (/assets/...), so it has to be
+#   served from a domain root, not from <user>.github.io/<repo>/.
+#
+# Cloudflare Pages setup:
+#   Secrets:   CLOUDFLARE_API_TOKEN  (token with "Cloudflare Pages: Edit")
+#              CLOUDFLARE_ACCOUNT_ID
+#   Variable:  CLOUDFLARE_PAGES_PROJECT  (optional, defaults to "smartpos")
+#   Create the project once: npx wrangler pages project create smartpos --production-branch main
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'website/**'
+      - '.github/workflows/website.yml'
+  workflow_dispatch:
+    inputs:
+      target:
+        description: 'Where to deploy the website'
+        required: true
+        type: choice
+        options:
+          - both
+          - github-pages
+          - cloudflare-pages
+        default: both
+
+concurrency:
+  group: website-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      github-pages: ${{ steps.target.outputs.github-pages }}
+      cloudflare-pages: ${{ steps.target.outputs.cloudflare-pages }}
+    steps:
+      - id: target
+        env:
+          TARGET: ${{ inputs.target || vars.WEBSITE_DEPLOY_TARGET }}
+        run: |
+          gh=false; cf=false
+          case "$TARGET" in
+            both) gh=true; cf=true ;;
+            github-pages) gh=true ;;
+            cloudflare-pages) cf=true ;;
+            '') echo "::notice::WEBSITE_DEPLOY_TARGET is not set, nothing to deploy." ;;
+            *) echo "::error::Unknown target '$TARGET' (use github-pages, cloudflare-pages or both)"; exit 1 ;;
+          esac
+          echo "github-pages=$gh" >> "$GITHUB_OUTPUT"
+          echo "cloudflare-pages=$cf" >> "$GITHUB_OUTPUT"
+
+  github-pages:
+    needs: plan
+    if: needs.plan.outputs.github-pages == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Stage site
+        run: rsync -a --exclude README.md --exclude .DS_Store website/ _site/
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - id: deploy
+        uses: actions/deploy-pages@v4
+
+  cloudflare-pages:
+    needs: plan
+    if: needs.plan.outputs.cloudflare-pages == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: cloudflare-pages
+      url: ${{ steps.deploy.outputs.deployment-url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Stage site
+        run: rsync -a --exclude README.md --exclude .DS_Store website/ _site/
+
+      - id: deploy
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy _site --project-name=${{ vars.CLOUDFLARE_PAGES_PROJECT || 'smartpos' }} --branch=main --commit-dirty=true
