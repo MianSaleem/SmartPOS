@@ -1,0 +1,50 @@
+desc: Manage customers and suppliers in SmartPOS, set due limits, see balances and print account statements.
+---
+        <p class="lead">
+          Customers and suppliers work the same way. Each has contact details and a running balance, so you always know
+          who owes whom.
+        </p>
+        [[shot customers | The Customers list showing contact details, due limits and balances.]]
+
+        <h2 id="adding">Adding a customer or supplier</h2>
+        <p>
+          Open <b>Customers</b> or <b>Suppliers</b> and click <b>Create</b>. You can also add one without leaving the
+          POS screen or a sale or purchase form.
+        </p>
+        <fields>
+        Name :: The person's or business's name.
+        Company (optional) :: The company they work for.
+        Phone :: A phone number. Each phone number can belong to only one customer.
+        Email Address (optional) :: Used on invoices and statements.
+        Address (optional) :: Printed on invoices.
+        Due Limit (optional) :: Customers only. The most they can owe you. Sales that would take them over it are stopped.
+        </fields>
+
+        <h2 id="balances">Balances, dues and advances</h2>
+        <p>
+          The list shows each balance as <b>Due</b> (they owe money) or <b>Adv.</b> (they've paid in advance). For customers,
+          sales on account increase what's due, and payments and returns reduce it. For suppliers it works the other way:
+          completed purchases increase what you owe, and your payments reduce it.
+        </p>
+        <p>
+          Customers close to their due limit appear under <b>Alerts → Customers reaching limit</b>.
+        </p>
+
+        <h2 id="statements">Statements</h2>
+        <p>
+          Open a customer's or supplier's <b>Statement</b> to see every transaction on their account: the date, the record,
+          the amount as credit or debit, and the running balance. Print it to send with a payment reminder. Statements for
+          any customer or supplier are also under <b>Reports</b>.
+        </p>
+
+        <h2 id="the-default-customer">The default customer</h2>
+        <p>
+          SmartPOS uses a default customer, such as “Walk-in Customer”, for counter sales where you don't need a name. Choose
+          it in <a href="/docs/settings/#app-settings">Settings</a>. Sales to the default customer must be paid in full.
+        </p>
+
+        <h2 id="importing">Importing</h2>
+        <p>
+          Bring your existing customer and supplier lists in from a CSV file. See
+          <a href="/docs/import/#customers-and-suppliers">Import from CSV</a>.
+        </p>

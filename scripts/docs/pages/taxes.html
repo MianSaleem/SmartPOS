@@ -1,0 +1,35 @@
+desc: Set up sales tax and VAT rates in SmartPOS, including fixed and percentage taxes, state-level taxes and compound taxes.
+---
+        <p class="lead">
+          Add each tax rate you charge once under <b>Taxes</b>. Then pick them on products, orders and expenses.
+        </p>
+
+        <h2 id="adding-a-tax">Adding a tax</h2>
+        <p>Open <b>Taxes</b> and click <b>Create</b>, or press <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>T</kbd>.</p>
+        <fields>
+        Name :: How the tax appears on receipts, for example “VAT 15%” or “GST”.
+        Code (optional) :: A short code, if the tax has one.
+        Rate :: The amount or percentage.
+        Type :: <b>Percentage</b> of the amount, or a <b>Fixed</b> amount.
+        This is state level tax (optional) :: For countries with state or provincial taxes.
+        Apply to same state customers (optional) :: With a state-level tax: tick it to apply the tax to customers in your state, or leave it unticked to apply it to customers in other states.
+        This is compound tax (optional) :: Calculated after the other taxes, on the total including them.
+        </fields>
+
+        <h2 id="where-taxes-apply">Where taxes apply</h2>
+        <ul>
+          <li><b>Product taxes</b> are set on each <a href="/docs/products/#tax-method">product</a>, along with whether its price includes tax (inclusive) or not (exclusive).</li>
+          <li><b>Order taxes</b> apply to a whole sale or purchase. A <b>Default order tax</b> in Settings is added to every new POS order.</li>
+          <li><b>Expense taxes</b> split an expense into its net amount and tax for your records.</li>
+        </ul>
+        <p>
+          Receipts and invoices show a tax summary, and the <a href="/docs/reports/#tax-and-total">Tax &amp; Total</a> report adds
+          it all up for a period.
+        </p>
+
+        <h2 id="qr-codes">QR codes on receipts</h2>
+        <p>
+          Receipts and invoices include a QR code containing your business name, tax number, the date, the total and the
+          tax. It follows the format used for simplified tax invoices in Saudi Arabia (ZATCA phase 1). Enter your
+          <b>Tax Number</b> in <a href="/docs/settings/#business-details">Settings</a> so it's included.
+        </p>

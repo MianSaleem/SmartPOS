@@ -1,0 +1,51 @@
+desc: Find, view, create and edit sales in SmartPOS, including pending sales, due dates, discounts and taxes.
+---
+        <p class="lead">
+          Every sale from the point of sale screen ends up in <b>Sales</b>. You can also create sales here directly, which
+          is useful for invoices, phone orders and sales on account.
+        </p>
+        [[shot sales | The Sales list with reference, customer, status, totals and payment columns.]]
+
+        <h2 id="the-sales-list">The sales list</h2>
+        <p>
+          The list shows each sale's date, reference, customer, status and totals. Click the reference to open the sale, or
+          use the row actions to view, edit or delete it. Staff users see only their own sales. Admins and managers see
+          everyone's.
+        </p>
+
+        <h2 id="viewing-a-sale">Viewing and sharing a sale</h2>
+        <p>
+          A sale opens as a compact invoice: your logo and business details at the top, then the date, reference and a QR
+          code, the customer, the items, a tax summary and any note. Print it from there for a paper or PDF invoice.
+        </p>
+
+        <h2 id="creating-a-sale">Creating or editing a sale</h2>
+        <fields>
+        Date :: The date of the sale.
+        Reference (optional) :: Your own reference number. Leave it blank and SmartPOS generates one.
+        Customer :: Who the sale is for. Search by name or add a new customer from the form.
+        Status :: <b>Pending</b> is a draft: it doesn't change stock or the customer's balance. <b>Completed</b> finalises the sale.
+        Items :: Scan a barcode or search to add products. Click an item to change its price, discount, unit or taxes, or set the quantity to <code>0</code> to remove it.
+        Discount (optional) :: An order discount as an amount (<code>10</code>) or a percentage (<code>10%</code>). It applies to the item total including item taxes.
+        Taxes (optional) :: One or more order-level taxes, with the tax method (exclusive or inclusive).
+        Due Date (optional) :: When payment is due, for sales on account.
+        Note (optional) :: Anything you want printed on the invoice or kept for reference.
+        </fields>
+
+        <h2 id="what-happens-automatically">What happens automatically</h2>
+        <p>When a sale is <b>Completed</b>, SmartPOS:</p>
+        <ul>
+          <li>takes the sold quantities out of stock (for combo items, from each item inside),</li>
+          <li>adds the unpaid amount to the customer's balance, and</li>
+          <li>records the sale in the product trail and in your reports.</li>
+        </ul>
+        <p>
+          Editing or deleting a completed sale reverses these changes and applies them again. SmartPOS also checks stock
+          (unless overselling is allowed), the customer's due limit and each product's minimum price, just like the POS screen.
+        </p>
+
+        <h2 id="getting-paid-later">Getting paid later</h2>
+        <p>
+          When a customer pays an outstanding balance, record it as a <a href="/docs/payments-expenses/">payment</a>.
+          Pending sales are listed under <b>Alerts</b> so they don't get forgotten.
+        </p>

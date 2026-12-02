@@ -1,0 +1,36 @@
+desc: Open and close cash registers in SmartPOS, count the drawer at the end of a shift and print the register summary.
+---
+        <p class="lead">
+          A register is one shift at the till. You open it with the cash in the drawer and close it by counting what's
+          there, and SmartPOS shows you whether the drawer matches the sales.
+        </p>
+
+        <h2 id="opening-a-register">Opening a register</h2>
+        <p>
+          When you open the point of sale screen without an open register, SmartPOS asks you to open one. You can also open
+          one from <b>Registers</b> in the sidebar.
+        </p>
+        <fields>
+        Cash in Hand :: The starting cash in the drawer, such as your float of small notes and coins.
+        Note (optional) :: Anything worth recording about the opening, such as who handed over the drawer.
+        </fields>
+        <p>Only one register can be open at a time. The top bar shows when one is open.</p>
+
+        <h2 id="closing-a-register">Closing a register</h2>
+        <ol class="steps">
+          <li>Open <b>Registers</b> and click <b>Close Register</b> on the open register.</li>
+          <li>Review the <b>Sales Summary</b>: total sales, tax collected, discounts given and the totals for each payment method.</li>
+          <li>Count the drawer and enter the <b>Actual Amount</b> for each payment method. SmartPOS shows the <b>Expected</b> amount next to it and any difference.</li>
+          <li>Add a closing note if needed and click <b>Close Register</b>.</li>
+        </ol>
+        <p>
+          <b>Expected Cash in Drawer</b> is the opening cash plus cash sales. A difference means the count is short or over,
+          and the closing note is a good place to explain it.
+        </p>
+
+        <h2 id="register-history">Register history and printing</h2>
+        <p>
+          The <b>Registers</b> list shows every shift with who ran it, when it opened and closed, and its total sales. Filter
+          it by date, and use <b>Print</b> to get the summary of an open or closed register on paper, for example to put in
+          the cash bag.
+        </p>

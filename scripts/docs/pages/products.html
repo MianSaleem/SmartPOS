@@ -1,0 +1,73 @@
+desc: Add and manage products in SmartPOS: standard, combo and service items, barcodes, prices, taxes, stock alerts and the product trail.
+---
+        <p class="lead">
+          Products are what you sell. Each one has a code (usually its barcode), a cost and price, a category and unit,
+          and optional taxes and stock alert.
+        </p>
+        [[shot products | The Products list with photos, quantities, costs, prices, categories and units. | The product list, with low-stock items flagged.]]
+
+        <h2 id="the-product-list">The product list</h2>
+        <p>
+          <b>Products</b> lists everything with its photo, quantity, cost, price, category, unit and taxes. Click a photo,
+          name or code to see the full details, including the barcode and QR code. Use <b>Low Stock</b> to show only items
+          at or below their alert quantity.
+        </p>
+
+        <h2 id="product-types">Product types</h2>
+        <ul>
+          <li><b>Standard</b>: a physical item you keep in stock.</li>
+          <li><b>Combo</b>: a bundle of other products, such as a meal deal or a gift box. Add the items and quantities that make it up. When it sells, SmartPOS takes stock from each item.</li>
+          <li><b>Service</b>: work you charge for, such as delivery, repairs or a fitting.</li>
+        </ul>
+
+        <h2 id="adding-a-product">Adding or editing a product</h2>
+        <p>Click <b>Create</b> in Products, or use <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>I</kbd> from anywhere.</p>
+        <fields>
+        Photo (optional) :: A <code>.png</code> or <code>.jpg</code> image, up to 320 × 200 px and 100 KB, shown in the POS grid.
+        Type :: Standard, Combo or Service.
+        Name :: The name on the POS screen and receipts.
+        Code :: The barcode or your own item code. Each code must be unique.
+        Symbology :: The barcode format, used when SmartPOS shows the barcode: CODE128, CODE39, EAN5, EAN8, EAN13 or UPC.
+        Cost :: What you pay for the item. Used for profit and stock value.
+        Price :: The selling price.
+        Min. Price (optional) :: The lowest price the item can be sold for, after any discount.
+        Quantity :: The stock on hand. After the first save, stock changes through purchases, sales and adjustments.
+        Alert Quantity (optional) :: When stock falls to this level, the item shows in low-stock alerts.
+        Category :: The category and optional subcategory. You can add one from the form.
+        Unit :: How the item is counted, such as piece, kg or box. You can add one from the form.
+        Taxes (optional) :: One or more taxes that apply to this product.
+        Tax Method :: Whether the price already includes the tax. See below.
+        Alternate Name (optional) :: A second name, for example in another language.
+        Details (optional) :: A longer description.
+        </fields>
+
+        <h2 id="tax-method">Inclusive or exclusive tax</h2>
+        <p>With a price of 100 and a 10% tax:</p>
+        <table>
+          <thead><tr><th>Tax method</th><th>Net price</th><th>Tax</th><th>Customer pays</th></tr></thead>
+          <tbody>
+            <tr><td><b>Exclusive</b>: tax is added on top</td><td>100.00</td><td>10.00</td><td>110.00</td></tr>
+            <tr><td><b>Inclusive</b>: tax is part of the price</td><td>90.91</td><td>9.09</td><td>100.00</td></tr>
+          </tbody>
+        </table>
+        <p>
+          Exclusive tax is <code>price × rate ÷ 100</code>. Inclusive tax is <code>price × rate ÷ (100 + rate)</code>.
+        </p>
+
+        <h2 id="stock">Stock and the product trail</h2>
+        <p>
+          SmartPOS keeps stock up to date as you work. Completed purchases add stock, completed sales remove it, and
+          <a href="/docs/house-keeping/">returns and adjustments</a> correct it. To see why a quantity changed, open the
+          product's <b>Trail</b>. It lists every movement with its date, the record it came from, the quantity in or out,
+          and the running balance.
+        </p>
+        <p>
+          By default, SmartPOS won't sell more than you have in stock. Turn on <b>Overselling</b> in
+          <a href="/docs/settings/#app-settings">Settings</a> if you'd rather sell first and receive stock later.
+        </p>
+
+        <h2 id="importing-products">Importing products</h2>
+        <p>
+          To add many products at once, including photos, use <b>Import</b> in Products. The file format is described in
+          <a href="/docs/import/#products">Import from CSV</a>.
+        </p>

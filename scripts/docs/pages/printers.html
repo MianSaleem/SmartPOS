@@ -1,0 +1,56 @@
+desc: Connect ESC/POS thermal receipt and kitchen printers to SmartPOS over the network or as a Windows shared printer, or print through the system dialog.
+---
+        <p class="lead">
+          SmartPOS prints straight to ESC/POS thermal printers, the kind most shops use for receipts. You can send receipts
+          to one printer and order tickets to another, such as a kitchen or bar printer.
+        </p>
+
+        <h2 id="without-a-thermal-printer">Without a thermal printer</h2>
+        <p>
+          If you haven't added a printer, SmartPOS opens your computer's normal print dialog instead. That works with any
+          printer, or with <b>Save as PDF</b>. For full-page invoices on an office printer, set <b>Default POS Receipt</b> to
+          <b>Desktop Printer Page (A4)</b> in <a href="/docs/settings/#receipts">Settings</a>.
+        </p>
+
+        <h2 id="adding-a-printer">Adding a printer</h2>
+        <p>Open <b>Printers</b> and click <b>Create</b>.</p>
+        <fields>
+        Name :: A name you'll recognise, such as “Front counter” or “Kitchen”.
+        Type :: <b>Network</b> for a printer with an Ethernet or Wi-Fi connection, or <b>Shared</b> for a printer shared from Windows.
+        Printer IP Address, Port :: Network printers only. The printer's IP address and port. The port is usually <code>9100</code>.
+        Shared Printer Path :: Shared printers only. The printer's share name, such as <code>POS-80</code>, or a full path such as <code>\\SHOP-PC\POS-80</code>.
+        Line Length :: Characters per line: usually 42 or 48 for 80 mm paper and 32 for 58 mm paper.
+        CodePage, Encoding :: The character set the printer uses. Change them if accented or non-Latin characters print wrongly.
+        Set as receipt printer :: Print customer receipts on this printer.
+        Set as order printer :: Print order tickets (<b>Print Order</b> on the POS screen) on this printer.
+        </fields>
+
+        <h2 id="network-printers">Network printers</h2>
+        <p>
+          Most thermal printers print a self-test page with their IP address when you hold the feed button while turning them
+          on. Give the printer a fixed IP address in your router so it doesn't change. SmartPOS connects to it directly,
+          so it works the same on macOS, Windows and Linux.
+        </p>
+
+        <h2 id="windows-shared-printers">Windows shared printers</h2>
+        <p>
+          For a USB printer on Windows, install the printer's driver (or the <i>Generic / Text Only</i> driver), then open the
+          printer's properties and share it under <b>Sharing → Share this printer</b>. Enter the share name in SmartPOS. If
+          you enter just the name, SmartPOS adds this computer's name for you.
+        </p>
+
+        <h2 id="receipt-content">What's on the receipt</h2>
+        <p>
+          Receipts show your logo and business details, the receipt header, the items, discounts and taxes, the payment and
+          change, the receipt footer, and a QR code (see <a href="/docs/taxes/#qr-codes">Taxes</a>). Edit the header and
+          footer in <a href="/docs/settings/#receipts">Settings</a>.
+        </p>
+
+        <h2 id="troubleshooting">Troubleshooting</h2>
+        <ul>
+          <li><b>Nothing prints from a network printer</b>: check that the computer and printer are on the same network, and that the IP address and port are right. Try opening <code>http://&lt;printer-ip&gt;</code> in a browser, since many printers have a status page.</li>
+          <li><b>“Couldn't open shared printer path”</b>: check the share name in Windows, and that the printer is shared.</li>
+          <li><b>Wrong characters</b>: choose the CodePage listed in your printer's manual for your language, or try the other encoding.</li>
+          <li><b>Lines wrap or look short</b>: adjust the Line Length to match your paper width.</li>
+        </ul>
+        <p>Printing errors are written to the log file, which you can open from the app menu with <b>Open Logs</b>.</p>

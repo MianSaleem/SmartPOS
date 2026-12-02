@@ -1,0 +1,40 @@
+desc: Record customer returns, returns to suppliers, damaged, expired and found stock in SmartPOS House Keepings.
+---
+        <p class="lead">
+          <b>House Keepings</b> is where you record anything that changes stock outside a normal sale or purchase:
+          returns in both directions, and stock that's damaged, expired or turns up unexpectedly.
+        </p>
+
+        <h2 id="types">Types</h2>
+        <table>
+          <thead><tr><th>Type</th><th>Use it when</th><th>Stock</th><th>Balance</th></tr></thead>
+          <tbody>
+            <tr><td><b>Return Sale</b></td><td>A customer brings items back.</td><td>Added back</td><td>The customer's balance goes down by the return value.</td></tr>
+            <tr><td><b>Return Purchase</b></td><td>You send items back to a supplier.</td><td>Removed</td><td>What you owe the supplier goes down.</td></tr>
+            <tr><td><b>Damage Stock</b></td><td>Items are broken or unsellable.</td><td>Removed</td><td>—</td></tr>
+            <tr><td><b>Expired Stock</b></td><td>Items are past their date.</td><td>Removed</td><td>—</td></tr>
+            <tr><td><b>Found Unknown</b></td><td>A stock count finds more than SmartPOS expected.</td><td>Added</td><td>—</td></tr>
+          </tbody>
+        </table>
+
+        <h2 id="recording-an-entry">Recording an entry</h2>
+        <p>Open <b>House Keepings</b> and click <b>Create</b>, or press <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>K</kbd>.</p>
+        <fields>
+        Type :: One of the types above.
+        Date :: When it happened.
+        Reference (optional) :: Your own reference, or leave blank to generate one.
+        Customer / Supplier :: Required for returns: the customer returning items, or the supplier you're returning to.
+        Items :: Scan or search to add products, and enter the quantities. Customer returns use the selling price, and everything else uses cost.
+        Taxes (optional) :: For returns, the taxes and tax method to apply, so the refund matches the original invoice.
+        Note (optional) :: Why the stock changed, for example “dropped crate” or “annual count”.
+        </fields>
+        <p>
+          Each entry appears in the product trail, so you can always see why a quantity changed. Editing or deleting an
+          entry reverses its effect first.
+        </p>
+
+        <h2 id="refunding-a-customer">Refunding a customer</h2>
+        <p>
+          A <b>Return Sale</b> lowers what the customer owes, or gives them credit if they've already paid. If you hand back
+          money, record it as a <a href="/docs/payments-expenses/">payment</a> to the customer as well.
+        </p>

@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Keyboard shortcuts — SmartPOS Docs</title>
+    <meta name="description" content="Keyboard shortcuts for SmartPOS: open the POS, jump to lists, create records, open reports and control the app window." />
+    <link rel="canonical" href="https://smartpos.co/docs/shortcuts/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="SmartPOS" />
+    <meta property="og:title" content="Keyboard shortcuts — SmartPOS Docs" />
+    <meta property="og:description" content="Keyboard shortcuts for SmartPOS: open the POS, jump to lists, create records, open reports and control the app window." />
+    <meta property="og:url" content="https://smartpos.co/docs/shortcuts/" />
+    <meta property="og:image" content="https://smartpos.co/assets/img/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d0d0c" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="preload" href="/assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/assets/css/site.css" />
+    <link rel="stylesheet" href="/assets/css/docs.css" />
+    <script>
+      document.documentElement.classList.add('js');
+      try {
+        var t = localStorage.getItem('theme');
+        if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <defs>
+        <symbol id="i-github" viewBox="0 0 36 36" fill="currentColor">
+          <path
+            d="M18 2C9.16 2 2 9.16 2 18c0 7.07 4.58 13.07 10.94 15.18.8.15 1.1-.35 1.1-.77v-2.72c-4.45.97-5.39-2.15-5.39-2.15-.73-1.85-1.78-2.34-1.78-2.34-1.45-.99.11-.97.11-.97 1.6.11 2.45 1.65 2.45 1.65 1.43 2.44 3.75 1.74 4.66 1.33.15-1.03.56-1.74 1.02-2.14-3.55-.4-7.29-1.78-7.29-7.91 0-1.75.62-3.18 1.65-4.3-.17-.4-.71-2.03.16-4.23 0 0 1.34-.43 4.4 1.64A15.3 15.3 0 0 1 18 9.74c1.36 0 2.73.18 4 .54 3.06-2.07 4.4-1.64 4.4-1.64.87 2.2.32 3.83.16 4.23 1.03 1.12 1.64 2.55 1.64 4.3 0 6.15-3.74 7.5-7.3 7.9.57.49 1.08 1.47 1.08 2.96v4.39c0 .43.29.93 1.1.77C29.42 31.06 34 25.07 34 18 34 9.16 26.84 2 18 2"
+          />
+        </symbol>
+        <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+        </symbol>
+        <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a7 7 0 0 0 10.7 10.7Z" />
+        </symbol>
+        <symbol id="i-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m6 9 6 6 6-6" />
+        </symbol>
+      </defs>
+    </svg>
+
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap nav">
+        <a class="brand" href="/" aria-label="SmartPOS home">
+          <img class="brand-logo on-light" src="/assets/img/smartpos-logo-dark.png" width="168" height="24" alt="SmartPOS" />
+          <img class="brand-logo on-dark" src="/assets/img/smartpos-logo-light.png" width="168" height="24" alt="SmartPOS" />
+        </a>
+        <nav class="nav-links" aria-label="Primary">
+          <a href="/#features">Features</a>
+          <a href="/#tour">Tour</a>
+          <a href="/docs/" aria-current="page">Docs</a>
+          <a href="/#open-source">Open source</a>
+          <a href="/#faq">FAQ</a>
+        </nav>
+        <div class="nav-end">
+          <a class="icon-btn" href="https://github.com/MianSaleem/SmartPOS" aria-label="SmartPOS on GitHub">
+            <svg aria-hidden="true"><use href="#i-github" /></svg>
+          </a>
+          <button class="icon-btn theme-toggle" type="button" aria-label="Toggle dark mode">
+            <svg class="i-moon" aria-hidden="true"><use href="#i-moon" /></svg>
+            <svg class="i-sun" aria-hidden="true"><use href="#i-sun" /></svg>
+          </button>
+          <a class="btn btn-primary btn-sm" href="/#download">Download</a>
+        </div>
+      </div>
+    </header>
+
+    <div class="wrap docs">
+      <aside class="docs-side">
+        <button class="docs-menu-btn" type="button" aria-expanded="false" aria-controls="docs-nav">
+          <span>Docs menu</span>
+          <svg aria-hidden="true"><use href="#i-chevron" /></svg>
+        </button>
+        <nav class="docs-nav" id="docs-nav" aria-label="Documentation">
+          <h2>Get started</h2>
+          <ul>
+            <li><a href="/docs/">Introduction</a></li>
+            <li><a href="/docs/installation/">Install SmartPOS</a></li>
+            <li><a href="/docs/first-steps/">First steps</a></li>
+          </ul>
+          <h2>Selling</h2>
+          <ul>
+            <li><a href="/docs/pos/">Point of sale</a></li>
+            <li><a href="/docs/registers/">Cash registers</a></li>
+            <li><a href="/docs/sales/">Sales</a></li>
+            <li><a href="/docs/gift-cards/">Gift cards</a></li>
+          </ul>
+          <h2>Inventory</h2>
+          <ul>
+            <li><a href="/docs/products/">Products</a></li>
+            <li><a href="/docs/categories-units/">Categories &amp; units</a></li>
+            <li><a href="/docs/purchases/">Purchases</a></li>
+            <li><a href="/docs/house-keeping/">Returns &amp; stock adjustments</a></li>
+          </ul>
+          <h2>People &amp; money</h2>
+          <ul>
+            <li><a href="/docs/customers-suppliers/">Customers &amp; suppliers</a></li>
+            <li><a href="/docs/payments-expenses/">Payments &amp; expenses</a></li>
+            <li><a href="/docs/users/">Users &amp; roles</a></li>
+          </ul>
+          <h2>Insights</h2>
+          <ul>
+            <li><a href="/docs/reports/">Alerts &amp; reports</a></li>
+          </ul>
+          <h2>Setup</h2>
+          <ul>
+            <li><a href="/docs/settings/">Settings</a></li>
+            <li><a href="/docs/taxes/">Taxes</a></li>
+            <li><a href="/docs/printers/">Printers &amp; receipts</a></li>
+            <li><a href="/docs/import/">Import from CSV</a></li>
+            <li><a href="/docs/backups/">Backups &amp; sync</a></li>
+            <li><a href="/docs/shortcuts/" aria-current="page">Keyboard shortcuts</a></li>
+          </ul>
+        </nav>
+      </aside>
+
+      <main id="main" class="doc">
+        <span class="eyebrow">Setup</span>
+        <h1>Keyboard shortcuts</h1>
+        <p class="lead">
+          SmartPOS can be used almost entirely from the keyboard. Press <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Z</kbd> in
+          the app to see the full list. On a Mac, <kbd>⌘</kbd> works wherever <kbd>Ctrl</kbd> is shown.
+        </p>
+        <p>Shortcuts can be turned off with <b>Enable Shortcuts</b> in <a href="/docs/settings/#other">Settings</a>.</p>
+
+        <h2 id="general">General</h2>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Shortcut</th><th>Action</th></tr></thead>
+          <tbody>
+            <tr><td><kbd>Alt</kbd> + <kbd>P</kbd></td><td>Point of sale</td></tr>
+            <tr><td><kbd>Alt</kbd> + <kbd>D</kbd></td><td>Dashboard</td></tr>
+            <tr><td><kbd>Alt</kbd> + <kbd>S</kbd></td><td>Settings</td></tr>
+            <tr><td><kbd>Alt</kbd> + <kbd>M</kbd></td><td>App menu</td></tr>
+            <tr><td><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>A</kbd></td><td>Alerts</td></tr>
+            <tr><td><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>B</kbd></td><td>Customer View (second screen)</td></tr>
+            <tr><td><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>O</kbd></td><td>View the current order</td></tr>
+            <tr><td><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Z</kbd></td><td>Show all shortcuts</td></tr>
+          </tbody>
+        </table></div>
+
+        <h2 id="go-to-a-list">Go to a list</h2>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Shortcut</th><th>List</th></tr></thead>
+          <tbody>
+            <tr><td><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd></td><td>Sales</td></tr>
+            <tr><td><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>R</kbd></td><td>Registers</td></tr>
+            <tr><td><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>C</kbd></td><td>Customers</td></tr>
+            <tr><td><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>X</kbd></td><td>Suppliers</td></tr>
+            <tr><td><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>E</kbd></td><td>Expenses</td></tr>
+            <tr><td><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>K</kbd></td><td>House Keepings</td></tr>
+            <tr><td><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>I</kbd></td><td>Products</td></tr>
+            <tr><td><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>G</kbd></td><td>Gift Cards</td></tr>
+            <tr><td><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>F</kbd></td><td>Categories</td></tr>
+            <tr><td><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>M</kbd></td><td>Units</td></tr>
+            <tr><td><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>T</kbd></td><td>Taxes</td></tr>
+          </tbody>
+        </table></div>
+
+        <h2 id="create-a-record">Create a record</h2>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Shortcut</th><th>New</th></tr></thead>
+          <tbody>
+            <tr><td><kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>S</kbd></td><td>Sale</td></tr>
+            <tr><td><kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>P</kbd></td><td>Purchase</td></tr>
+            <tr><td><kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>M</kbd></td><td>Payment</td></tr>
+            <tr><td><kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>E</kbd></td><td>Expense</td></tr>
+            <tr><td><kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>K</kbd></td><td>House keeping entry</td></tr>
+            <tr><td><kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>I</kbd></td><td>Product</td></tr>
+            <tr><td><kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>C</kbd></td><td>Customer</td></tr>
+            <tr><td><kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>X</kbd></td><td>Supplier</td></tr>
+            <tr><td><kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>F</kbd></td><td>Category</td></tr>
+            <tr><td><kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>D</kbd></td><td>Unit</td></tr>
+            <tr><td><kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>T</kbd></td><td>Tax</td></tr>
+            <tr><td><kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>U</kbd></td><td>User (admins)</td></tr>
+          </tbody>
+        </table></div>
+
+        <h2 id="reports">Reports</h2>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Shortcut</th><th>Report</th></tr></thead>
+          <tbody>
+            <tr><td><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>G</kbd></td><td>Tax &amp; Total</td></tr>
+            <tr><td><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd></td><td>Sales</td></tr>
+            <tr><td><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd></td><td>Purchases</td></tr>
+            <tr><td><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>E</kbd></td><td>Expenses</td></tr>
+            <tr><td><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>M</kbd></td><td>Payments</td></tr>
+            <tr><td><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>K</kbd></td><td>House Keepings</td></tr>
+            <tr><td><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>C</kbd></td><td>Customer statement</td></tr>
+            <tr><td><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>V</kbd></td><td>Supplier statement</td></tr>
+          </tbody>
+        </table></div>
+
+        <h2 id="window">App window</h2>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Shortcut</th><th>Action</th></tr></thead>
+          <tbody>
+            <tr><td><kbd>Ctrl</kbd> + <kbd>M</kbd></td><td>Minimise</td></tr>
+            <tr><td><kbd>Ctrl</kbd> + <kbd>F</kbd></td><td>Maximise or restore</td></tr>
+            <tr><td><kbd>Alt</kbd> + <kbd>R</kbd></td><td>Relaunch the app</td></tr>
+            <tr><td><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>L</kbd></td><td>Open the log file</td></tr>
+            <tr><td><kbd>Alt</kbd> + <kbd>F4</kbd> (Windows, Linux) or <kbd>⌘</kbd> + <kbd>Q</kbd> (Mac)</td><td>Quit</td></tr>
+          </tbody>
+        </table></div>
+
+      <nav class="pager" aria-label="Previous and next page">
+        <a class="prev" href="/docs/backups/"><small>Previous</small>Backups &amp; sync</a>
+      </nav>
+        <p class="doc-foot">
+          Something wrong or missing on this page? <a href="https://github.com/MianSaleem/SmartPOS/issues/new?title=Docs:%20Keyboard%20shortcuts">Open an issue on GitHub</a>.
+        </p>
+      </main>
+      <aside class="docs-toc" aria-label="On this page">
+        <h2>On this page</h2>
+        <ul>
+          <li><a href="#general">General</a></li>
+          <li><a href="#go-to-a-list">Go to a list</a></li>
+          <li><a href="#create-a-record">Create a record</a></li>
+          <li><a href="#reports">Reports</a></li>
+          <li><a href="#window">App window</a></li>
+        </ul>
+      </aside>
+    </div>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <div class="foot">
+          <div>
+            <a class="brand" href="/" aria-label="SmartPOS home" style="color: var(--ink)">
+              <img class="brand-logo on-light" src="/assets/img/smartpos-logo-dark.png" width="168" height="24" alt="SmartPOS" />
+              <img class="brand-logo on-dark" src="/assets/img/smartpos-logo-light.png" width="168" height="24" alt="SmartPOS" />
+            </a>
+            <p class="blurb">A free, open-source point of sale for small and medium businesses.</p>
+          </div>
+          <div>
+            <h4>Product</h4>
+            <ul>
+              <li><a href="/#features">Features</a></li>
+              <li><a href="/#tour">Tour</a></li>
+              <li><a href="/#download">Download</a></li>
+              <li><a href="/#faq">FAQ</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4>Project</h4>
+            <ul>
+              <li><a href="/docs/">Documentation</a></li>
+              <li><a href="https://github.com/MianSaleem/SmartPOS">Source code</a></li>
+              <li><a href="https://github.com/MianSaleem/SmartPOS/releases">Releases</a></li>
+              <li><a href="https://github.com/MianSaleem/SmartPOS/issues">Issues</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4>Legal</h4>
+            <ul>
+              <li><a href="/privacy.html">Privacy</a></li>
+              <li><a href="https://github.com/MianSaleem/SmartPOS/blob/main/LICENSE">GPL-3.0 License</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="legal">
+          <span>© <span data-year>2026</span> <a href="https://tecdiary.com">Tecdiary IT Solutions</a></span>
+          <span>Released under the GNU General Public License v3.0</span>
+        </div>
+      </div>
+    </footer>
+    <script src="/assets/js/site.js" defer></script>
+    <script src="/assets/js/docs.js" defer></script>
+  </body>
+</html>

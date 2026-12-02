@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Point of sale — SmartPOS Docs</title>
+    <meta name="description" content="Use the SmartPOS point of sale screen: open orders, add items, choose customers, take payment, print receipts and show a customer display." />
+    <link rel="canonical" href="https://smartpos.co/docs/pos/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="SmartPOS" />
+    <meta property="og:title" content="Point of sale — SmartPOS Docs" />
+    <meta property="og:description" content="Use the SmartPOS point of sale screen: open orders, add items, choose customers, take payment, print receipts and show a customer display." />
+    <meta property="og:url" content="https://smartpos.co/docs/pos/" />
+    <meta property="og:image" content="https://smartpos.co/assets/img/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d0d0c" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="preload" href="/assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/assets/css/site.css" />
+    <link rel="stylesheet" href="/assets/css/docs.css" />
+    <script>
+      document.documentElement.classList.add('js');
+      try {
+        var t = localStorage.getItem('theme');
+        if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <defs>
+        <symbol id="i-github" viewBox="0 0 36 36" fill="currentColor">
+          <path
+            d="M18 2C9.16 2 2 9.16 2 18c0 7.07 4.58 13.07 10.94 15.18.8.15 1.1-.35 1.1-.77v-2.72c-4.45.97-5.39-2.15-5.39-2.15-.73-1.85-1.78-2.34-1.78-2.34-1.45-.99.11-.97.11-.97 1.6.11 2.45 1.65 2.45 1.65 1.43 2.44 3.75 1.74 4.66 1.33.15-1.03.56-1.74 1.02-2.14-3.55-.4-7.29-1.78-7.29-7.91 0-1.75.62-3.18 1.65-4.3-.17-.4-.71-2.03.16-4.23 0 0 1.34-.43 4.4 1.64A15.3 15.3 0 0 1 18 9.74c1.36 0 2.73.18 4 .54 3.06-2.07 4.4-1.64 4.4-1.64.87 2.2.32 3.83.16 4.23 1.03 1.12 1.64 2.55 1.64 4.3 0 6.15-3.74 7.5-7.3 7.9.57.49 1.08 1.47 1.08 2.96v4.39c0 .43.29.93 1.1.77C29.42 31.06 34 25.07 34 18 34 9.16 26.84 2 18 2"
+          />
+        </symbol>
+        <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+        </symbol>
+        <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a7 7 0 0 0 10.7 10.7Z" />
+        </symbol>
+        <symbol id="i-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m6 9 6 6 6-6" />
+        </symbol>
+      </defs>
+    </svg>
+
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap nav">
+        <a class="brand" href="/" aria-label="SmartPOS home">
+          <img class="brand-logo on-light" src="/assets/img/smartpos-logo-dark.png" width="168" height="24" alt="SmartPOS" />
+          <img class="brand-logo on-dark" src="/assets/img/smartpos-logo-light.png" width="168" height="24" alt="SmartPOS" />
+        </a>
+        <nav class="nav-links" aria-label="Primary">
+          <a href="/#features">Features</a>
+          <a href="/#tour">Tour</a>
+          <a href="/docs/" aria-current="page">Docs</a>
+          <a href="/#open-source">Open source</a>
+          <a href="/#faq">FAQ</a>
+        </nav>
+        <div class="nav-end">
+          <a class="icon-btn" href="https://github.com/MianSaleem/SmartPOS" aria-label="SmartPOS on GitHub">
+            <svg aria-hidden="true"><use href="#i-github" /></svg>
+          </a>
+          <button class="icon-btn theme-toggle" type="button" aria-label="Toggle dark mode">
+            <svg class="i-moon" aria-hidden="true"><use href="#i-moon" /></svg>
+            <svg class="i-sun" aria-hidden="true"><use href="#i-sun" /></svg>
+          </button>
+          <a class="btn btn-primary btn-sm" href="/#download">Download</a>
+        </div>
+      </div>
+    </header>
+
+    <div class="wrap docs">
+      <aside class="docs-side">
+        <button class="docs-menu-btn" type="button" aria-expanded="false" aria-controls="docs-nav">
+          <span>Docs menu</span>
+          <svg aria-hidden="true"><use href="#i-chevron" /></svg>
+        </button>
+        <nav class="docs-nav" id="docs-nav" aria-label="Documentation">
+          <h2>Get started</h2>
+          <ul>
+            <li><a href="/docs/">Introduction</a></li>
+            <li><a href="/docs/installation/">Install SmartPOS</a></li>
+            <li><a href="/docs/first-steps/">First steps</a></li>
+          </ul>
+          <h2>Selling</h2>
+          <ul>
+            <li><a href="/docs/pos/" aria-current="page">Point of sale</a></li>
+            <li><a href="/docs/registers/">Cash registers</a></li>
+            <li><a href="/docs/sales/">Sales</a></li>
+            <li><a href="/docs/gift-cards/">Gift cards</a></li>
+          </ul>
+          <h2>Inventory</h2>
+          <ul>
+            <li><a href="/docs/products/">Products</a></li>
+            <li><a href="/docs/categories-units/">Categories &amp; units</a></li>
+            <li><a href="/docs/purchases/">Purchases</a></li>
+            <li><a href="/docs/house-keeping/">Returns &amp; stock adjustments</a></li>
+          </ul>
+          <h2>People &amp; money</h2>
+          <ul>
+            <li><a href="/docs/customers-suppliers/">Customers &amp; suppliers</a></li>
+            <li><a href="/docs/payments-expenses/">Payments &amp; expenses</a></li>
+            <li><a href="/docs/users/">Users &amp; roles</a></li>
+          </ul>
+          <h2>Insights</h2>
+          <ul>
+            <li><a href="/docs/reports/">Alerts &amp; reports</a></li>
+          </ul>
+          <h2>Setup</h2>
+          <ul>
+            <li><a href="/docs/settings/">Settings</a></li>
+            <li><a href="/docs/taxes/">Taxes</a></li>
+            <li><a href="/docs/printers/">Printers &amp; receipts</a></li>
+            <li><a href="/docs/import/">Import from CSV</a></li>
+            <li><a href="/docs/backups/">Backups &amp; sync</a></li>
+            <li><a href="/docs/shortcuts/">Keyboard shortcuts</a></li>
+          </ul>
+        </nav>
+      </aside>
+
+      <main id="main" class="doc">
+        <span class="eyebrow">Selling</span>
+        <h1>Point of sale</h1>
+        <p class="lead">
+          The point of sale screen is where you sell. Open it from the top bar, the sidebar or with
+          <kbd>Alt</kbd> + <kbd>P</kbd>.
+        </p>
+        <figure>
+    <div class="shot">
+      <img class="shot-light" src="/assets/img/screens/light-pos.webp" width="2000" height="1250" loading="lazy" alt="The SmartPOS point of sale screen: categories, a product grid and the current order." />
+      <img class="shot-dark" src="/assets/img/screens/dark-pos.webp" width="2000" height="1250" loading="lazy" alt="" />
+    </div>
+    <figcaption>Categories on the left, products in the middle, the current order on the right.</figcaption>
+  </figure>
+
+        <h2 id="before-you-start">Before you start</h2>
+        <p>
+          Selling happens inside a <a href="/docs/registers/">cash register</a> shift. The first time you open the POS
+          screen, SmartPOS asks for the cash in the drawer and opens a register for you. Close it at the end of the day to
+          count the drawer.
+        </p>
+
+        <h2 id="screen-layout">Screen layout</h2>
+        <ul>
+          <li><b>Top bar</b>: your open orders, the product search box and quick access to alerts, reports, settings and your user menu.</li>
+          <li><b>Categories</b>: click a category to show its products. The list scrolls when you have many.</li>
+          <li><b>Product grid</b>: click a product to add it to the order. Choose whether the grid shows names, photos or both in <a href="/docs/settings/#app-settings">Settings</a>.</li>
+          <li><b>Order</b>: the customer at the top, the items in the middle, and the totals and actions at the bottom.</li>
+        </ul>
+
+        <h2 id="adding-items">Adding items</h2>
+        <p>There are three ways to add an item:</p>
+        <ul>
+          <li><b>Scan the barcode</b> with a USB or Bluetooth scanner. You don't need to click the search box first.</li>
+          <li><b>Search</b> by name or code in the top bar and pick from the suggestions.</li>
+          <li><b>Click</b> a product in the grid.</li>
+        </ul>
+        <p>
+          Adding the same product again increases its quantity. To change an item, click its name in the order to edit the
+          price, discount, quantity, unit or taxes. You can type the quantity directly in the order too. To remove an item,
+          edit it and set the quantity to <code>0</code>.
+        </p>
+        <h3 id="weighed-items">Weighed items</h3>
+        <p>
+          For items sold by weight, add the product and type the weight as the quantity, for example <code>1.25</code>.
+          Set <b>Quantity decimal points</b> to 3 in <a href="/docs/settings/#currency">Settings</a> to allow grams.
+        </p>
+        <h3 id="combo-items">Combo items</h3>
+        <p>
+          A <a href="/docs/products/#product-types">combo product</a> sells as one line on the receipt, while SmartPOS takes
+          the stock from each item inside it.
+        </p>
+
+        <h2 id="customers">Choosing a customer</h2>
+        <p>
+          Every sale belongs to a customer. The <b>default customer</b> (usually “Walk-in Customer”, set in Settings) is
+          selected automatically. To sell to someone else, search for them in the box above the items. Click the view icon to
+          see their details and balance, or the plus icon to add a new customer without leaving the screen.
+        </p>
+        <div class="callout">
+          <b>Selling on credit?</b> Credit sales need a named customer. A sale to the default customer must be paid in full.
+          If a customer has a <b>due limit</b>, SmartPOS stops a sale that would take their balance over it.
+        </div>
+
+        <h2 id="multiple-orders">Multiple orders and tables</h2>
+        <p>
+          You can keep several orders open at once, which is handy for restaurant tables or when a customer steps away to
+          fetch something. Click <b>Open New Order</b> in the top bar and give it a reference, such as a table number. Switch
+          between open orders from the <b>Orders</b> menu. Open orders are saved as you go, so they're still there after a
+          restart.
+        </p>
+
+        <h2 id="discounts-and-taxes">Discounts and taxes</h2>
+        <p>
+          Give a discount on a single item by clicking it in the order, or on the whole order with <b>Discount</b> at the
+          bottom. Enter a fixed amount such as <code>5</code> or a percentage such as <code>10%</code>. Order-level tax works
+          the same way through <b>Tax</b>. The default order tax is set in Settings.
+        </p>
+        <p>
+          If a product has a <b>minimum price</b>, SmartPOS won't let the sale go through below it. That stops discounts from
+          going further than you allow.
+        </p>
+
+        <h2 id="taking-payment">Taking payment</h2>
+        <figure>
+    <div class="shot">
+      <img class="shot-light" src="/assets/img/screens/light-pay.webp" width="2000" height="1250" loading="lazy" alt="Finalize Sale dialog showing payable 29.20, paying 50.00 and change 20.80." />
+      <img class="shot-dark" src="/assets/img/screens/dark-pay.webp" width="2000" height="1250" loading="lazy" alt="" />
+    </div>
+    <figcaption>The payment dialog works out the change as you tap the cash buttons.</figcaption>
+  </figure>
+        <ol class="steps">
+          <li>Click <b>Payment</b>. The <b>Finalize Sale</b> dialog shows the grand total, rounding and the amount payable.</li>
+          <li>Tap the cash buttons to count the notes you received, or type the amount in <b>Paying</b>. SmartPOS shows the <b>Change</b> to give back.</li>
+          <li>Choose the <b>Payment method</b>. For a gift card, pick <b>Gift Card</b> and enter its number to see the balance.</li>
+          <li>Click <b>Submit</b>.</li>
+        </ol>
+        <p>
+          To take less than the full amount, enter what the customer is paying now. The rest is added to their balance and
+          shows in <a href="/docs/customers-suppliers/#statements">their statement</a>.
+        </p>
+        <p>
+          After the sale, SmartPOS goes back to a new order or shows the receipt, depending on <b>After sale page</b> in
+          Settings. With <b>Auto print receipts</b> turned on, the receipt prints straight away.
+        </p>
+
+        <h2 id="printing">Order tickets, bills and receipts</h2>
+        <ul>
+          <li><b>Print Order</b> sends the items to your order printer, for example in the kitchen or the bar.</li>
+          <li><b>Print Bill</b> prints the bill for the customer to check before paying.</li>
+          <li><b>Receipt</b> is printed after payment. It can include a QR code with your business and tax details, as required for simplified tax invoices in some countries.</li>
+        </ul>
+        <p>Receipt printers and A4 invoices are set up in <a href="/docs/printers/">Printers &amp; receipts</a>.</p>
+
+        <h2 id="customer-display">Customer display</h2>
+        <p>
+          If you have a second screen facing the customer, open the <b>Customer View</b> from the top bar or with
+          <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>B</kbd>. It opens a separate window that you can drag onto that screen.
+          It shows the items, totals and who's serving them as you ring them up.
+        </p>
+
+        <h2 id="deleting-an-order">Deleting an order</h2>
+        <p>
+          <b>Delete</b> at the bottom of the order removes the open order after you confirm. Nothing is recorded as a sale.
+          To undo a sale that's already been paid, record a <a href="/docs/house-keeping/">return</a>.
+        </p>
+
+      <nav class="pager" aria-label="Previous and next page">
+        <a class="prev" href="/docs/first-steps/"><small>Previous</small>First steps</a>
+        <a class="next" href="/docs/registers/"><small>Next</small>Cash registers</a>
+      </nav>
+        <p class="doc-foot">
+          Something wrong or missing on this page? <a href="https://github.com/MianSaleem/SmartPOS/issues/new?title=Docs:%20Point%20of%20sale">Open an issue on GitHub</a>.
+        </p>
+      </main>
+      <aside class="docs-toc" aria-label="On this page">
+        <h2>On this page</h2>
+        <ul>
+          <li><a href="#before-you-start">Before you start</a></li>
+          <li><a href="#screen-layout">Screen layout</a></li>
+          <li><a href="#adding-items">Adding items</a></li>
+          <li><a href="#customers">Choosing a customer</a></li>
+          <li><a href="#multiple-orders">Multiple orders and tables</a></li>
+          <li><a href="#discounts-and-taxes">Discounts and taxes</a></li>
+          <li><a href="#taking-payment">Taking payment</a></li>
+          <li><a href="#printing">Order tickets, bills and receipts</a></li>
+          <li><a href="#customer-display">Customer display</a></li>
+          <li><a href="#deleting-an-order">Deleting an order</a></li>
+        </ul>
+      </aside>
+    </div>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <div class="foot">
+          <div>
+            <a class="brand" href="/" aria-label="SmartPOS home" style="color: var(--ink)">
+              <img class="brand-logo on-light" src="/assets/img/smartpos-logo-dark.png" width="168" height="24" alt="SmartPOS" />
+              <img class="brand-logo on-dark" src="/assets/img/smartpos-logo-light.png" width="168" height="24" alt="SmartPOS" />
+            </a>
+            <p class="blurb">A free, open-source point of sale for small and medium businesses.</p>
+          </div>
+          <div>
+            <h4>Product</h4>
+            <ul>
+              <li><a href="/#features">Features</a></li>
+              <li><a href="/#tour">Tour</a></li>
+              <li><a href="/#download">Download</a></li>
+              <li><a href="/#faq">FAQ</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4>Project</h4>
+            <ul>
+              <li><a href="/docs/">Documentation</a></li>
+              <li><a href="https://github.com/MianSaleem/SmartPOS">Source code</a></li>
+              <li><a href="https://github.com/MianSaleem/SmartPOS/releases">Releases</a></li>
+              <li><a href="https://github.com/MianSaleem/SmartPOS/issues">Issues</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4>Legal</h4>
+            <ul>
+              <li><a href="/privacy.html">Privacy</a></li>
+              <li><a href="https://github.com/MianSaleem/SmartPOS/blob/main/LICENSE">GPL-3.0 License</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="legal">
+          <span>© <span data-year>2026</span> <a href="https://tecdiary.com">Tecdiary IT Solutions</a></span>
+          <span>Released under the GNU General Public License v3.0</span>
+        </div>
+      </div>
+    </footer>
+    <script src="/assets/js/site.js" defer></script>
+    <script src="/assets/js/docs.js" defer></script>
+  </body>
+</html>

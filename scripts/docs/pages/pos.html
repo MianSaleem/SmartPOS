@@ -1,0 +1,113 @@
+desc: Use the SmartPOS point of sale screen: open orders, add items, choose customers, take payment, print receipts and show a customer display.
+---
+        <p class="lead">
+          The point of sale screen is where you sell. Open it from the top bar, the sidebar or with
+          <kbd>Alt</kbd> + <kbd>P</kbd>.
+        </p>
+        [[shot pos | The SmartPOS point of sale screen: categories, a product grid and the current order. | Categories on the left, products in the middle, the current order on the right.]]
+
+        <h2 id="before-you-start">Before you start</h2>
+        <p>
+          Selling happens inside a <a href="/docs/registers/">cash register</a> shift. The first time you open the POS
+          screen, SmartPOS asks for the cash in the drawer and opens a register for you. Close it at the end of the day to
+          count the drawer.
+        </p>
+
+        <h2 id="screen-layout">Screen layout</h2>
+        <ul>
+          <li><b>Top bar</b>: your open orders, the product search box and quick access to alerts, reports, settings and your user menu.</li>
+          <li><b>Categories</b>: click a category to show its products. The list scrolls when you have many.</li>
+          <li><b>Product grid</b>: click a product to add it to the order. Choose whether the grid shows names, photos or both in <a href="/docs/settings/#app-settings">Settings</a>.</li>
+          <li><b>Order</b>: the customer at the top, the items in the middle, and the totals and actions at the bottom.</li>
+        </ul>
+
+        <h2 id="adding-items">Adding items</h2>
+        <p>There are three ways to add an item:</p>
+        <ul>
+          <li><b>Scan the barcode</b> with a USB or Bluetooth scanner. You don't need to click the search box first.</li>
+          <li><b>Search</b> by name or code in the top bar and pick from the suggestions.</li>
+          <li><b>Click</b> a product in the grid.</li>
+        </ul>
+        <p>
+          Adding the same product again increases its quantity. To change an item, click its name in the order to edit the
+          price, discount, quantity, unit or taxes. You can type the quantity directly in the order too. To remove an item,
+          edit it and set the quantity to <code>0</code>.
+        </p>
+        <h3 id="weighed-items">Weighed items</h3>
+        <p>
+          For items sold by weight, add the product and type the weight as the quantity, for example <code>1.25</code>.
+          Set <b>Quantity decimal points</b> to 3 in <a href="/docs/settings/#currency">Settings</a> to allow grams.
+        </p>
+        <h3 id="combo-items">Combo items</h3>
+        <p>
+          A <a href="/docs/products/#product-types">combo product</a> sells as one line on the receipt, while SmartPOS takes
+          the stock from each item inside it.
+        </p>
+
+        <h2 id="customers">Choosing a customer</h2>
+        <p>
+          Every sale belongs to a customer. The <b>default customer</b> (usually “Walk-in Customer”, set in Settings) is
+          selected automatically. To sell to someone else, search for them in the box above the items. Click the view icon to
+          see their details and balance, or the plus icon to add a new customer without leaving the screen.
+        </p>
+        <div class="callout">
+          <b>Selling on credit?</b> Credit sales need a named customer. A sale to the default customer must be paid in full.
+          If a customer has a <b>due limit</b>, SmartPOS stops a sale that would take their balance over it.
+        </div>
+
+        <h2 id="multiple-orders">Multiple orders and tables</h2>
+        <p>
+          You can keep several orders open at once, which is handy for restaurant tables or when a customer steps away to
+          fetch something. Click <b>Open New Order</b> in the top bar and give it a reference, such as a table number. Switch
+          between open orders from the <b>Orders</b> menu. Open orders are saved as you go, so they're still there after a
+          restart.
+        </p>
+
+        <h2 id="discounts-and-taxes">Discounts and taxes</h2>
+        <p>
+          Give a discount on a single item by clicking it in the order, or on the whole order with <b>Discount</b> at the
+          bottom. Enter a fixed amount such as <code>5</code> or a percentage such as <code>10%</code>. Order-level tax works
+          the same way through <b>Tax</b>. The default order tax is set in Settings.
+        </p>
+        <p>
+          If a product has a <b>minimum price</b>, SmartPOS won't let the sale go through below it. That stops discounts from
+          going further than you allow.
+        </p>
+
+        <h2 id="taking-payment">Taking payment</h2>
+        [[shot pay | Finalize Sale dialog showing payable 29.20, paying 50.00 and change 20.80. | The payment dialog works out the change as you tap the cash buttons.]]
+        <ol class="steps">
+          <li>Click <b>Payment</b>. The <b>Finalize Sale</b> dialog shows the grand total, rounding and the amount payable.</li>
+          <li>Tap the cash buttons to count the notes you received, or type the amount in <b>Paying</b>. SmartPOS shows the <b>Change</b> to give back.</li>
+          <li>Choose the <b>Payment method</b>. For a gift card, pick <b>Gift Card</b> and enter its number to see the balance.</li>
+          <li>Click <b>Submit</b>.</li>
+        </ol>
+        <p>
+          To take less than the full amount, enter what the customer is paying now. The rest is added to their balance and
+          shows in <a href="/docs/customers-suppliers/#statements">their statement</a>.
+        </p>
+        <p>
+          After the sale, SmartPOS goes back to a new order or shows the receipt, depending on <b>After sale page</b> in
+          Settings. With <b>Auto print receipts</b> turned on, the receipt prints straight away.
+        </p>
+
+        <h2 id="printing">Order tickets, bills and receipts</h2>
+        <ul>
+          <li><b>Print Order</b> sends the items to your order printer, for example in the kitchen or the bar.</li>
+          <li><b>Print Bill</b> prints the bill for the customer to check before paying.</li>
+          <li><b>Receipt</b> is printed after payment. It can include a QR code with your business and tax details, as required for simplified tax invoices in some countries.</li>
+        </ul>
+        <p>Receipt printers and A4 invoices are set up in <a href="/docs/printers/">Printers &amp; receipts</a>.</p>
+
+        <h2 id="customer-display">Customer display</h2>
+        <p>
+          If you have a second screen facing the customer, open the <b>Customer View</b> from the top bar or with
+          <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>B</kbd>. It opens a separate window that you can drag onto that screen.
+          It shows the items, totals and who's serving them as you ring them up.
+        </p>
+
+        <h2 id="deleting-an-order">Deleting an order</h2>
+        <p>
+          <b>Delete</b> at the bottom of the order removes the open order after you confirm. Nothing is recorded as a sale.
+          To undo a sale that's already been paid, record a <a href="/docs/house-keeping/">return</a>.
+        </p>

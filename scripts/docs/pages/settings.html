@@ -1,0 +1,86 @@
+desc: Every SmartPOS setting explained: business details, app behaviour, payment methods, scale barcodes, currency, receipts, demo data and reset.
+---
+        <p class="lead">
+          Settings control how SmartPOS looks and behaves. Only admins can open them, from the top bar or with
+          <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>,</kbd>. Click <b>Save</b> at the bottom when you're done.
+        </p>
+
+        <h2 id="business-details">Business details</h2>
+        <fields>
+        Logo (optional) :: Shown on receipts and invoices. Up to 400 × 200 px and 500 KB.
+        Business/Company name :: Your trading name.
+        Business/Company registration (optional) :: Your company registration number.
+        Tax Number (optional) :: Your VAT or sales tax number, printed on receipts and used in the receipt QR code.
+        Email address, Phone :: Printed on receipts and invoices.
+        Business/Company address (optional) :: Printed on receipts and invoices.
+        </fields>
+
+        <h2 id="app-settings">App settings</h2>
+        <fields>
+        Theme :: Light, Dark or follow the System setting.
+        Locale :: The app's language: English, العربية (Arabic) or Español.
+        Enable RTL :: Right-to-left layout, used with Arabic.
+        Default category :: The category the POS screen opens on.
+        Default customer :: The customer selected for each new order, such as “Walk-in Customer”.
+        Default order tax (optional) :: A tax added to every new order.
+        Rounding :: Round the grand total to the nearest 0.05, 0.10, 0.50 or 1.00, or turn rounding off.
+        POS item grid :: Show product names, photos or both on the POS screen.
+        After sale page :: Go back to the POS screen or show the receipt after each sale.
+        Auto print receipts :: Print the receipt automatically after each sale.
+        Table display rows :: How many rows each list shows per page.
+        Overselling :: Allow sales of items that are out of stock.
+        Date format :: How dates are written.
+        </fields>
+
+        <h2 id="payment-methods">Payment methods</h2>
+        <p>
+          The ways customers can pay, such as Cash, Card, Cheque or Bank transfer. Click <b>Add</b> for another method.
+          <b>Gift Card</b> is always available and doesn't need adding. Register summaries total each method separately.
+        </p>
+
+        <h2 id="scale-barcodes">Scale barcode settings</h2>
+        <p>
+          This section records the label format of a weighing scale: whether the barcode holds a weight or a price, its
+          total length, and where the item code and the weight or price start and end.
+        </p>
+        <div class="callout warn">
+          <b>Not active yet.</b> The current version saves these settings but doesn't read scale labels when you scan them.
+          Until it does, sell weighed items by adding the product and typing the weight as the quantity.
+        </div>
+
+        <h2 id="currency">Currency &amp; number format</h2>
+        <fields>
+        Currency code :: The ISO currency code, such as USD, EUR, SAR or MYR.
+        Number format :: How numbers are grouped and which decimal separator is used.
+        Decimal points :: Decimal places for amounts.
+        Quantity decimal points :: Decimal places for quantities. Use 3 if you sell by weight.
+        </fields>
+
+        <h2 id="receipts">Receipt header &amp; footer</h2>
+        <p>
+          Choose the default POS receipt: a narrow <b>POS Printer Receipt</b> for thermal printers, or a
+          <b>Desktop Printer Page (A4)</b> for normal printers. You can upload a header image for A4 pages. The
+          <b>Receipt Header</b> and <b>Receipt Footer</b> are printed above and below the items, for example opening hours or
+          your returns policy. Printers themselves are set up in <a href="/docs/printers/">Printers &amp; receipts</a>.
+        </p>
+
+        <h2 id="other">Others</h2>
+        <fields>
+        Enable Notifications :: Show a desktop notification when something goes wrong.
+        Enable Shortcuts :: Turn the <a href="/docs/shortcuts/">keyboard shortcuts</a> on or off.
+        Google Drive backups :: Connect your Google Drive for off-site backups. See <a href="/docs/backups/#google-drive">Backups &amp; sync</a>.
+        </fields>
+
+        <h2 id="demo-data-and-reset">Demo data and reset</h2>
+        <p>At the bottom of Settings:</p>
+        <ul>
+          <li>
+            <b>Load Demo Data</b> adds a sample café &amp; mini-mart with categories, products, customers, suppliers and about a
+            month of transactions. It's for exploring the app. Don't load it into a shop that's already trading.
+          </li>
+          <li>
+            <b>Reset Data</b> deletes all products, categories, customers, suppliers, sales, purchases, payments, expenses, gift
+            cards and registers. Users, settings and printers are kept. You confirm twice and type the text shown, and SmartPOS
+            saves a backup to the Backups folder before deleting anything.
+          </li>
+        </ul>

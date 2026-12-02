@@ -1,0 +1,69 @@
+desc: Import categories, customers, suppliers and products into SmartPOS from CSV files, including product photos.
+---
+        <p class="lead">
+          Moving from a spreadsheet or another system? Import your categories, customers, suppliers and products from CSV
+          files instead of typing them in.
+        </p>
+
+        <h2 id="how-it-works">How importing works</h2>
+        <ol class="steps">
+          <li>Create a CSV (comma-separated values) file in the format below. Any spreadsheet app can save one: choose <b>File → Save as → CSV</b>.</li>
+          <li>Open the list you're importing into, such as <b>Products</b>, and click <b>Import</b>.</li>
+          <li>Click <b>Select</b>, choose your file and click <b>Read</b>. SmartPOS shows what it found, so you can check it.</li>
+          <li>Click <b>Save</b> to import. SmartPOS reports what was added or updated.</li>
+        </ol>
+        <div class="callout">
+          <b>Rules for every file:</b> the first row must contain the column names exactly as shown. Put values that contain
+          a comma in double quotes, for example <code>"817, Kundewalan Chowk"</code>. Save the file as UTF-8 if it contains
+          accents or non-Latin text.
+        </div>
+        <p>Import in this order, so products can find their categories, units and taxes: taxes and units (added by hand), then categories, then products.</p>
+
+        <h2 id="categories">Categories</h2>
+        <pre><code>name,code,subcategories
+Beverages,BEV,Hot Drinks.HOT|Cold Drinks.COLD
+Bakery,BAK,</code></pre>
+        <p>
+          Write each subcategory as <code>Name.Code</code> and separate them with <code>|</code>. Leave the column empty if a
+          category has no subcategories. A row with the name of an existing category updates it. Category codes must be
+          unique.
+        </p>
+
+        <h2 id="customers-and-suppliers">Customers and suppliers</h2>
+        <p>Both use the same columns:</p>
+        <pre><code>name,company,phone,email,address,state,country
+Mr. Ajay Kumar,Ajay Holdings Inc.,+9110112233,ajay@example.com,"817, Kundewalan Chowk",Delhi,India
+Ng Lee,,+60101122333,nglee@example.com,"155, Jalan Haruan 2/19, Seremban",Negeri Sembilan,Malaysia</code></pre>
+        <p>
+          Use full country and state names. Phone numbers must be unique, and a row with an existing phone number updates
+          that customer or supplier.
+        </p>
+
+        <h2 id="products">Products</h2>
+        <pre><code>type,code,name,symbology,cost,price,quantity,alert_quantity,category,unit,taxes,tax_method,alt_name,details
+Standard,TP01,Test Product 1,CODE128,11,18,10,,Drinks,Piece,VAT,Inclusive,,
+Standard,TP02,Test Product 2,CODE128,12,20,10,5,Drinks,Piece,VAT,Exclusive,,Sold chilled</code></pre>
+        <table>
+          <thead><tr><th>Column</th><th>What to enter</th></tr></thead>
+          <tbody>
+            <tr><td><code>type</code></td><td><code>Standard</code> or <code>Service</code>. Combo products are created by hand, because they list other products.</td></tr>
+            <tr><td><code>code</code></td><td>The barcode or item code. A row whose code already exists updates that product.</td></tr>
+            <tr><td><code>symbology</code></td><td><code>CODE128</code>, <code>CODE39</code>, <code>EAN5</code>, <code>EAN8</code>, <code>EAN13</code> or <code>UPC</code>.</td></tr>
+            <tr><td><code>cost</code>, <code>price</code></td><td>Numbers without a currency symbol.</td></tr>
+            <tr><td><code>quantity</code>, <code>alert_quantity</code></td><td>Opening stock and the low-stock level. <code>alert_quantity</code> can be empty.</td></tr>
+            <tr><td><code>category</code>, <code>unit</code></td><td>The <b>name</b> of an existing category and unit.</td></tr>
+            <tr><td><code>taxes</code></td><td>The <b>name</b> of an existing tax, or several names. Leave empty for none.</td></tr>
+            <tr><td><code>tax_method</code></td><td><code>Inclusive</code> or <code>Exclusive</code>.</td></tr>
+            <tr><td><code>alt_name</code>, <code>details</code></td><td>Optional.</td></tr>
+          </tbody>
+        </table>
+
+        <h3 id="product-photos">Product photos</h3>
+        <p>
+          To import photos too, create a folder named <code>product_photos</code> on your desktop before you click
+          <b>Read</b>. Put one image per product in it, named after the product code: <code>TP01.png</code> or
+          <code>TP01.jpg</code>. SmartPOS picks them up and resizes them to fit the POS grid.
+        </p>
+        <div class="callout">
+          <b>Importing works in the desktop app only,</b> because it reads files from your computer.
+        </div>

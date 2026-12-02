@@ -1,0 +1,77 @@
+desc: How SmartPOS backs up your data automatically, how to back up and restore by hand, use Google Drive, and sync several tills with CouchDB.
+---
+        <p class="lead">
+          Your data lives on your computer, so backups are up to you, but SmartPOS does most of the work. It keeps local
+          backups automatically, can copy them to your own Google Drive, and can sync several tills through your own
+          server.
+        </p>
+
+        <h2 id="automatic-backups">Automatic backups</h2>
+        <p>
+          SmartPOS saves a full backup shortly after it starts and again when you close it. The files go to the
+          <code>Backups</code> folder in the app's data folder. Older automatic copies are removed after a while: about a
+          month for start-up backups and a week for closing ones. Open the folder from the app menu with
+          <b>Open Backups</b>, and copy a file somewhere safe if you want to keep it longer.
+        </p>
+        <p>
+          SmartPOS also saves a safety backup there before anything that replaces or deletes data, such as a restore or
+          <b>Reset Data</b>.
+        </p>
+
+        <h2 id="manual-backup">Backing up by hand</h2>
+        <p>
+          Choose <b>Backup</b> from the app menu and pick where to save the file, for example a USB stick. The backup is a
+          single <code>.db</code> file containing every record, including photos. Only admins can back up and restore.
+        </p>
+        <div class="callout warn">
+          <b>Keep backup files private.</b> They contain all your business data, including customer details and users'
+          password hashes.
+        </div>
+
+        <h2 id="restoring">Restoring a backup</h2>
+        <ol class="steps">
+          <li>Choose <b>Restore</b> from the app menu.</li>
+          <li>Select a <code>.db</code> backup file. SmartPOS checks it's a valid backup with at least one active admin.</li>
+          <li>Confirm. SmartPOS saves a copy of your current data to the Backups folder, restores the file and restarts.</li>
+        </ol>
+        <p>To move SmartPOS to a new computer, install it there, then restore your latest backup.</p>
+
+        <h2 id="google-drive">Google Drive</h2>
+        <p>
+          Automatic backups can also be uploaded to your own Google Drive, so you still have your data if the computer is lost
+          or broken. SmartPOS uses a Google sign-in that you create, so your backups go straight to your Drive and never
+          pass through anyone else.
+        </p>
+        <ol class="steps">
+          <li>In <a href="https://console.cloud.google.com/apis/credentials">Google Cloud Console</a>, create a project and enable the <b>Google Drive API</b>.</li>
+          <li>Create an <b>OAuth client ID</b> of type <b>Desktop app</b>. Copy its client ID and client secret.</li>
+          <li>In SmartPOS, open <b>Settings → Enable Google Drive Backups</b> and paste both values.</li>
+          <li>Click <b>Connect Google Drive</b>, sign in in your browser and allow access. Copy the authorization code Google shows you and paste it back into SmartPOS.</li>
+        </ol>
+        <p>
+          SmartPOS can only see the files it creates in your Drive. If the connection expires, SmartPOS asks you to
+          reconnect.
+        </p>
+
+        <h2 id="multi-till-sync">Multi-till sync</h2>
+        <p>
+          To run SmartPOS on several computers with the same products, customers and sales, sync them through a
+          <a href="https://couchdb.apache.org/">CouchDB</a> server that you run, on your own network or in the cloud. Each
+          till keeps working offline and catches up when the connection returns.
+        </p>
+        <ol class="steps">
+          <li>Set up CouchDB and create a database and a user for SmartPOS.</li>
+          <li>Close SmartPOS on the till and open <code>smartpos.env</code> (see <a href="/docs/installation/#where-your-data-lives">where it lives</a>).</li>
+          <li>Set the sync options and save the file:</li>
+        </ol>
+        <pre><code>APP_DATABASE_MODE="local"
+APP_DATABASE_SYNC="1"
+APP_DATABASE_URL="https://user:password@couchdb.example.com/smartpos"</code></pre>
+        <p>
+          Start SmartPOS again. Do the same on each till, using the same URL. Use HTTPS when the server is on the internet,
+          because the URL contains the password.
+        </p>
+        <div class="callout">
+          <b>Set up the first till, then add the others.</b> Register and set up one till, let it sync, then point new tills
+          at the same database. They download everything, including users, on first start.
+        </div>

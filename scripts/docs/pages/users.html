@@ -1,0 +1,55 @@
+desc: Add SmartPOS users, choose between admin, manager and staff roles, sign in with staff cards and reset forgotten passwords.
+---
+        <p class="lead">
+          Give everyone who uses SmartPOS their own account. Each sale, payment and expense records who made it, and the
+          role decides what each person can see and change.
+        </p>
+
+        <h2 id="roles">Roles</h2>
+        <table>
+          <thead><tr><th>Role</th><th>Can do</th></tr></thead>
+          <tbody>
+            <tr><td><b>Admin</b></td><td>Everything, including deleting records, users, settings, backups, restore and reset.</td></tr>
+            <tr><td><b>Manager</b></td><td>See and edit everyone's records, including purchases, returns, adjustments and taxes. They can't delete records or open users and settings.</td></tr>
+            <tr><td><b>Staff</b></td><td>Sell on the POS screen and work with their own sales, payments and expenses.</td></tr>
+          </tbody>
+        </table>
+        <p>A user is staff when neither <b>Admin</b> nor <b>Manager</b> is ticked.</p>
+
+        <h2 id="adding-a-user">Adding a user</h2>
+        <p>Open <b>Users</b> and click <b>Create</b>.</p>
+        <fields>
+        Name :: The person's full name, shown on receipts as “Serving by”.
+        Username :: What they type to sign in.
+        Password :: Their password, typed twice to confirm.
+        Active :: Only active users can sign in. Untick it when someone leaves instead of deleting them, so their history stays intact.
+        Admin / Manager :: The role, as described above.
+        </fields>
+        <div class="callout">
+          <b>Replace the built-in admin.</b> The <code>_admin</code> account created at first launch works, but create a
+          personal admin account for yourself too. Then each admin action shows who did it.
+        </div>
+
+        <h2 id="staff-cards">Staff cards</h2>
+        <p>
+          Every user has a staff card with a QR code. Print it from <b>Users</b>, and at the sign-in screen choose
+          <b>Sign in with code</b> and scan the card. There's no typing at a busy till. If a card is lost, click
+          <b>Issue new card code</b>. Previously printed cards stop working immediately.
+        </p>
+
+        <h2 id="forgotten-password">Forgotten password</h2>
+        <p>On the sign-in screen, click <b>Forgot password? Reset Now</b> and enter the username.</p>
+        <ul>
+          <li><b>With security questions</b>: answer them, then choose a new password.</li>
+          <li>
+            <b>Admin without security questions</b>, or with forgotten answers (click <b>Forgot the answers? Recover with a
+            file</b>): SmartPOS shows a one-time code and a file path. Create a plain text file named
+            <code>smartpos-recovery.txt</code> at that path containing only the code, then set the new password. This proves
+            you have access to the computer itself. The file is deleted after use, and the code changes on every attempt.
+          </li>
+          <li><b>Staff and managers</b> without security questions: an admin resets the password from <b>Users</b>.</li>
+        </ul>
+        <p>
+          Users can change their own password and security questions from the user menu in the top bar
+          (<b>Your Profile</b> and <b>Change Password</b>).
+        </p>

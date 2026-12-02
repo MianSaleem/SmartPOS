@@ -1,0 +1,46 @@
+desc: Organise SmartPOS products with categories and subcategories, and sell in different units with subunit conversions.
+---
+        <p class="lead">
+          Categories group your products on the POS screen and in reports. Units say how a product is counted, and
+          subunits let you sell the same stock in another quantity, such as single cans from a 24-pack.
+        </p>
+
+        <h2 id="categories">Categories</h2>
+        <p>Open <b>Categories</b> and click <b>Create</b>.</p>
+        <fields>
+        Name :: The name shown on the POS screen.
+        Code :: A short, unique code for the category.
+        Subcategories (optional) :: A name and code for each subcategory. Click <b>Add Subcategory</b> for more rows.
+        </fields>
+        <p>
+          The POS screen opens on the <b>Default category</b> you choose in Settings.
+        </p>
+
+        <h2 id="units">Units and subunits</h2>
+        <p>Open <b>Units</b> and click <b>Create</b>.</p>
+        <fields>
+        Name :: The base unit that stock is counted in, such as <i>Piece</i>, <i>Kilogram</i> or <i>Litre</i>.
+        Code :: A short code, such as <code>pc</code> or <code>kg</code>.
+        Subunits (optional) :: Other units you sell in, each with a conversion to the base unit.
+        </fields>
+        <p>
+          A subunit's <b>conversion operator</b> (plus, minus, multiply or divide) and <b>conversion value</b> turn a subunit
+          quantity into the base unit. For example, with the base unit <i>Piece</i>:
+        </p>
+        <table>
+          <thead><tr><th>Subunit</th><th>Operator</th><th>Value</th><th>1 subunit equals</th></tr></thead>
+          <tbody>
+            <tr><td>Pack of 6</td><td>Multiply</td><td>6</td><td>6 pieces</td></tr>
+            <tr><td>Case of 24</td><td>Multiply</td><td>24</td><td>24 pieces</td></tr>
+          </tbody>
+        </table>
+        <p>
+          In an order, click an item to switch it to a subunit. SmartPOS converts the quantity and price, and takes the
+          right number of base units from stock.
+        </p>
+
+        <h2 id="importing-categories">Importing categories</h2>
+        <p>
+          Categories, with their subcategories, can be imported from a CSV file. See
+          <a href="/docs/import/#categories">Import from CSV</a>.
+        </p>

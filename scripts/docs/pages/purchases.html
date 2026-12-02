@@ -1,0 +1,32 @@
+desc: Record purchases from suppliers in SmartPOS to add stock, track what you owe and keep costs up to date.
+---
+        <p class="lead">
+          Purchases record the stock you buy from suppliers. Completing a purchase adds the items to stock and adds what
+          you still owe to the supplier's balance.
+        </p>
+
+        <h2 id="creating-a-purchase">Creating a purchase</h2>
+        <p>Open <b>Purchases</b> and click <b>Create</b>, or press <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>P</kbd>.</p>
+        <fields>
+        Date :: The date of the purchase or the supplier's invoice.
+        Reference (optional) :: The supplier's invoice number, or leave blank and SmartPOS generates one.
+        Supplier :: Who you bought from. Search by name, or add a new supplier from the form.
+        Status :: <b>Pending</b> is a draft. <b>Ordered</b> means you've placed the order but the goods haven't arrived. <b>Completed</b> means the goods are in, and it's the only status that changes stock.
+        Items :: Scan or search to add products, then enter the quantity and cost for each. Click an item to change its unit, discount or taxes.
+        Discount (optional) :: A discount on the whole purchase, as an amount or a percentage.
+        Taxes (optional) :: Order-level taxes and the tax method.
+        Due Date (optional) :: When you need to pay the supplier.
+        Note (optional) :: Anything worth keeping with the purchase.
+        </fields>
+
+        <h2 id="what-happens-automatically">What happens automatically</h2>
+        <p>When a purchase is <b>Completed</b>, SmartPOS adds the quantities to stock and records the movement in each
+          product's trail. The unpaid amount is added to the supplier's balance. Record what you pay them as a
+          <a href="/docs/payments-expenses/">payment</a>.</p>
+        <p>Pending purchases show under <b>Alerts</b> until you complete them.</p>
+
+        <h2 id="returning-stock">Returning stock to a supplier</h2>
+        <p>
+          To send items back, record a <b>Return Purchase</b> in
+          <a href="/docs/house-keeping/">Returns &amp; stock adjustments</a>.
+        </p>

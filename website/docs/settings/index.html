@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Settings — SmartPOS Docs</title>
+    <meta name="description" content="Every SmartPOS setting explained: business details, app behaviour, payment methods, scale barcodes, currency, receipts, demo data and reset." />
+    <link rel="canonical" href="https://smartpos.co/docs/settings/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="SmartPOS" />
+    <meta property="og:title" content="Settings — SmartPOS Docs" />
+    <meta property="og:description" content="Every SmartPOS setting explained: business details, app behaviour, payment methods, scale barcodes, currency, receipts, demo data and reset." />
+    <meta property="og:url" content="https://smartpos.co/docs/settings/" />
+    <meta property="og:image" content="https://smartpos.co/assets/img/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d0d0c" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="preload" href="/assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/assets/css/site.css" />
+    <link rel="stylesheet" href="/assets/css/docs.css" />
+    <script>
+      document.documentElement.classList.add('js');
+      try {
+        var t = localStorage.getItem('theme');
+        if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <defs>
+        <symbol id="i-github" viewBox="0 0 36 36" fill="currentColor">
+          <path
+            d="M18 2C9.16 2 2 9.16 2 18c0 7.07 4.58 13.07 10.94 15.18.8.15 1.1-.35 1.1-.77v-2.72c-4.45.97-5.39-2.15-5.39-2.15-.73-1.85-1.78-2.34-1.78-2.34-1.45-.99.11-.97.11-.97 1.6.11 2.45 1.65 2.45 1.65 1.43 2.44 3.75 1.74 4.66 1.33.15-1.03.56-1.74 1.02-2.14-3.55-.4-7.29-1.78-7.29-7.91 0-1.75.62-3.18 1.65-4.3-.17-.4-.71-2.03.16-4.23 0 0 1.34-.43 4.4 1.64A15.3 15.3 0 0 1 18 9.74c1.36 0 2.73.18 4 .54 3.06-2.07 4.4-1.64 4.4-1.64.87 2.2.32 3.83.16 4.23 1.03 1.12 1.64 2.55 1.64 4.3 0 6.15-3.74 7.5-7.3 7.9.57.49 1.08 1.47 1.08 2.96v4.39c0 .43.29.93 1.1.77C29.42 31.06 34 25.07 34 18 34 9.16 26.84 2 18 2"
+          />
+        </symbol>
+        <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+        </symbol>
+        <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a7 7 0 0 0 10.7 10.7Z" />
+        </symbol>
+        <symbol id="i-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m6 9 6 6 6-6" />
+        </symbol>
+      </defs>
+    </svg>
+
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap nav">
+        <a class="brand" href="/" aria-label="SmartPOS home">
+          <img class="brand-logo on-light" src="/assets/img/smartpos-logo-dark.png" width="168" height="24" alt="SmartPOS" />
+          <img class="brand-logo on-dark" src="/assets/img/smartpos-logo-light.png" width="168" height="24" alt="SmartPOS" />
+        </a>
+        <nav class="nav-links" aria-label="Primary">
+          <a href="/#features">Features</a>
+          <a href="/#tour">Tour</a>
+          <a href="/docs/" aria-current="page">Docs</a>
+          <a href="/#open-source">Open source</a>
+          <a href="/#faq">FAQ</a>
+        </nav>
+        <div class="nav-end">
+          <a class="icon-btn" href="https://github.com/MianSaleem/SmartPOS" aria-label="SmartPOS on GitHub">
+            <svg aria-hidden="true"><use href="#i-github" /></svg>
+          </a>
+          <button class="icon-btn theme-toggle" type="button" aria-label="Toggle dark mode">
+            <svg class="i-moon" aria-hidden="true"><use href="#i-moon" /></svg>
+            <svg class="i-sun" aria-hidden="true"><use href="#i-sun" /></svg>
+          </button>
+          <a class="btn btn-primary btn-sm" href="/#download">Download</a>
+        </div>
+      </div>
+    </header>
+
+    <div class="wrap docs">
+      <aside class="docs-side">
+        <button class="docs-menu-btn" type="button" aria-expanded="false" aria-controls="docs-nav">
+          <span>Docs menu</span>
+          <svg aria-hidden="true"><use href="#i-chevron" /></svg>
+        </button>
+        <nav class="docs-nav" id="docs-nav" aria-label="Documentation">
+          <h2>Get started</h2>
+          <ul>
+            <li><a href="/docs/">Introduction</a></li>
+            <li><a href="/docs/installation/">Install SmartPOS</a></li>
+            <li><a href="/docs/first-steps/">First steps</a></li>
+          </ul>
+          <h2>Selling</h2>
+          <ul>
+            <li><a href="/docs/pos/">Point of sale</a></li>
+            <li><a href="/docs/registers/">Cash registers</a></li>
+            <li><a href="/docs/sales/">Sales</a></li>
+            <li><a href="/docs/gift-cards/">Gift cards</a></li>
+          </ul>
+          <h2>Inventory</h2>
+          <ul>
+            <li><a href="/docs/products/">Products</a></li>
+            <li><a href="/docs/categories-units/">Categories &amp; units</a></li>
+            <li><a href="/docs/purchases/">Purchases</a></li>
+            <li><a href="/docs/house-keeping/">Returns &amp; stock adjustments</a></li>
+          </ul>
+          <h2>People &amp; money</h2>
+          <ul>
+            <li><a href="/docs/customers-suppliers/">Customers &amp; suppliers</a></li>
+            <li><a href="/docs/payments-expenses/">Payments &amp; expenses</a></li>
+            <li><a href="/docs/users/">Users &amp; roles</a></li>
+          </ul>
+          <h2>Insights</h2>
+          <ul>
+            <li><a href="/docs/reports/">Alerts &amp; reports</a></li>
+          </ul>
+          <h2>Setup</h2>
+          <ul>
+            <li><a href="/docs/settings/" aria-current="page">Settings</a></li>
+            <li><a href="/docs/taxes/">Taxes</a></li>
+            <li><a href="/docs/printers/">Printers &amp; receipts</a></li>
+            <li><a href="/docs/import/">Import from CSV</a></li>
+            <li><a href="/docs/backups/">Backups &amp; sync</a></li>
+            <li><a href="/docs/shortcuts/">Keyboard shortcuts</a></li>
+          </ul>
+        </nav>
+      </aside>
+
+      <main id="main" class="doc">
+        <span class="eyebrow">Setup</span>
+        <h1>Settings</h1>
+        <p class="lead">
+          Settings control how SmartPOS looks and behaves. Only admins can open them, from the top bar or with
+          <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>,</kbd>. Click <b>Save</b> at the bottom when you're done.
+        </p>
+
+        <h2 id="business-details">Business details</h2>
+        <dl class="fields">
+    <div><dt>Logo<small>Optional</small></dt><dd>Shown on receipts and invoices. Up to 400 × 200 px and 500 KB.</dd></div>
+    <div><dt>Business/Company name</dt><dd>Your trading name.</dd></div>
+    <div><dt>Business/Company registration<small>Optional</small></dt><dd>Your company registration number.</dd></div>
+    <div><dt>Tax Number<small>Optional</small></dt><dd>Your VAT or sales tax number, printed on receipts and used in the receipt QR code.</dd></div>
+    <div><dt>Email address, Phone</dt><dd>Printed on receipts and invoices.</dd></div>
+    <div><dt>Business/Company address<small>Optional</small></dt><dd>Printed on receipts and invoices.</dd></div>
+  </dl>
+
+        <h2 id="app-settings">App settings</h2>
+        <dl class="fields">
+    <div><dt>Theme</dt><dd>Light, Dark or follow the System setting.</dd></div>
+    <div><dt>Locale</dt><dd>The app's language: English, العربية (Arabic) or Español.</dd></div>
+    <div><dt>Enable RTL</dt><dd>Right-to-left layout, used with Arabic.</dd></div>
+    <div><dt>Default category</dt><dd>The category the POS screen opens on.</dd></div>
+    <div><dt>Default customer</dt><dd>The customer selected for each new order, such as “Walk-in Customer”.</dd></div>
+    <div><dt>Default order tax<small>Optional</small></dt><dd>A tax added to every new order.</dd></div>
+    <div><dt>Rounding</dt><dd>Round the grand total to the nearest 0.05, 0.10, 0.50 or 1.00, or turn rounding off.</dd></div>
+    <div><dt>POS item grid</dt><dd>Show product names, photos or both on the POS screen.</dd></div>
+    <div><dt>After sale page</dt><dd>Go back to the POS screen or show the receipt after each sale.</dd></div>
+    <div><dt>Auto print receipts</dt><dd>Print the receipt automatically after each sale.</dd></div>
+    <div><dt>Table display rows</dt><dd>How many rows each list shows per page.</dd></div>
+    <div><dt>Overselling</dt><dd>Allow sales of items that are out of stock.</dd></div>
+    <div><dt>Date format</dt><dd>How dates are written.</dd></div>
+  </dl>
+
+        <h2 id="payment-methods">Payment methods</h2>
+        <p>
+          The ways customers can pay, such as Cash, Card, Cheque or Bank transfer. Click <b>Add</b> for another method.
+          <b>Gift Card</b> is always available and doesn't need adding. Register summaries total each method separately.
+        </p>
+
+        <h2 id="scale-barcodes">Scale barcode settings</h2>
+        <p>
+          This section records the label format of a weighing scale: whether the barcode holds a weight or a price, its
+          total length, and where the item code and the weight or price start and end.
+        </p>
+        <div class="callout warn">
+          <b>Not active yet.</b> The current version saves these settings but doesn't read scale labels when you scan them.
+          Until it does, sell weighed items by adding the product and typing the weight as the quantity.
+        </div>
+
+        <h2 id="currency">Currency &amp; number format</h2>
+        <dl class="fields">
+    <div><dt>Currency code</dt><dd>The ISO currency code, such as USD, EUR, SAR or MYR.</dd></div>
+    <div><dt>Number format</dt><dd>How numbers are grouped and which decimal separator is used.</dd></div>
+    <div><dt>Decimal points</dt><dd>Decimal places for amounts.</dd></div>
+    <div><dt>Quantity decimal points</dt><dd>Decimal places for quantities. Use 3 if you sell by weight.</dd></div>
+  </dl>
+
+        <h2 id="receipts">Receipt header &amp; footer</h2>
+        <p>
+          Choose the default POS receipt: a narrow <b>POS Printer Receipt</b> for thermal printers, or a
+          <b>Desktop Printer Page (A4)</b> for normal printers. You can upload a header image for A4 pages. The
+          <b>Receipt Header</b> and <b>Receipt Footer</b> are printed above and below the items, for example opening hours or
+          your returns policy. Printers themselves are set up in <a href="/docs/printers/">Printers &amp; receipts</a>.
+        </p>
+
+        <h2 id="other">Others</h2>
+        <dl class="fields">
+    <div><dt>Enable Notifications</dt><dd>Show a desktop notification when something goes wrong.</dd></div>
+    <div><dt>Enable Shortcuts</dt><dd>Turn the <a href="/docs/shortcuts/">keyboard shortcuts</a> on or off.</dd></div>
+    <div><dt>Google Drive backups</dt><dd>Connect your Google Drive for off-site backups. See <a href="/docs/backups/#google-drive">Backups &amp; sync</a>.</dd></div>
+  </dl>
+
+        <h2 id="demo-data-and-reset">Demo data and reset</h2>
+        <p>At the bottom of Settings:</p>
+        <ul>
+          <li>
+            <b>Load Demo Data</b> adds a sample café &amp; mini-mart with categories, products, customers, suppliers and about a
+            month of transactions. It's for exploring the app. Don't load it into a shop that's already trading.
+          </li>
+          <li>
+            <b>Reset Data</b> deletes all products, categories, customers, suppliers, sales, purchases, payments, expenses, gift
+            cards and registers. Users, settings and printers are kept. You confirm twice and type the text shown, and SmartPOS
+            saves a backup to the Backups folder before deleting anything.
+          </li>
+        </ul>
+
+      <nav class="pager" aria-label="Previous and next page">
+        <a class="prev" href="/docs/reports/"><small>Previous</small>Alerts &amp; reports</a>
+        <a class="next" href="/docs/taxes/"><small>Next</small>Taxes</a>
+      </nav>
+        <p class="doc-foot">
+          Something wrong or missing on this page? <a href="https://github.com/MianSaleem/SmartPOS/issues/new?title=Docs:%20Settings">Open an issue on GitHub</a>.
+        </p>
+      </main>
+      <aside class="docs-toc" aria-label="On this page">
+        <h2>On this page</h2>
+        <ul>
+          <li><a href="#business-details">Business details</a></li>
+          <li><a href="#app-settings">App settings</a></li>
+          <li><a href="#payment-methods">Payment methods</a></li>
+          <li><a href="#scale-barcodes">Scale barcode settings</a></li>
+          <li><a href="#currency">Currency &amp; number format</a></li>
+          <li><a href="#receipts">Receipt header &amp; footer</a></li>
+          <li><a href="#other">Others</a></li>
+          <li><a href="#demo-data-and-reset">Demo data and reset</a></li>
+        </ul>
+      </aside>
+    </div>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <div class="foot">
+          <div>
+            <a class="brand" href="/" aria-label="SmartPOS home" style="color: var(--ink)">
+              <img class="brand-logo on-light" src="/assets/img/smartpos-logo-dark.png" width="168" height="24" alt="SmartPOS" />
+              <img class="brand-logo on-dark" src="/assets/img/smartpos-logo-light.png" width="168" height="24" alt="SmartPOS" />
+            </a>
+            <p class="blurb">A free, open-source point of sale for small and medium businesses.</p>
+          </div>
+          <div>
+            <h4>Product</h4>
+            <ul>
+              <li><a href="/#features">Features</a></li>
+              <li><a href="/#tour">Tour</a></li>
+              <li><a href="/#download">Download</a></li>
+              <li><a href="/#faq">FAQ</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4>Project</h4>
+            <ul>
+              <li><a href="/docs/">Documentation</a></li>
+              <li><a href="https://github.com/MianSaleem/SmartPOS">Source code</a></li>
+              <li><a href="https://github.com/MianSaleem/SmartPOS/releases">Releases</a></li>
+              <li><a href="https://github.com/MianSaleem/SmartPOS/issues">Issues</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4>Legal</h4>
+            <ul>
+              <li><a href="/privacy.html">Privacy</a></li>
+              <li><a href="https://github.com/MianSaleem/SmartPOS/blob/main/LICENSE">GPL-3.0 License</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="legal">
+          <span>© <span data-year>2026</span> <a href="https://tecdiary.com">Tecdiary IT Solutions</a></span>
+          <span>Released under the GNU General Public License v3.0</span>
+        </div>
+      </div>
+    </footer>
+    <script src="/assets/js/site.js" defer></script>
+    <script src="/assets/js/docs.js" defer></script>
+  </body>
+</html>

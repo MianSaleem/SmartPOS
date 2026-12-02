@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Products — SmartPOS Docs</title>
+    <meta name="description" content="Add and manage products in SmartPOS: standard, combo and service items, barcodes, prices, taxes, stock alerts and the product trail." />
+    <link rel="canonical" href="https://smartpos.co/docs/products/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="SmartPOS" />
+    <meta property="og:title" content="Products — SmartPOS Docs" />
+    <meta property="og:description" content="Add and manage products in SmartPOS: standard, combo and service items, barcodes, prices, taxes, stock alerts and the product trail." />
+    <meta property="og:url" content="https://smartpos.co/docs/products/" />
+    <meta property="og:image" content="https://smartpos.co/assets/img/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d0d0c" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="preload" href="/assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/assets/css/site.css" />
+    <link rel="stylesheet" href="/assets/css/docs.css" />
+    <script>
+      document.documentElement.classList.add('js');
+      try {
+        var t = localStorage.getItem('theme');
+        if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <defs>
+        <symbol id="i-github" viewBox="0 0 36 36" fill="currentColor">
+          <path
+            d="M18 2C9.16 2 2 9.16 2 18c0 7.07 4.58 13.07 10.94 15.18.8.15 1.1-.35 1.1-.77v-2.72c-4.45.97-5.39-2.15-5.39-2.15-.73-1.85-1.78-2.34-1.78-2.34-1.45-.99.11-.97.11-.97 1.6.11 2.45 1.65 2.45 1.65 1.43 2.44 3.75 1.74 4.66 1.33.15-1.03.56-1.74 1.02-2.14-3.55-.4-7.29-1.78-7.29-7.91 0-1.75.62-3.18 1.65-4.3-.17-.4-.71-2.03.16-4.23 0 0 1.34-.43 4.4 1.64A15.3 15.3 0 0 1 18 9.74c1.36 0 2.73.18 4 .54 3.06-2.07 4.4-1.64 4.4-1.64.87 2.2.32 3.83.16 4.23 1.03 1.12 1.64 2.55 1.64 4.3 0 6.15-3.74 7.5-7.3 7.9.57.49 1.08 1.47 1.08 2.96v4.39c0 .43.29.93 1.1.77C29.42 31.06 34 25.07 34 18 34 9.16 26.84 2 18 2"
+          />
+        </symbol>
+        <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+        </symbol>
+        <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a7 7 0 0 0 10.7 10.7Z" />
+        </symbol>
+        <symbol id="i-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m6 9 6 6 6-6" />
+        </symbol>
+      </defs>
+    </svg>
+
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap nav">
+        <a class="brand" href="/" aria-label="SmartPOS home">
+          <img class="brand-logo on-light" src="/assets/img/smartpos-logo-dark.png" width="168" height="24" alt="SmartPOS" />
+          <img class="brand-logo on-dark" src="/assets/img/smartpos-logo-light.png" width="168" height="24" alt="SmartPOS" />
+        </a>
+        <nav class="nav-links" aria-label="Primary">
+          <a href="/#features">Features</a>
+          <a href="/#tour">Tour</a>
+          <a href="/docs/" aria-current="page">Docs</a>
+          <a href="/#open-source">Open source</a>
+          <a href="/#faq">FAQ</a>
+        </nav>
+        <div class="nav-end">
+          <a class="icon-btn" href="https://github.com/MianSaleem/SmartPOS" aria-label="SmartPOS on GitHub">
+            <svg aria-hidden="true"><use href="#i-github" /></svg>
+          </a>
+          <button class="icon-btn theme-toggle" type="button" aria-label="Toggle dark mode">
+            <svg class="i-moon" aria-hidden="true"><use href="#i-moon" /></svg>
+            <svg class="i-sun" aria-hidden="true"><use href="#i-sun" /></svg>
+          </button>
+          <a class="btn btn-primary btn-sm" href="/#download">Download</a>
+        </div>
+      </div>
+    </header>
+
+    <div class="wrap docs">
+      <aside class="docs-side">
+        <button class="docs-menu-btn" type="button" aria-expanded="false" aria-controls="docs-nav">
+          <span>Docs menu</span>
+          <svg aria-hidden="true"><use href="#i-chevron" /></svg>
+        </button>
+        <nav class="docs-nav" id="docs-nav" aria-label="Documentation">
+          <h2>Get started</h2>
+          <ul>
+            <li><a href="/docs/">Introduction</a></li>
+            <li><a href="/docs/installation/">Install SmartPOS</a></li>
+            <li><a href="/docs/first-steps/">First steps</a></li>
+          </ul>
+          <h2>Selling</h2>
+          <ul>
+            <li><a href="/docs/pos/">Point of sale</a></li>
+            <li><a href="/docs/registers/">Cash registers</a></li>
+            <li><a href="/docs/sales/">Sales</a></li>
+            <li><a href="/docs/gift-cards/">Gift cards</a></li>
+          </ul>
+          <h2>Inventory</h2>
+          <ul>
+            <li><a href="/docs/products/" aria-current="page">Products</a></li>
+            <li><a href="/docs/categories-units/">Categories &amp; units</a></li>
+            <li><a href="/docs/purchases/">Purchases</a></li>
+            <li><a href="/docs/house-keeping/">Returns &amp; stock adjustments</a></li>
+          </ul>
+          <h2>People &amp; money</h2>
+          <ul>
+            <li><a href="/docs/customers-suppliers/">Customers &amp; suppliers</a></li>
+            <li><a href="/docs/payments-expenses/">Payments &amp; expenses</a></li>
+            <li><a href="/docs/users/">Users &amp; roles</a></li>
+          </ul>
+          <h2>Insights</h2>
+          <ul>
+            <li><a href="/docs/reports/">Alerts &amp; reports</a></li>
+          </ul>
+          <h2>Setup</h2>
+          <ul>
+            <li><a href="/docs/settings/">Settings</a></li>
+            <li><a href="/docs/taxes/">Taxes</a></li>
+            <li><a href="/docs/printers/">Printers &amp; receipts</a></li>
+            <li><a href="/docs/import/">Import from CSV</a></li>
+            <li><a href="/docs/backups/">Backups &amp; sync</a></li>
+            <li><a href="/docs/shortcuts/">Keyboard shortcuts</a></li>
+          </ul>
+        </nav>
+      </aside>
+
+      <main id="main" class="doc">
+        <span class="eyebrow">Inventory</span>
+        <h1>Products</h1>
+        <p class="lead">
+          Products are what you sell. Each one has a code (usually its barcode), a cost and price, a category and unit,
+          and optional taxes and stock alert.
+        </p>
+        <figure>
+    <div class="shot">
+      <img class="shot-light" src="/assets/img/screens/light-products.webp" width="2000" height="1250" loading="lazy" alt="The Products list with photos, quantities, costs, prices, categories and units." />
+      <img class="shot-dark" src="/assets/img/screens/dark-products.webp" width="2000" height="1250" loading="lazy" alt="" />
+    </div>
+    <figcaption>The product list, with low-stock items flagged.</figcaption>
+  </figure>
+
+        <h2 id="the-product-list">The product list</h2>
+        <p>
+          <b>Products</b> lists everything with its photo, quantity, cost, price, category, unit and taxes. Click a photo,
+          name or code to see the full details, including the barcode and QR code. Use <b>Low Stock</b> to show only items
+          at or below their alert quantity.
+        </p>
+
+        <h2 id="product-types">Product types</h2>
+        <ul>
+          <li><b>Standard</b>: a physical item you keep in stock.</li>
+          <li><b>Combo</b>: a bundle of other products, such as a meal deal or a gift box. Add the items and quantities that make it up. When it sells, SmartPOS takes stock from each item.</li>
+          <li><b>Service</b>: work you charge for, such as delivery, repairs or a fitting.</li>
+        </ul>
+
+        <h2 id="adding-a-product">Adding or editing a product</h2>
+        <p>Click <b>Create</b> in Products, or use <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>I</kbd> from anywhere.</p>
+        <dl class="fields">
+    <div><dt>Photo<small>Optional</small></dt><dd>A <code>.png</code> or <code>.jpg</code> image, up to 320 × 200 px and 100 KB, shown in the POS grid.</dd></div>
+    <div><dt>Type</dt><dd>Standard, Combo or Service.</dd></div>
+    <div><dt>Name</dt><dd>The name on the POS screen and receipts.</dd></div>
+    <div><dt>Code</dt><dd>The barcode or your own item code. Each code must be unique.</dd></div>
+    <div><dt>Symbology</dt><dd>The barcode format, used when SmartPOS shows the barcode: CODE128, CODE39, EAN5, EAN8, EAN13 or UPC.</dd></div>
+    <div><dt>Cost</dt><dd>What you pay for the item. Used for profit and stock value.</dd></div>
+    <div><dt>Price</dt><dd>The selling price.</dd></div>
+    <div><dt>Min. Price<small>Optional</small></dt><dd>The lowest price the item can be sold for, after any discount.</dd></div>
+    <div><dt>Quantity</dt><dd>The stock on hand. After the first save, stock changes through purchases, sales and adjustments.</dd></div>
+    <div><dt>Alert Quantity<small>Optional</small></dt><dd>When stock falls to this level, the item shows in low-stock alerts.</dd></div>
+    <div><dt>Category</dt><dd>The category and optional subcategory. You can add one from the form.</dd></div>
+    <div><dt>Unit</dt><dd>How the item is counted, such as piece, kg or box. You can add one from the form.</dd></div>
+    <div><dt>Taxes<small>Optional</small></dt><dd>One or more taxes that apply to this product.</dd></div>
+    <div><dt>Tax Method</dt><dd>Whether the price already includes the tax. See below.</dd></div>
+    <div><dt>Alternate Name<small>Optional</small></dt><dd>A second name, for example in another language.</dd></div>
+    <div><dt>Details<small>Optional</small></dt><dd>A longer description.</dd></div>
+  </dl>
+
+        <h2 id="tax-method">Inclusive or exclusive tax</h2>
+        <p>With a price of 100 and a 10% tax:</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Tax method</th><th>Net price</th><th>Tax</th><th>Customer pays</th></tr></thead>
+          <tbody>
+            <tr><td><b>Exclusive</b>: tax is added on top</td><td>100.00</td><td>10.00</td><td>110.00</td></tr>
+            <tr><td><b>Inclusive</b>: tax is part of the price</td><td>90.91</td><td>9.09</td><td>100.00</td></tr>
+          </tbody>
+        </table></div>
+        <p>
+          Exclusive tax is <code>price × rate ÷ 100</code>. Inclusive tax is <code>price × rate ÷ (100 + rate)</code>.
+        </p>
+
+        <h2 id="stock">Stock and the product trail</h2>
+        <p>
+          SmartPOS keeps stock up to date as you work. Completed purchases add stock, completed sales remove it, and
+          <a href="/docs/house-keeping/">returns and adjustments</a> correct it. To see why a quantity changed, open the
+          product's <b>Trail</b>. It lists every movement with its date, the record it came from, the quantity in or out,
+          and the running balance.
+        </p>
+        <p>
+          By default, SmartPOS won't sell more than you have in stock. Turn on <b>Overselling</b> in
+          <a href="/docs/settings/#app-settings">Settings</a> if you'd rather sell first and receive stock later.
+        </p>
+
+        <h2 id="importing-products">Importing products</h2>
+        <p>
+          To add many products at once, including photos, use <b>Import</b> in Products. The file format is described in
+          <a href="/docs/import/#products">Import from CSV</a>.
+        </p>
+
+      <nav class="pager" aria-label="Previous and next page">
+        <a class="prev" href="/docs/gift-cards/"><small>Previous</small>Gift cards</a>
+        <a class="next" href="/docs/categories-units/"><small>Next</small>Categories &amp; units</a>
+      </nav>
+        <p class="doc-foot">
+          Something wrong or missing on this page? <a href="https://github.com/MianSaleem/SmartPOS/issues/new?title=Docs:%20Products">Open an issue on GitHub</a>.
+        </p>
+      </main>
+      <aside class="docs-toc" aria-label="On this page">
+        <h2>On this page</h2>
+        <ul>
+          <li><a href="#the-product-list">The product list</a></li>
+          <li><a href="#product-types">Product types</a></li>
+          <li><a href="#adding-a-product">Adding or editing a product</a></li>
+          <li><a href="#tax-method">Inclusive or exclusive tax</a></li>
+          <li><a href="#stock">Stock and the product trail</a></li>
+          <li><a href="#importing-products">Importing products</a></li>
+        </ul>
+      </aside>
+    </div>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <div class="foot">
+          <div>
+            <a class="brand" href="/" aria-label="SmartPOS home" style="color: var(--ink)">
+              <img class="brand-logo on-light" src="/assets/img/smartpos-logo-dark.png" width="168" height="24" alt="SmartPOS" />
+              <img class="brand-logo on-dark" src="/assets/img/smartpos-logo-light.png" width="168" height="24" alt="SmartPOS" />
+            </a>
+            <p class="blurb">A free, open-source point of sale for small and medium businesses.</p>
+          </div>
+          <div>
+            <h4>Product</h4>
+            <ul>
+              <li><a href="/#features">Features</a></li>
+              <li><a href="/#tour">Tour</a></li>
+              <li><a href="/#download">Download</a></li>
+              <li><a href="/#faq">FAQ</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4>Project</h4>
+            <ul>
+              <li><a href="/docs/">Documentation</a></li>
+              <li><a href="https://github.com/MianSaleem/SmartPOS">Source code</a></li>
+              <li><a href="https://github.com/MianSaleem/SmartPOS/releases">Releases</a></li>
+              <li><a href="https://github.com/MianSaleem/SmartPOS/issues">Issues</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4>Legal</h4>
+            <ul>
+              <li><a href="/privacy.html">Privacy</a></li>
+              <li><a href="https://github.com/MianSaleem/SmartPOS/blob/main/LICENSE">GPL-3.0 License</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="legal">
+          <span>© <span data-year>2026</span> <a href="https://tecdiary.com">Tecdiary IT Solutions</a></span>
+          <span>Released under the GNU General Public License v3.0</span>
+        </div>
+      </div>
+    </footer>
+    <script src="/assets/js/site.js" defer></script>
+    <script src="/assets/js/docs.js" defer></script>
+  </body>
+</html>

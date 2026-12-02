@@ -762,14 +762,25 @@ p {
   border-radius: var(--radius);
   overflow: hidden;
 }
+@media (max-width: 1023px) {
+  .nav-links a:nth-child(3) {
+    display: none;
+  }
+}
 @media (max-width: 900px) {
   .grid {
     grid-template-columns: 1fr 1fr;
+  }
+  .nav-links a:nth-child(5) {
+    display: none;
   }
 }
 @media (max-width: 560px) {
   .grid {
     grid-template-columns: 1fr;
+  }
+  .window-bar {
+    height: 24px;
   }
 }
 .cell {

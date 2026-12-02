@@ -1,0 +1,90 @@
+desc: Download and install SmartPOS on macOS, Windows or Linux, get past the first-launch warnings, and keep the app up to date.
+---
+        <p class="lead">
+          SmartPOS is a desktop app. Download the installer for your computer, install it like any other app, and you're
+          ready to set up your shop.
+        </p>
+
+        <h2 id="requirements">System requirements</h2>
+        <table>
+          <thead><tr><th>System</th><th>Supported</th><th>Download</th></tr></thead>
+          <tbody>
+            <tr><td>macOS</td><td>macOS 11 Big Sur or later, Apple silicon and Intel</td><td><code>.dmg</code></td></tr>
+            <tr><td>Windows</td><td>Windows 10 or 11, 64-bit</td><td><code>-setup.exe</code> or <code>.msi</code></td></tr>
+            <tr><td>Linux</td><td>64-bit distributions with a desktop environment</td><td><code>.AppImage</code>, <code>.deb</code> or <code>.rpm</code></td></tr>
+          </tbody>
+        </table>
+        <p>
+          Get the latest version from the <a href="/#download">download section</a> or from
+          <a href="https://github.com/MianSaleem/SmartPOS/releases/latest">GitHub Releases</a>. Every feature is included in
+          the download. There's nothing to buy or activate.
+        </p>
+
+        <h2 id="macos">macOS</h2>
+        <ol class="steps">
+          <li>Open the downloaded <code>.dmg</code> file.</li>
+          <li>Drag <b>SmartPOS</b> into the <b>Applications</b> folder.</li>
+          <li>Open SmartPOS from Applications or Launchpad.</li>
+        </ol>
+        <div class="callout warn">
+          <b>“SmartPOS” can't be opened?</b> The app isn't notarised by Apple yet, so macOS may block it the first time.
+          Open <b>System Settings → Privacy &amp; Security</b>, scroll down and click <b>Open Anyway</b> next to the
+          SmartPOS message, then confirm. You only need to do this once.
+        </div>
+
+        <h2 id="windows">Windows</h2>
+        <ol class="steps">
+          <li>Run the downloaded <code>SmartPOS_…_x64-setup.exe</code> and follow the installer.</li>
+          <li>Start SmartPOS from the Start menu or the desktop shortcut.</li>
+        </ol>
+        <p>
+          The <code>.msi</code> package installs the same app and is meant for IT teams that deploy software with Group Policy
+          or another management tool.
+        </p>
+        <div class="callout warn">
+          <b>Windows protected your PC?</b> Microsoft SmartScreen warns about apps it hasn't seen often. Click
+          <b>More info</b>, check that the app is SmartPOS, then click <b>Run anyway</b>.
+        </div>
+
+        <h2 id="linux">Linux</h2>
+        <p>Pick the package that matches your distribution:</p>
+        <pre><code># AppImage (any distribution)
+chmod +x SmartPOS_*.AppImage
+./SmartPOS_*.AppImage
+
+# Debian, Ubuntu, Linux Mint
+sudo apt install ./SmartPOS_*_amd64.deb
+
+# Fedora, RHEL, openSUSE
+sudo dnf install ./SmartPOS-*.x86_64.rpm</code></pre>
+
+        <h2 id="updates">Updates</h2>
+        <p>
+          SmartPOS checks GitHub for a new version and asks before installing it. You can also check at any time from the
+          app menu with <b>Check for Updates</b>. Your data is not touched by an update.
+        </p>
+
+        <h2 id="where-your-data-lives">Where your data lives</h2>
+        <p>
+          Everything is stored in a local database in SmartPOS's data folder on your computer. Automatic backups go to a
+          <code>Backups</code> folder inside it; open it from the app menu with <b>Open Backups</b>. A small settings file,
+          <code>smartpos.env</code>, lives in your system's configuration folder:
+        </p>
+        <table>
+          <thead><tr><th>System</th><th><code>smartpos.env</code> location</th></tr></thead>
+          <tbody>
+            <tr><td>macOS</td><td><code>~/Library/Application Support/smartpos.env</code></td></tr>
+            <tr><td>Windows</td><td><code>%APPDATA%\smartpos.env</code></td></tr>
+            <tr><td>Linux</td><td><code>~/.config/smartpos.env</code></td></tr>
+          </tbody>
+        </table>
+        <p>You only need this file to turn on <a href="/docs/backups/#multi-till-sync">multi-till sync</a>.</p>
+
+        <h2 id="build-from-source">Build from source</h2>
+        <p>
+          SmartPOS is built with Tauri, Svelte and PouchDB. With Node.js, pnpm and Rust installed, clone the
+          <a href="https://github.com/MianSaleem/SmartPOS">repository</a> and run:
+        </p>
+        <pre><code>pnpm install
+pnpm tauri dev     # run in development mode
+pnpm tauri build   # build installers for this computer</code></pre>

@@ -1,0 +1,537 @@
+/* SmartPOS docs — layered on top of site.css (same tokens, header and footer) */
+
+.docs {
+  display: grid;
+  grid-template-columns: 236px minmax(0, 1fr) 200px;
+  gap: 48px;
+  align-items: start;
+  padding-top: 36px;
+  padding-bottom: 96px;
+}
+
+/* ---------- sidebar ---------- */
+.docs-side {
+  position: sticky;
+  top: 92px;
+  max-height: calc(100vh - 110px);
+  overflow-y: auto;
+  padding-bottom: 24px;
+  scrollbar-width: thin;
+}
+.docs-menu-btn {
+  display: none;
+}
+.docs-nav h2 {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 26px 0 8px;
+}
+.docs-nav h2:first-child {
+  margin-top: 4px;
+}
+.docs-nav ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-left: 1px solid var(--line);
+}
+.docs-nav a {
+  display: block;
+  margin-left: -1px;
+  padding: 6px 12px;
+  border-left: 2px solid transparent;
+  color: var(--ink-2);
+  font-size: 15px;
+  text-decoration: none;
+  line-height: 1.35;
+}
+.docs-nav a:hover {
+  color: var(--ink);
+  border-left-color: var(--line-2);
+}
+.docs-nav a[aria-current='page'] {
+  color: var(--sky);
+  border-left-color: var(--sky);
+  font-weight: 600;
+}
+
+/* ---------- article ---------- */
+.doc {
+  min-width: 0;
+  max-width: 760px;
+}
+.doc .eyebrow {
+  color: var(--sky);
+}
+.doc h1 {
+  margin-top: 12px;
+  font-size: clamp(34px, 4.6vw, 48px);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+.doc .lead {
+  margin-top: 16px;
+  font-size: 19px;
+  color: var(--ink-2);
+  max-width: 660px;
+}
+.doc h2 {
+  margin-top: 52px;
+  padding-top: 8px;
+  font-size: 26px;
+  letter-spacing: -0.02em;
+  scroll-margin-top: 90px;
+}
+.doc h3 {
+  margin-top: 30px;
+  font-size: 19px;
+  letter-spacing: -0.01em;
+  scroll-margin-top: 90px;
+}
+.doc p,
+.doc ul,
+.doc ol {
+  margin-top: 14px;
+  color: var(--ink-2);
+}
+.doc ul,
+.doc ol {
+  padding-left: 22px;
+}
+.doc li + li {
+  margin-top: 6px;
+}
+.doc li::marker {
+  color: var(--muted);
+}
+.doc a {
+  color: var(--accent);
+  text-underline-offset: 3px;
+}
+.doc b,
+.doc strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+.doc code {
+  font-family: var(--mono);
+  font-size: 0.86em;
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  padding: 1px 6px;
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+}
+.doc pre {
+  margin-top: 16px;
+  background: #121211;
+  color: #e9e7e1;
+  border-radius: var(--radius-sm);
+  padding: 16px 18px;
+  overflow-x: auto;
+  font-family: var(--mono);
+  font-size: 13.5px;
+  line-height: 1.65;
+}
+.doc pre code {
+  background: none;
+  border: 0;
+  padding: 0;
+  font-size: inherit;
+  color: inherit;
+  overflow-wrap: normal;
+}
+:root[data-theme='dark'] .doc pre {
+  background: #1b1b1a;
+  border: 1px solid var(--line);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .doc pre {
+    background: #1b1b1a;
+    border: 1px solid var(--line);
+  }
+}
+kbd {
+  display: inline-block;
+  min-width: 1.6em;
+  padding: 1px 6px;
+  font-family: var(--mono);
+  font-size: 0.82em;
+  line-height: 1.5;
+  text-align: center;
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--line-2);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+/* steps */
+.doc ol.steps {
+  list-style: none;
+  padding: 0;
+  counter-reset: step;
+}
+.doc ol.steps > li {
+  counter-increment: step;
+  position: relative;
+  padding-left: 44px;
+  min-height: 30px;
+}
+.doc ol.steps > li + li {
+  margin-top: 14px;
+}
+.doc ol.steps > li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: -1px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--sky);
+  background: color-mix(in srgb, var(--sky) 13%, transparent);
+}
+
+/* field lists */
+.fields {
+  margin-top: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  overflow: hidden;
+}
+.fields > div {
+  display: grid;
+  grid-template-columns: 190px 1fr;
+  gap: 16px;
+  padding: 12px 16px;
+}
+.fields > div + div {
+  border-top: 1px solid var(--line);
+}
+.fields dt {
+  font-weight: 600;
+  color: var(--ink);
+}
+.fields dt small {
+  display: block;
+  font-weight: 400;
+  color: var(--muted);
+  font-size: 13px;
+}
+.fields dd {
+  margin: 0;
+  color: var(--ink-2);
+}
+
+/* tables */
+.table-wrap {
+  margin-top: 16px;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+}
+.doc table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+.doc th,
+.doc td {
+  text-align: left;
+  padding: 10px 14px;
+  vertical-align: top;
+}
+.doc th {
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--paper-2);
+}
+.doc tr + tr td,
+.doc thead + tbody tr td {
+  border-top: 1px solid var(--line);
+}
+.doc td {
+  color: var(--ink-2);
+}
+
+/* callouts */
+.callout {
+  margin-top: 20px;
+  padding: 14px 16px 14px 18px;
+  border-radius: var(--radius-sm);
+  border: 1px solid color-mix(in srgb, var(--sky) 30%, transparent);
+  background: color-mix(in srgb, var(--sky) 8%, transparent);
+  color: var(--ink-2);
+}
+.callout > :first-child {
+  margin-top: 0;
+}
+.callout b:first-child {
+  color: var(--sky);
+}
+.callout.warn {
+  border-color: color-mix(in srgb, #d97706 38%, transparent);
+  background: color-mix(in srgb, #d97706 9%, transparent);
+}
+.callout.warn b:first-child {
+  color: #b45309;
+}
+:root[data-theme='dark'] .callout.warn b:first-child {
+  color: #fbbf24;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .callout.warn b:first-child {
+    color: #fbbf24;
+  }
+}
+
+/* screenshots */
+.doc figure {
+  margin: 24px 0 0;
+}
+.doc figure .shot {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+.doc figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.doc figure .shot-dark {
+  display: none;
+}
+:root[data-theme='dark'] .doc figure .shot-light {
+  display: none;
+}
+:root[data-theme='dark'] .doc figure .shot-dark {
+  display: block;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .doc figure .shot-light {
+    display: none;
+  }
+  :root:not([data-theme='light']) .doc figure .shot-dark {
+    display: block;
+  }
+}
+.doc figcaption {
+  margin-top: 10px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* link cards (docs home) */
+.doc-cards {
+  margin-top: 26px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.doc-cards a {
+  display: block;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+  text-decoration: none;
+  color: var(--ink-2);
+  transition:
+    border-color 0.15s ease,
+    transform 0.15s ease;
+}
+.doc-cards a:hover {
+  border-color: color-mix(in srgb, var(--sky) 55%, transparent);
+  transform: translateY(-1px);
+}
+.doc-cards b {
+  display: block;
+  color: var(--ink);
+  font-size: 17px;
+  margin-bottom: 4px;
+}
+.doc-cards span {
+  font-size: 15px;
+}
+
+/* prev / next + feedback */
+.pager {
+  margin-top: 64px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.pager a {
+  display: block;
+  padding: 14px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+  color: var(--ink);
+  font-weight: 600;
+}
+.pager a:hover {
+  border-color: color-mix(in srgb, var(--sky) 55%, transparent);
+}
+.pager small {
+  display: block;
+  font-weight: 400;
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 2px;
+}
+.pager .next {
+  grid-column: 2;
+  text-align: right;
+}
+.doc-foot {
+  margin-top: 28px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  color: var(--muted);
+}
+.doc-foot a {
+  color: inherit;
+}
+
+/* ---------- on this page ---------- */
+.docs-toc {
+  position: sticky;
+  top: 92px;
+  font-size: 14px;
+}
+.docs-toc h2 {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 4px 0 10px;
+}
+.docs-toc ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.docs-toc li + li {
+  margin-top: 8px;
+}
+.docs-toc a {
+  color: var(--muted);
+  text-decoration: none;
+  line-height: 1.35;
+  display: block;
+}
+.docs-toc a:hover,
+.docs-toc a.active {
+  color: var(--ink);
+}
+.docs-toc a.active {
+  color: var(--sky);
+}
+
+/* ---------- responsive ---------- */
+@media (max-width: 1180px) {
+  .docs {
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 40px;
+  }
+  .docs-toc {
+    display: none;
+  }
+}
+@media (max-width: 860px) {
+  .docs {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    padding-top: 16px;
+  }
+  .docs-side {
+    position: static;
+    max-height: none;
+    overflow: visible;
+    padding-bottom: 0;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 28px;
+  }
+  .docs-menu-btn {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 0;
+    background: none;
+    border: 0;
+    font: inherit;
+    font-weight: 600;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .docs-menu-btn svg {
+    width: 18px;
+    height: 18px;
+    transition: transform 0.2s ease;
+  }
+  .docs-side.open .docs-menu-btn svg {
+    transform: rotate(180deg);
+  }
+  .js .docs-side .docs-nav {
+    display: none;
+  }
+  .js .docs-side.open .docs-nav {
+    display: block;
+    padding-bottom: 18px;
+  }
+  .fields > div {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  .doc-cards {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 520px) {
+  .pager {
+    grid-template-columns: 1fr;
+  }
+  .pager .next {
+    grid-column: 1;
+  }
+}
+
+/* nav link for the current section in the site header */
+.nav-links a[aria-current='page'] {
+  color: var(--ink);
+  background: var(--paper-2);
+}
+
+@media print {
+  .site-header,
+  .docs-side,
+  .docs-toc,
+  .pager,
+  .site-footer {
+    display: none !important;
+  }
+  .docs {
+    display: block;
+  }
+}
