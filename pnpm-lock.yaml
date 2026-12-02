@@ -92,12 +92,6 @@ importers:
       relational-pouch:
         specifier: ^4.1.1
         version: 4.1.1(pouchdb-find@9.0.0(encoding@0.1.14))
-      svelte-barcode:
-        specifier: ^2.0.0
-        version: 2.0.0
-      svelte-heatmap:
-        specifier: ^1.0.2
-        version: 1.0.2
       svelte-select:
         specifier: ^6.0.0
         version: 6.0.0(svelte@5.59.2)
@@ -1170,9 +1164,6 @@ packages:
     resolution: {integrity: sha512-Y38VPSHcqkFrCpFnQ9vuSXmquuv5oXOKpGeT6aGrr3o3Gc9AlVa6JBfUSOCnbxGGZF+/0ooI7KrPuUSztUdU5A==}
     engines: {node: '>=8'}
 
-  svelte-barcode@2.0.0:
-    resolution: {integrity: sha512-Mw9GfXepb+jEucAuv+JHSYXdhF4nQtaq+agHVpoPfXFnGuGZFk+0G66blsPHUqcdzXasxp91TcLAVpHN86541A==}
-
   svelte-check@4.7.9:
     resolution: {integrity: sha512-hr1mKIZOdY9JSBt1KC7GoWMJbZr6x95wzdFxMOObACSf+Z8tBEr6dp+xpPuAQm3/YwTXQULUVMKDyyWqR7aPBw==}
     engines: {node: '>= 18.0.0'}
@@ -1183,9 +1174,6 @@ packages:
 
   svelte-floating-ui@1.5.8:
     resolution: {integrity: sha512-dVvJhZ2bT+kQDHlE4Lep8t+sgEc0XD96fXLzAi2DDI2bsaegBbClxXVNMma0C2WsG+n9GJSYx292dTvA8CYRtw==}
-
-  svelte-heatmap@1.0.2:
-    resolution: {integrity: sha512-qVsJj/Y/FQCjYJ2A7QU/v87FjGFjWqrTIb+qPumrudzH5w6D5WoubHF7Q2g38naJry4ADO1I0K29UuC86t5lJw==}
 
   svelte-select@6.0.0:
     resolution: {integrity: sha512-WJ1UDw0a1Z3I7oVFgaCS7G9D2rCSmYAPpufNEj/DNuk5Oyb2a5dju6F36o0urBVw9bTE3WkM9cZkI0x+Sfo8Bg==}
@@ -2145,10 +2133,6 @@ snapshots:
     dependencies:
       ansi-regex: 5.0.1
 
-  svelte-barcode@2.0.0:
-    dependencies:
-      jsbarcode: 3.12.3
-
   svelte-check@4.7.9(picomatch@4.0.7)(svelte@5.59.2)(typescript@6.0.3):
     dependencies:
       '@jridgewell/trace-mapping': 0.3.31
@@ -2166,8 +2150,6 @@ snapshots:
     dependencies:
       '@floating-ui/core': 1.8.0
       '@floating-ui/dom': 1.8.0
-
-  svelte-heatmap@1.0.2: {}
 
   svelte-select@6.0.0(svelte@5.59.2):
     dependencies:

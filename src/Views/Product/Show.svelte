@@ -1,6 +1,6 @@
 <script lang="ts">
 import { onMount } from 'svelte';
-import Barcode from 'svelte-barcode';
+import Barcode from '@shared/Barcode.svelte';
 import { create, toDataURL } from 'qrcode';
 
 import { _ } from '@app/i18n';

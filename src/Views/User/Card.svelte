@@ -1,6 +1,5 @@
 <script lang="ts">
 import { pop } from 'svelte-spa-router';
-// import Barcode from 'svelte-barcode';
 import { createEventDispatcher, onMount } from 'svelte';
 
 import { _ } from '@app/i18n';
