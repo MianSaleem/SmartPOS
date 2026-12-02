@@ -617,7 +617,7 @@ function setCssVariables(node, variables) {
           <AppMenu />
         {:else}
           <div class="flex items-center">
-            <button
+            <button aria-label={$_('Minimize')}
               on:click={() => minimize()}
               class="w-12 h-8 flex items-center justify-center text-dark-900 dark:text-dark-300 hover:text-black dark:hover:text-white hover:bg-dark-200 dark:hover:bg-black focus:outline-hidden focus:ring-0"
             >
@@ -632,7 +632,7 @@ function setCssVariables(node, variables) {
                 <path stroke-linecap="round" stroke-linejoin="round" d="M18 12H6"></path>
               </svg>
             </button>
-            <button
+            <button aria-label={$_('Maximize')}
               on:click={() => maximize()}
               class="w-12 h-8 flex items-center justify-center text-dark-900 dark:text-dark-300 hover:text-black dark:hover:text-white hover:bg-dark-200 dark:hover:bg-black focus:outline-hidden focus:ring-0"
             >
@@ -651,7 +651,7 @@ function setCssVariables(node, variables) {
                 ></path>
               </svg>
             </button>
-            <button
+            <button aria-label={$_('Close')}
               on:click={() => close()}
               class="w-12 h-8 flex items-center justify-center text-dark-900 dark:text-dark-300 hover:text-white hover:bg-error-600 focus:outline-hidden focus:ring-0"
             >

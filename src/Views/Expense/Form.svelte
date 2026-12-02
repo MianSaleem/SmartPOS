@@ -24,7 +24,7 @@ const done = () => dispatch('done');
 let tax = [];
 let taxes = [];
 let form_errors: {};
-export let params = {};
+export const params = {};
 export let expense: any;
 
 $: {

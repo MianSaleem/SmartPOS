@@ -24,6 +24,7 @@ onMount(() => {
 </script>
 
 <div
+  role="presentation"
   class="relative {parentWidth}"
   on:click="{() => (show = false)}"
   on:mouseenter="{() => (show = true)}"

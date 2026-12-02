@@ -529,7 +529,7 @@ async function handleSubmit() {
               placeholder={$_('Select Customer')}
             />
           </div>
-          <button
+          <button aria-label="{$_('Customer Details')}"
             type="button"
             on:click={showCustomerDetails}
             class="-ml-px relative inline-flex justify-center p-2 border dark:border-dark-700 text-sm text-white dark:bg-dark-900 hover:bg-dark-200 dark:hover:bg-dark-800 focus:outline-hidden focus:z-30 focus:ring-2 focus:ring-offset-0 focus:ring-primary-300 dark:disabled:bg-dark-900/50 disabled:text-white/50"
@@ -548,7 +548,7 @@ async function handleSubmit() {
               ></path>
             </svg>
           </button>
-          <button
+          <button aria-label="{$_('Add Customer')}"
             type="button"
             on:click={() => (addCustomer = true)}
             class="-ml-px relative inline-flex justify-center p-2 border dark:border-dark-700 text-sm text-white dark:bg-dark-900 hover:bg-dark-200 dark:hover:bg-dark-800 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-300 dark:disabled:bg-dark-900/50 disabled:text-white/50 ltr:rounded-r-md rtl:rounded-l-md"
@@ -644,7 +644,7 @@ async function handleSubmit() {
           <span class="flex items-center">
             <span>{$_('Total')}</span>
             <Dropdown>
-              <button slot="button" type="button" class="ltr:ml-1 rtl:mr-1 rounded-full">
+              <button aria-label="{$_('Details')}" slot="button" type="button" class="ltr:ml-1 rtl:mr-1 rounded-full">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   class="h-5 w-5"
@@ -703,7 +703,7 @@ async function handleSubmit() {
         <div class="w-full flex items-stretch justify-stretch">
           {#if $_last_sale}
             <Tooltip title={$_('Receipt')} parentWidth="w-14" tipClasses="w-20">
-              <button
+              <button aria-label="{$_('Receipt')}"
                 type="button"
                 on:click={() => printNow('Receipt')}
                 class="w-full flex justify-center p-3 border border-transparent text-sm text-white bg-teal-600 hover:bg-teal-700 ring-inset focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-error-300 disabled:bg-teal-600/50 disabled:text-white/50"
@@ -720,7 +720,7 @@ async function handleSubmit() {
           {/if}
           <Tooltip title={$_('Delete')} parentWidth="w-16" tipClasses="w-16">
             <Confirm confirmText="Yes, delete" cancelText="No" let:confirm={confirmThis}>
-              <button
+              <button aria-label="{$_('Delete')}"
                 type="button"
                 on:click={() => confirmThis(deleteOrder)}
                 class="w-full flex justify-center p-3 border border-transparent text-sm text-white bg-error-600 hover:bg-error-700 ring-inset focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-error-300 disabled:bg-error-600/50 disabled:text-white/50"
@@ -738,7 +738,7 @@ async function handleSubmit() {
             </Confirm>
           </Tooltip>
           <Tooltip title={$_('Print Order')} parentWidth="w-16" tipClasses="w-24">
-            <button
+            <button aria-label="{$_('Print Order')}"
               type="button"
               on:click={() => printNow('Order')}
               class="w-full flex justify-center p-3 border border-transparent text-sm text-white bg-sky-600 hover:bg-sky-700 ring-inset focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-error-300 disabled:bg-sky-600/50 disabled:text-white/50"
@@ -753,7 +753,7 @@ async function handleSubmit() {
             </button>
           </Tooltip>
           <Tooltip title={$_('Print Bill')} parentWidth="w-16" tipClasses="w-20">
-            <button
+            <button aria-label="{$_('Print Bill')}"
               type="button"
               on:click={() => printNow('Bill')}
               class="w-full flex justify-center p-3 border border-transparent text-sm text-white bg-primary-600 hover:bg-primary-700 ring-inset focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-error-300 disabled:bg-primary-600/50 disabled:text-white/50"
@@ -898,7 +898,7 @@ async function handleSubmit() {
             {opt}
           </button>
         {/each}
-        <button
+        <button aria-label="{$_('Clear Notes')}"
           type="button"
           on:click={() => clearNotes()}
           class="relative inline-flex items-center px-5 py-3 border border-transparent bg-error-500 font-medium text-white hover:bg-error-600 ring-inset focus:z-10 focus:outline-hidden focus:ring-1 focus:ring-primary-500 focus:border-primary-500 dark:focus:border-primary-500 ltr:rounded-r-md rtl:rounded-l-md"

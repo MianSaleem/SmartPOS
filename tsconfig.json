@@ -14,14 +14,14 @@
     "forceConsistentCasingInFileNames": true,
     "paths": {
       "@main/*": ["./*"],
-      "@app/*": ["src/*"],
-      "@views/*": ["src/Views/*"],
-      "@locale/*": ["src/Locale/*"],
-      "@models/*": ["src/Models/*"],
-      "@shared/*": ["src/Shared/*"],
-      "@stores/*": ["src/Stores/*"],
-      "@helpers/*": ["src/Helpers/*"],
-      "@components/*": ["src/Components/*"]
+      "@app/*": ["./src/*"],
+      "@views/*": ["./src/Views/*"],
+      "@locale/*": ["./src/Locale/*"],
+      "@models/*": ["./src/Models/*"],
+      "@shared/*": ["./src/Shared/*"],
+      "@stores/*": ["./src/Stores/*"],
+      "@helpers/*": ["./src/Helpers/*"],
+      "@components/*": ["./src/Components/*"]
     }
   },
   "include": ["src/**/*.d.ts", "src/**/*.ts", "src/**/*.js", "src/**/*.svelte"],

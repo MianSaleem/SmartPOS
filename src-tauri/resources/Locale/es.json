@@ -782,5 +782,14 @@
   "Conversion value should not be empty": "El valor de conversión no debe estar vacío",
   "Conversion operator should not be empty": "El operador de conversión no debe estar vacío",
   "Rounding should not be empty": "El redondeo no debe estar vacío",
-  "Quantity should not be empty": "La cantidad no debe estar vacía"
+  "Quantity should not be empty": "La cantidad no debe estar vacía",
+  "View": "Ver",
+  "View Trail": "Ver historial",
+  "Decrease": "Disminuir",
+  "Increase": "Aumentar",
+  "Customer Details": "Detalles del cliente",
+  "Clear Notes": "Borrar notas",
+  "Remove": "Eliminar",
+  "Generate": "Generar",
+  "Maximize": "Maximizar"
 }

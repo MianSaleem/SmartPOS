@@ -1,4 +1,5 @@
 <script lang="ts">
+import { _ } from '@app/i18n';
 import { createEventDispatcher } from 'svelte';
 
 export let value;
@@ -13,7 +14,7 @@ $: {
 
 <div
   class="{width} self-center flex flex-row items-stretch rounded-md relative bg-white dark:bg-dark-700 border dark:border-dark-700 focus-within:border-primary-300 focus-within:ring-2 focus-within:ring-primary-300">
-  <button
+  <button aria-label="{$_('Decrease')}"
     type="button"
     on:click="{() => value--}"
     class="flex items-center justify-center bg-white dark:bg-dark-700 hover:bg-dark-200 dark:hover:bg-dark-900 text-dark-700 hover:text-dark-800 dark:text-dark-300 dark:hover:text-dark-100 w-10 ltr:rounded-l-md rtl:rounded-r-md border-0 focus:ring-0 outline-hidden focus:outline-hidden">
@@ -26,7 +27,7 @@ $: {
     type="number"
     bind:value="{value}"
     class="{padding} skip w-full px-1 block border-transparent sm:text-sm text-dark-800 dark:text-dark-100 bg-white dark:bg-dark-700 placeholder-dark-400 dark:placeholder-dark-500 focus:border-0 focus:m-px text-center focus:outline-hidden focus:ring-0" />
-  <button
+  <button aria-label="{$_('Increase')}"
     type="button"
     on:click="{() => value++}"
     class="flex items-center justify-center bg-white dark:bg-dark-700 hover:bg-dark-200 dark:hover:bg-dark-900 text-dark-700 hover:text-dark-800 dark:text-dark-300 dark:hover:text-dark-100 w-10 ltr:rounded-r-md rtl:rounded-l-md border-0 focus:ring-0 outline-hidden focus:outline-hidden">

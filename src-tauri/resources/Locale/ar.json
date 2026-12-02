@@ -782,5 +782,14 @@
   "Conversion value should not be empty": "يجب ألا يكون حقل قيمة التحويل فارغاً",
   "Conversion operator should not be empty": "يجب ألا يكون حقل عامل التحويل فارغاً",
   "Rounding should not be empty": "يجب ألا يكون حقل التقريب فارغاً",
-  "Quantity should not be empty": "يجب ألا يكون حقل الكمية فارغاً"
+  "Quantity should not be empty": "يجب ألا يكون حقل الكمية فارغاً",
+  "View": "عرض",
+  "View Trail": "عرض السجل",
+  "Decrease": "إنقاص",
+  "Increase": "زيادة",
+  "Customer Details": "تفاصيل العميل",
+  "Clear Notes": "مسح الملاحظات",
+  "Remove": "إزالة",
+  "Generate": "توليد",
+  "Maximize": "تكبير"
 }

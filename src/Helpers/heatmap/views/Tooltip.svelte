@@ -2,8 +2,8 @@
 import { _ } from '@app/i18n';
 import { format_date } from '@helpers/helpers';
 
-export let x;
-export let y;
+export const x = undefined;
+export const y = undefined;
 export let date;
 export let value;
 export let unit = { single: '', plural: '' };

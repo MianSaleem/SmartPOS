@@ -140,7 +140,7 @@ async function handleSubmit() {
               <span class="ltr:ml-3 rtl:mr-2 mt-12 px-3 py-2 bg-dark-100 dark:bg-dark-800 print:dark:bg-white p-1 rounded-md">
                 <h3 class="inline-flex items-center">
                   <span class="ltr:mr-2 rtl:ml-2">{$_('Subunit_x', { x: index + 1 })}</span>
-                  <button
+                  <button aria-label={$_('Remove')}
                     type="button"
                     class="focus:outline-hidden focus:ring-0"
                     on:click={() => {

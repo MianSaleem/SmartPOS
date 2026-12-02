@@ -6,7 +6,6 @@ const QRcode = new QrCode();
 
 export let value = '';
 export let size = 200;
-export let padding = 0;
 export let color = '#000';
 export let background = '#fff';
 export let className = 'qrcode';
@@ -18,7 +17,6 @@ function generateQrCode() {
   QRcode.set({
     size,
     value,
-    // padding,
     background,
     foreground: color,
     level: errorCorrection,

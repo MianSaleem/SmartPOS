@@ -44,7 +44,7 @@ let gift_card = null;
 let form_errors = {};
 let old_payment = null;
 export let payment: any;
-export let params = {};
+export const params = {};
 
 // $: {
 // if ($querystring) {

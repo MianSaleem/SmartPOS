@@ -11,7 +11,6 @@ let open = false;
 let loading = false;
 
 export let id: string;
-export let error = '';
 export let label = '';
 export let placeholder = '';
 export let labelKey = 'label';

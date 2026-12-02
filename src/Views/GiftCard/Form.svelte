@@ -90,7 +90,7 @@ async function handleSubmit() {
               <label for="number" class="label"> {$_('Number')} </label>
               <div class="mt-1 relative rounded-md shadow-xs">
                 <input type="text" bind:value={gift_card.number} name="number" id="number" class="input" />
-                <button
+                <button aria-label={$_('Generate')}
                   type="button"
                   on:click={generateNumber}
                   class="absolute inset-y-0 ltr:right-0 rtl:left-0 px-3 flex items-center text-dark-500 dark:text-dark-400 hover:text-dark-700 dark:hover:text-dark-300 hover:bg-dark-200 dark:hover:bg-dark-800 rounded-r-md"

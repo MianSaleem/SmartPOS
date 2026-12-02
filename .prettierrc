@@ -9,6 +9,10 @@
   "svelteStrictMode": true,
   "svelteBracketNewLine": false,
   "svelteAllowShorthand": false,
+  "singleAttributePerLine": false,
+  "htmlWhitespaceSensitivity": "css",
   "svelteIndentScriptAndStyle": false,
-  "svelteSortOrder": "options-styles-scripts-markup"
+  "tailwindFunctions": ["clsx", "cn"],
+  "svelteSortOrder": "options-styles-scripts-markup",
+  "plugins": ["prettier-plugin-organize-imports", "prettier-plugin-tailwindcss"]
 }

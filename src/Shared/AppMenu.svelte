@@ -189,7 +189,11 @@ async function keyUpEvent(e) {
   </div>
   {#if showMenu}
     <!-- transition:fly|global={{ y: 20, duration: 200 }} -->
-    <div class="w-full fixed top-8 bottom-0 left-0 right-0 bg-dark-500/0 transition-opacity z-40" on:click={() => (showMenu = false)}></div>
+    <div
+      role="presentation"
+      class="w-full fixed top-8 bottom-0 left-0 right-0 bg-dark-500/0 transition-opacity z-40"
+      on:click={() => (showMenu = false)}
+    ></div>
     <div
       transition:scale|global={{ duration: 200, delay: 0, opacity: 0, start: 0 }}
       class="z-50 absolute top-full mb-4 w-56 bg-white dark:bg-dark-900 focus:outline-hidden {$_win.is_mac

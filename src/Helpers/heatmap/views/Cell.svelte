@@ -23,6 +23,8 @@ const onMouseOut = () => {
 </script>
 
 <rect
+  role="img"
+  aria-label="{stringifyDate(date)}: {value}"
   data-date="{stringifyDate(date)}"
   data-value="{value}"
   fill="{color}"

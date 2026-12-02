@@ -116,7 +116,7 @@ function print() {
       <ul class="grid grid-cols-1 gap-6 print:grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 p-6">
         <li class="col-span-1 flex flex-col text-center bg-dark-100 dark:bg-dark-900 rounded-lg shadow-sm divide-y divide-dark-200">
           <div class="flex-1 flex flex-col p-4">
-            <a
+            <a aria-label={$_('Sales')}
               use:link
               href="/reports/sales?start_date={sdate}&end_date={edate}"
               class="w-28 h-28 flex items-center justify-center bg-indigo-500 shrink-0 mx-auto rounded-full"
@@ -148,7 +148,7 @@ function print() {
         </li>
         <li class="col-span-1 flex flex-col text-center bg-dark-100 dark:bg-dark-900 rounded-lg shadow-sm divide-y divide-dark-200">
           <div class="flex-1 flex flex-col p-4">
-            <a
+            <a aria-label={$_('Purchases')}
               use:link
               href="/reports/purchases?start_date={sdate}&end_date={edate}"
               class="w-28 h-28 flex items-center justify-center bg-yellow-500 shrink-0 mx-auto rounded-full"
@@ -185,7 +185,7 @@ function print() {
         </li>
         <li class="col-span-1 flex flex-col text-center bg-dark-100 dark:bg-dark-900 rounded-lg shadow-sm divide-y divide-dark-200">
           <div class="flex-1 flex flex-col p-4">
-            <a
+            <a aria-label={$_('Expenses')}
               use:link
               href="/reports/expenses?start_date={sdate}&end_date={edate}"
               class="w-28 h-28 flex items-center justify-center bg-purple-500 shrink-0 mx-auto rounded-full"
@@ -222,7 +222,7 @@ function print() {
         </li>
         <li class="col-span-1 flex flex-col text-center bg-dark-100 dark:bg-dark-900 rounded-lg shadow-sm divide-y divide-dark-200">
           <div class="flex-1 flex flex-col p-4">
-            <a
+            <a aria-label={$_('Payments')}
               use:link
               href="/reports/payments?start_date={sdate}&end_date={edate}"
               class="w-28 h-28 flex items-center justify-center bg-green-500 shrink-0 mx-auto rounded-full"
@@ -259,7 +259,7 @@ function print() {
         </li>
         <li class="col-span-1 flex flex-col text-center bg-dark-100 dark:bg-dark-900 rounded-lg shadow-sm divide-y divide-dark-200">
           <div class="flex-1 flex flex-col p-4">
-            <a
+            <a aria-label={$_('Return Sale')}
               use:link
               href="/reports/keepings?start_date={sdate}&end_date={edate}&type=Return Sale"
               class="w-28 h-28 flex items-center justify-center bg-pink-500 shrink-0 mx-auto rounded-full"
@@ -294,7 +294,7 @@ function print() {
         </li>
         <li class="col-span-1 flex flex-col text-center bg-dark-100 dark:bg-dark-900 rounded-lg shadow-sm divide-y divide-dark-200">
           <div class="flex-1 flex flex-col p-4">
-            <a
+            <a aria-label={$_('Return Purchase')}
               use:link
               href="/reports/keepings?start_date={sdate}&end_date={edate}&type=Return Purchase"
               class="w-28 h-28 flex items-center justify-center bg-pink-500 shrink-0 mx-auto rounded-full"
@@ -329,7 +329,7 @@ function print() {
         </li>
         <li class="col-span-1 flex flex-col text-center bg-dark-100 dark:bg-dark-900 rounded-lg shadow-sm divide-y divide-dark-200">
           <div class="flex-1 flex flex-col p-4">
-            <a
+            <a aria-label={$_('Damage Stock')}
               use:link
               href="/reports/keepings?start_date={sdate}&end_date={edate}&type=Damage Stock"
               class="w-28 h-28 flex items-center justify-center bg-red-500 shrink-0 mx-auto rounded-full"
@@ -364,7 +364,7 @@ function print() {
         </li>
         <li class="col-span-1 flex flex-col text-center bg-dark-100 dark:bg-dark-900 rounded-lg shadow-sm divide-y divide-dark-200">
           <div class="flex-1 flex flex-col p-4">
-            <a
+            <a aria-label={$_('Expired Stock')}
               use:link
               href="/reports/keepings?start_date={sdate}&end_date={edate}&type=Expired Stock"
               class="w-28 h-28 flex items-center justify-center bg-red-500 shrink-0 mx-auto rounded-full"
@@ -399,7 +399,7 @@ function print() {
         </li>
         <li class="col-span-1 flex flex-col text-center bg-dark-100 dark:bg-dark-900 rounded-lg shadow-sm divide-y divide-dark-200">
           <div class="flex-1 flex flex-col p-4">
-            <a
+            <a aria-label={$_('Found Unknown')}
               use:link
               href="/reports/keepings?start_date={sdate}&end_date={edate}&type=Found Unknown"
               class="w-28 h-28 flex items-center justify-center bg-teal-500 shrink-0 mx-auto rounded-full"

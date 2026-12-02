@@ -782,5 +782,14 @@
   "Conversion value should not be empty": "Conversion value should not be empty",
   "Conversion operator should not be empty": "Conversion operator should not be empty",
   "Rounding should not be empty": "Rounding should not be empty",
-  "Quantity should not be empty": "Quantity should not be empty"
+  "Quantity should not be empty": "Quantity should not be empty",
+  "View": "View",
+  "View Trail": "View Trail",
+  "Decrease": "Decrease",
+  "Increase": "Increase",
+  "Customer Details": "Customer Details",
+  "Clear Notes": "Clear Notes",
+  "Remove": "Remove",
+  "Generate": "Generate",
+  "Maximize": "Maximize"
 }
