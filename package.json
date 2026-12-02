@@ -9,7 +9,8 @@
     "tauri": "tauri",
     "build": "vite build",
     "preview": "vite preview",
-    "check": "svelte-check --tsconfig ./tsconfig.json"
+    "check": "svelte-check --tsconfig ./tsconfig.json",
+    "set-version": "node scripts/set-version.mjs"
   },
   "dependencies": {
     "@axenda/zatca": "^1.0.4",

@@ -7,6 +7,8 @@ name: release
 #
 # How to release:
 #   git tag v1.2.3 && git push origin v1.2.3
+# or bump the version in the repo, commit and tag in one go:
+#   pnpm set-version 1.2.3 --tag && git push origin HEAD v1.2.3
 # or run the workflow manually (Actions → release → Run workflow) with a version.
 # The version from the tag/input is written into tauri.conf.json, Cargo.toml and
 # package.json at build time, so you don't need to bump them by hand.
