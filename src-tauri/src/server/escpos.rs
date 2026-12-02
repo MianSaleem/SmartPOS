@@ -24,12 +24,14 @@ use serde_json::Value as JsonValue;
 use std::fs::File;
 use std::io;
 
-pub async fn print(json: &JsonValue) -> io::Result<()> {
+/// Returns the path of the saved file for File printers.
+pub async fn print(json: &JsonValue) -> io::Result<Option<String>> {
   // if json["data"]["order"] == true {}
   // println!("json {:?}", json);
 
   // receipt printing
   let mut file = None;
+  let mut saved_to: Option<String> = None;
   let mut network_printer = None;
   if json["printer"]["type"] == "Network" {
     let np = Network::new(json["printer"]["ip_address"].as_str().unwrap(), json["printer"]["port"].to_string().parse::<u16>().unwrap());
@@ -69,7 +71,7 @@ pub async fn print(json: &JsonValue) -> io::Result<()> {
   } else if json["printer"]["type"] == "File" {
     // File printer: saves each print as a plain-text file (printer commands and images are dropped).
     if json["type"] == "open-cashdrawer" {
-      return Ok(());
+      return Ok(None);
     }
     let mut dir = match json["printer"]["file_path"].as_str().map(str::trim).filter(|p| !p.is_empty()) {
       Some(p) => std::path::PathBuf::from(p),
@@ -90,7 +92,10 @@ pub async fn print(json: &JsonValue) -> io::Result<()> {
     };
     dir.push(format!("{}_{}.txt", kind, Local::now().format("%Y-%m-%d_%H-%M-%S_%6f")));
     match std::fs::OpenOptions::new().write(true).create_new(true).open(&dir) {
-      Ok(f) => file = Some(DeviceFile::from(f)),
+      Ok(f) => {
+        file = Some(DeviceFile::from(f));
+        saved_to = Some(dir.display().to_string());
+      }
       Err(e) => {
         error!("Printing failed. Couldn't create print file {}: {}", dir.display(), e);
         return Err(io::Error::new(e.kind(), format!("Couldn't create print file {}.", dir.display())));
@@ -115,8 +120,8 @@ pub async fn print(json: &JsonValue) -> io::Result<()> {
     file_path.push(name);
     File::create(&file_path).expect("Error encountered while creating file!");
     // println!("file_path {:?}", &file_path);
-    std::fs::write(file_path, serde_json::to_string_pretty(&json["data"]).unwrap()).unwrap();
-    return Ok(());
+    std::fs::write(&file_path, serde_json::to_string_pretty(&json["data"]).unwrap()).unwrap();
+    return Ok(Some(file_path.display().to_string()));
   }
 
   if let Some(f) = file {
@@ -127,15 +132,15 @@ pub async fn print(json: &JsonValue) -> io::Result<()> {
       let width = cpl.as_u64().or_else(|| cpl.as_str().and_then(|s| s.trim().parse().ok())).filter(|w| *w > 0).unwrap_or(42);
       printer.set_text_only(width as usize);
     }
-    return render(&mut printer, json);
+    return render(&mut printer, json).map(|_| saved_to);
   }
 
   if let Some(n) = network_printer {
     let mut printer = printer::Printer::new(n.unwrap(), None, None, None);
-    return render(&mut printer, json);
+    return render(&mut printer, json).map(|_| None);
   }
 
-  Ok(())
+  Ok(None)
 }
 
 fn render<W: io::Write>(printer: &mut printer::Printer<W>, json: &JsonValue) -> io::Result<()> {

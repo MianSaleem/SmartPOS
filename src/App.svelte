@@ -288,6 +288,13 @@ onMount(async () => {
         sendNotification({ title: $_(res.payload) });
       }
     }).catch(err => error(err));
+    listen<{ printer: string }>('print-sent', res => {
+      notifications.info($_('Print sent'), res.payload.printer ? $_('Sending to') + ' ' + res.payload.printer : null);
+    }).catch(err => error(err));
+    listen<{ printer: string; file: string | null }>('received-print', res => {
+      const { printer, file } = res.payload;
+      notifications.success($_('Printed'), file ? $_('Saved to') + ' ' + file : printer ? $_('Printed on') + ' ' + printer : null);
+    }).catch(err => error(err));
 
     appWindow.onCloseRequested(async e => {
       // Keep the window open until the backup is written; close_app then exits the app.

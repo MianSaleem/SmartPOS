@@ -25,11 +25,19 @@ pub async fn print_json(message: String, window: Window) {
     );
     // let message = OwnedMessage::Text("Print request received.".to_string());
     // sender.send_message(&message).unwrap();
+    // Toast payload for the UI; drawer kicks aren't prints, so they stay silent unless they fail.
+    let notify = json["type"] != "open-cashdrawer";
+    let printer_name = json["printer"]["name"].as_str().unwrap_or_default().to_string();
+    if notify {
+      let _ = window.emit("print-sent", serde_json::json!({ "printer": printer_name }));
+    }
     let print = escpos::print(&json);
     // println!("print {:?}", print);
     match print.await {
-      Ok(()) => {
-        window.emit("received-print", 1).unwrap();
+      Ok(saved_to) => {
+        if notify {
+          let _ = window.emit("received-print", serde_json::json!({ "printer": printer_name, "file": saved_to }));
+        }
         info!("Done :)");
       }
       Err(err) => {

@@ -10,6 +10,7 @@ import { createEventDispatcher, onMount } from 'svelte';
 
 import { _ } from '@app/i18n';
 import { QRRender } from '@helpers/QRRender';
+import { sale_balance, sale_change, sale_payable, sale_tendered } from '@helpers/Order';
 // import Loading from '@shared/Loading.svelte';
 import { _app_settings } from '@app/Stores/AppData';
 import { notifications } from '@stores/Notifications';
@@ -17,6 +18,7 @@ import { _state, _app_printers, _cash_drawer } from '@stores/AppState';
 import {
   format_date,
   format_datetime,
+  format_decimal,
   format_number,
   format_quantity,
   readFileAsync,
@@ -33,6 +35,12 @@ export let print_order = {};
 export const drawer = false;
 
 let order = { ...print_order };
+// grand_total is stored before rounding; the customer pays the rounded total (see sale_payable).
+const rounding = format_decimal(order.rounding);
+const payable = sale_payable(order);
+const balance = sale_balance(order);
+const tendered = sale_tendered(order);
+const change = sale_change(order);
 
 onMount(async () => {
   // let qr_data = {
@@ -48,7 +56,7 @@ onMount(async () => {
       new Tag(1, $_app_settings.company || 'UpdateCompanyName'),
       new Tag(2, $_app_settings.tax_number || 'UpdateTaxNo'),
       new Tag(3, new Date(order.created_at).toISOString() || new Date().toISOString()),
-      new Tag(4, order.grand_total.toString() || '0'),
+      new Tag(4, payable.toString()),
       new Tag(5, order.total_tax_amount.toString() || '0'),
     ];
     const base64_text = tagsToBase64(tags);
@@ -175,9 +183,19 @@ async function printNow() {
         totals_text += padString(format_number(order.total_tax_amount), Math.ceil(scol), true);
         totals_text += '\n';
 
-        totals_text += padString($_('Grand Total') + ' :', Math.floor(lcol), true);
-        totals_text += padString(format_number(order.grand_total), Math.ceil(scol), true);
-        totals_text += '\n';
+        const totalLine = (label: string, value: number) =>
+          padString($_(label) + ' :', Math.floor(lcol), true) + padString(format_number(value), Math.ceil(scol), true) + '\n';
+
+        if (rounding) {
+          totals_text += totalLine('Rounding', rounding);
+        }
+        totals_text += totalLine('Grand Total', payable);
+        if (type == 'Receipt') {
+          totals_text += totalLine('Cash Tendered', tendered);
+          totals_text += totalLine('Change Returned', change);
+          totals_text += totalLine('Paid', order.paid);
+          totals_text += totalLine('Balance', balance);
+        }
       }
 
       let data = {
@@ -352,18 +370,32 @@ async function printNow() {
             <div class="grow">{$_('Total Tax Amount')}</div>
             <div class="w-16 ltr:text-right rtl:text-left">{format_number(order.total_tax_amount)}</div>
           </div>
+          {#if rounding}
+            <div class="flex items-start justify-between gap-x-1 py-1 font-bold">
+              <div class="grow">{$_('Rounding')}</div>
+              <div class="w-16 ltr:text-right rtl:text-left">{format_number(rounding)}</div>
+            </div>
+          {/if}
           <div class="flex items-start justify-between gap-x-1 py-1 font-bold">
             <div class="grow">{$_('Grand Total')}</div>
-            <div class="w-16 ltr:text-right rtl:text-left">{format_number(order.grand_total)}</div>
+            <div class="w-16 ltr:text-right rtl:text-left">{format_number(payable)}</div>
           </div>
           {#if type == 'Receipt'}
+            <div class="flex items-start justify-between gap-x-1 py-1 font-bold">
+              <div class="grow">{$_('Cash Tendered')}</div>
+              <div class="w-16 ltr:text-right rtl:text-left">{format_number(tendered)}</div>
+            </div>
+            <div class="flex items-start justify-between gap-x-1 py-1 font-bold">
+              <div class="grow">{$_('Change Returned')}</div>
+              <div class="w-16 ltr:text-right rtl:text-left">{format_number(change)}</div>
+            </div>
             <div class="flex items-start justify-between gap-x-1 py-1 font-bold">
               <div class="grow">{$_('Paid')}</div>
               <div class="w-16 ltr:text-right rtl:text-left">{format_number(order.paid)}</div>
             </div>
             <div class="flex items-start justify-between gap-x-1 py-1 font-bold">
               <div class="grow">{$_('Balance')}</div>
-              <div class="w-16 ltr:text-right rtl:text-left">{format_number(order.grand_total - order.paid)}</div>
+              <div class="w-16 ltr:text-right rtl:text-left">{format_number(balance)}</div>
             </div>
           {/if}
         {/if}

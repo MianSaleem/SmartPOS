@@ -94,6 +94,15 @@ export class Sale {
   @IsBoolean()
   paid: boolean;
 
+  // Amount the customer handed over at the POS, and the change given back (absent on older sales).
+  @IsOptional()
+  @IsNumber()
+  paying?: number;
+
+  @IsOptional()
+  @IsNumber()
+  change?: number;
+
   @IsOptional()
   note?: string;
 

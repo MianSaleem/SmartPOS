@@ -13,6 +13,28 @@ export function round_number(n) {
   return n;
 }
 
+// A sale's grand_total is stored before rounding and `rounding` holds the adjustment, so the
+// customer owes grand_total + rounding. Rounded to the configured decimals to avoid float noise.
+type SaleAmounts = { grand_total?: number; rounding?: number; paid?: number | boolean; paying?: number; change?: number };
+
+export function sale_payable(sale: SaleAmounts) {
+  return format_decimal(Number(sale?.grand_total || 0) + Number(sale?.rounding || 0));
+}
+
+export function sale_balance(sale: SaleAmounts) {
+  return format_decimal(sale_payable(sale) - Number(sale?.paid || 0));
+}
+
+// Cash the customer handed over and the change given back, recorded by the POS. Sales saved
+// before these were recorded fall back to the amount paid and no change.
+export function sale_tendered(sale: SaleAmounts) {
+  return format_decimal(sale?.paying ?? sale?.paid);
+}
+
+export function sale_change(sale: SaleAmounts) {
+  return format_decimal(sale?.change);
+}
+
 export function calculateOrder(order, taxes, data, type) {
   if (order.items && order.items.length) {
     // let dItems = order.items.map(i => i.quantity === 0);

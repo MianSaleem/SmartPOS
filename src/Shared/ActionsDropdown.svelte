@@ -7,6 +7,7 @@ import { AppUser } from '@stores/AppUser';
 import Confirm from '@shared/Confirm.svelte';
 import { _showingDropdown } from '@stores/AppState';
 import { tick } from 'svelte';
+import { sale_balance } from '@helpers/Order';
 
 let position = '';
 export let data: any;
@@ -121,14 +122,14 @@ function deleteRow(data) {
                     {$_('Receipt')}
                   </button>
                 {/if}
-                {#if addPayment && data.paid < data.grand_total}
+                {#if addPayment && sale_balance(data) > 0}
                   <button
                     type="button"
                     on:click={() => {
                       addPayment(data);
                       close();
                     }}
-                    disabled={data.paid >= data.grand_total}
+                    disabled={sale_balance(data) <= 0}
                     class="hover:bg-dark-100 dark:hover:bg-dark-800 text-dark-700 dark:text-dark-300 group flex w-full items-center px-4 py-2 text-sm focus:border-transparent focus:ring-0"
                   >
                     <svg

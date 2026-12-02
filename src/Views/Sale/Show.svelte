@@ -7,7 +7,7 @@ import { createEventDispatcher } from 'svelte';
 import { _ } from '@app/i18n';
 import { _sale } from '@stores/Sale';
 import { _state } from '@stores/AppState';
-import { taxSummary } from '@helpers/Order';
+import { sale_balance, sale_change, sale_tendered, taxSummary } from '@helpers/Order';
 import { QRRender } from '@helpers/QRRender';
 import { _app_settings } from '@stores/AppData';
 import { format_date, format_datetime, format_number, format_quantity } from '@helpers/helpers';
@@ -325,12 +325,20 @@ function print() {
                       </td>
                     </tr>
                     <tr>
+                      <td colspan="4" class="px-4 py-2 font-medium">{$_('Cash Tendered')}</td>
+                      <td class="px-4 py-2 font-bold ltr:text-right rtl:text-left">{format_number(sale_tendered(sale))}</td>
+                    </tr>
+                    <tr>
+                      <td colspan="4" class="px-4 py-2 font-medium">{$_('Change Returned')}</td>
+                      <td class="px-4 py-2 font-bold ltr:text-right rtl:text-left">{format_number(sale_change(sale))}</td>
+                    </tr>
+                    <tr>
                       <td colspan="4" class="px-4 py-2 font-medium">{$_('Paid')}</td>
                       <td class="px-4 py-2 font-bold ltr:text-right rtl:text-left">{format_number(sale.paid)}</td>
                     </tr>
                     <tr>
                       <td colspan="4" class="px-4 py-2 font-medium">{$_('Balance Due')}</td>
-                      <td class="px-4 py-2 font-bold ltr:text-right rtl:text-left">{format_number(sale.grand_total - sale.paid)}</td>
+                      <td class="px-4 py-2 font-bold ltr:text-right rtl:text-left">{format_number(sale_balance(sale))}</td>
                     </tr>
                   </tfoot>
                 </table>

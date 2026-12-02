@@ -1,5 +1,17 @@
+<style>
+.toast {
+  transform-origin: bottom center;
+  transition:
+    transform 300ms ease,
+    opacity 300ms ease,
+    height 300ms ease;
+}
+ol {
+  transition: height 300ms ease;
+}
+</style>
+
 <script>
-import { flip } from 'svelte/animate';
 import { fly } from 'svelte/transition';
 
 import { _ } from '@app/i18n';
@@ -12,18 +24,75 @@ export let themes = {
   info: 'bg-primary-200 text-primary-800 dark:bg-primary-600 dark:text-primary-100',
   default: 'bg-dark-200 text-dark-800 dark:bg-dark-600 dark:text-dark-100',
 };
+
+// Stacked toasts: newest in front, up to VISIBLE peeking behind it; hovering (or focusing) fans them out and pauses timers.
+const VISIBLE = 3;
+const PEEK = 10;
+const GAP = 12;
+const SCALE_STEP = 0.05;
+
+let expanded = false;
+let heights = {};
+
+$: list = [...$notifications].reverse();
+$: if (!list.length) expanded = false;
+$: frontHeight = heights[list[0]?.id] || 0;
+$: offsets = list.reduce((acc, n, i) => [...acc, i ? acc[i - 1] + (heights[list[i - 1].id] || 0) + GAP : 0], []);
+$: stackHeight = expanded
+  ? (offsets[list.length - 1] || 0) + (heights[list[list.length - 1]?.id] || 0)
+  : frontHeight + PEEK * (Math.min(list.length, VISIBLE) - 1);
+
+// Everything it reads is passed in so Svelte re-runs it when any of it changes.
+function toastStyle(i, id, count, expanded, heights, frontHeight, offsets) {
+  const own = heights[id] || 0;
+  if (expanded) {
+    return `z-index:${count - i}; transform:translateY(${offsets[i]}px); ${own ? `height:${own}px;` : ''}`;
+  }
+  const depth = Math.min(i, VISIBLE - 1);
+  const height = i ? frontHeight : own;
+  return `z-index:${count - i}; transform:translateY(${depth * PEEK}px) scale(${1 - depth * SCALE_STEP});
+    opacity:${i < VISIBLE ? 1 : 0}; ${height ? `height:${height}px;` : ''}`;
+}
+
+function expand() {
+  expanded = true;
+  notifications.pause();
+}
+
+function collapse(e) {
+  if (e?.type == 'focusout' && e.currentTarget.contains(e.relatedTarget)) return;
+  expanded = false;
+  notifications.resume();
+}
 </script>
 
 {#if $notifications && $notifications.length}
-  <div aria-live="assertive" class="pointer-events-none fixed inset-0 z-50 flex items-end px-4 py-6 sm:items-start sm:p-6 print:hidden">
-    <div class="mt-6 flex w-full flex-col items-center space-y-4 sm:items-end">
-      {#each $notifications as notification (notification.id)}
-        <div
-          animate:flip
-          transition:fly|global={{ x: 30 }}
-          class="w-full max-w-xs lg:max-w-sm {themes[notification.type]} pointer-events-auto overflow-hidden rounded-lg shadow-lg"
+  <div
+    aria-live="assertive"
+    class="pointer-events-none fixed inset-x-0 top-0 z-50 flex justify-center px-4 py-6 sm:justify-end sm:p-6 print:hidden"
+  >
+    <ol
+      class="pointer-events-auto relative mt-6 w-full max-w-xs lg:max-w-sm"
+      style="height:{stackHeight}px"
+      on:mouseenter={expand}
+      on:mouseleave={collapse}
+      on:focusin={expand}
+      on:focusout={collapse}
+    >
+      {#each list as notification, i (notification.id)}
+        <li
+          in:fly|global={{ y: -20 }}
+          out:fly|global={{ x: 30 }}
+          class="toast absolute inset-x-0 top-0 {themes[notification.type]} overflow-hidden rounded-lg shadow-lg"
+          class:pointer-events-none={!expanded && i >= VISIBLE}
+          style={toastStyle(i, notification.id, list.length, expanded, heights, frontHeight, offsets)}
+          aria-hidden={!expanded && i >= VISIBLE}
         >
-          <div class="p-4">
+          <div
+            class="p-4 transition-opacity duration-200"
+            class:opacity-0={!expanded && i > 0}
+            bind:clientHeight={heights[notification.id]}
+          >
             <div class="flex items-start">
               <div class="shrink-0">
                 {#if notification.type == 'success'}
@@ -87,8 +156,8 @@ export let themes = {
               </div>
             </div>
           </div>
-        </div>
+        </li>
       {/each}
-    </div>
+    </ol>
   </div>
 {/if}

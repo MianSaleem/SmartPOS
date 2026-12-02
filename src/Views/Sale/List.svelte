@@ -15,7 +15,7 @@ import { _customer } from '@stores/Customer';
 import Loading from '@shared/Loading.svelte';
 import Receipt from '@views/POS/Receipt.svelte';
 import Pagination from '@shared/Pagination.svelte';
-import { syncProductQuantity } from '@helpers/Order';
+import { sale_balance, syncProductQuantity } from '@helpers/Order';
 import { notifications } from '@stores/Notifications';
 import { _state, _showingDropdown } from '@stores/AppState';
 import ActionsDropdown from '@shared/ActionsDropdown.svelte';
@@ -72,8 +72,9 @@ function editSale(s) {
 }
 
 function addPayment(s) {
-  if (s.paid < s.grand_total) {
-    push(`/payments?add=yes&type=Customer&customer=${s.customer?.id || s.customer}&sale=${s.id}&amount=${s.grand_total}`);
+  const due = sale_balance(s);
+  if (due > 0) {
+    push(`/payments?add=yes&type=Customer&customer=${s.customer?.id || s.customer}&sale=${s.id}&amount=${due}`);
   } else {
     notifications.info($_('The sale is already paid.'));
   }

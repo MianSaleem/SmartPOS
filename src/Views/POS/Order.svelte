@@ -39,8 +39,8 @@ import CustomerForm from '../Customer/Form.svelte';
 import InputNumber from '@shared/InputNumber.svelte';
 import { notifications } from '@stores/Notifications';
 import { _state, _last_sale } from '@stores/AppState';
-import { format_number, updateProductsTrail } from '@helpers/helpers';
-import { calculateOrder, onlyDiscount, syncProductQuantity } from '@helpers/Order';
+import { format_decimal, format_number, updateProductsTrail } from '@helpers/helpers';
+import { calculateOrder, onlyDiscount, sale_payable, syncProductQuantity } from '@helpers/Order';
 import { _order_data, _order_event, _order_customer_event } from '@stores/OrderData';
 
 let itemDiv;
@@ -443,6 +443,12 @@ async function handleSubmit() {
     delete sale.rev;
     delete sale.table;
     sale.date = dayjs().format('YYYY-MM-DD');
+    // Record what the customer handed over and the change given back, for the receipt.
+    // `paying` comes from the cash note buttons; without them the entered amount is what was tendered.
+    // Read before payment.amount is capped to the payable total below.
+    const tendered = format_decimal(Number(payment.paying) > 0 ? payment.paying : payment.amount);
+    sale.paying = tendered;
+    sale.change = format_decimal(Math.max(0, tendered - sale_payable(sale)));
     let res = await _sale.$create(sale);
 
     if (res.id) {
@@ -878,9 +884,9 @@ async function handleSubmit() {
           <dd class="text-xl font-extrabold ltr:text-right rtl:text-left">
             {format_number(sale.grand_total + sale.rounding)}
           </dd>
-          <dt class="col-end-1 font-semibold">{$_('Paying')}</dt>
+          <dt class="col-end-1 font-semibold">{$_('Cash Tendered')}</dt>
           <dd class="font-bold ltr:text-right rtl:text-left">{format_number(payment.paying)}</dd>
-          <dt class="col-end-1 font-semibold">{$_('Change')}</dt>
+          <dt class="col-end-1 font-semibold">{$_('Change Returned')}</dt>
           <dd class="font-bold ltr:text-right rtl:text-left">{format_number(payment.paying - sale.grand_total - sale.rounding)}</dd>
         </dl>
       </div>
