@@ -208,11 +208,11 @@ async function printNow() {
 </script>
 
 <Modal on:close={handleClose} closeable={!loading} maxWidth="max-w-lg">
-  <div class="absolute right-12 top-4">
+  <div class="absolute top-4 right-12">
     <button
       type="button"
       on:click={() => printNow()}
-      class="print:hidden bg-white dark:bg-dark-900 rounded-md text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-500"
+      class="dark:bg-dark-900 text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:ring-primary-500 rounded-md bg-white focus:ring-2 focus:ring-offset-0 focus:outline-hidden print:hidden"
     >
       <span class="sr-only">{$_('Print')}</span>
       <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 20 20" fill="currentColor">
@@ -227,14 +227,14 @@ async function printNow() {
   <div class="-m-6">
     <div class="space-y-4">
       <div class="flex items-center justify-between px-6 pt-4">
-        <h3 class="text-lg font-medium leading-6 text-dark-900 dark:text-white">
+        <h3 class="text-dark-900 text-lg leading-6 font-medium dark:text-white">
           {$_('Register Details')}
         </h3>
       </div>
 
       {#if loadingSummary}
         <div class="flex justify-center py-8">
-          <svg class="w-8 h-8 animate-spin text-primary-600" fill="none" viewBox="0 0 24 24">
+          <svg class="text-primary-600 h-8 w-8 animate-spin" fill="none" viewBox="0 0 24 24">
             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
             <path
               class="opacity-75"
@@ -247,24 +247,24 @@ async function printNow() {
         <div class="space-y-6 px-6">
           <!-- Register Info -->
           <div class="bg-dark-50 dark:bg-dark-800 rounded-lg p-4">
-            <h4 class="text-sm font-medium text-dark-900 dark:text-white mb-3">{$_('Register Information')}</h4>
+            <h4 class="text-dark-900 mb-3 text-sm font-medium dark:text-white">{$_('Register Information')}</h4>
             <dl class="grid {register.status == 'Closed' ? 'grid-cols-3' : 'grid-cols-2'} gap-3 text-sm">
               <div>
                 <dt class="text-dark-500 dark:text-dark-400">{$_('Opened At')}</dt>
-                <dd class="text-dark-900 dark:text-white font-medium">
+                <dd class="text-dark-900 font-medium dark:text-white">
                   {format_datetime(register.opened_at)}
                 </dd>
               </div>
               <div>
                 <dt class="text-dark-500 dark:text-dark-400">{$_('Opening Cash')}</dt>
-                <dd class="text-dark-900 dark:text-white font-medium">
+                <dd class="text-dark-900 font-medium dark:text-white">
                   {format_number(register.cash_in_hand)}
                 </dd>
               </div>
               {#if register.status == 'Closed'}
                 <div>
                   <dt class="text-dark-500 dark:text-dark-400">{$_('Closed at')}</dt>
-                  <dd class="text-dark-900 dark:text-white font-medium">
+                  <dd class="text-dark-900 font-medium dark:text-white">
                     {format_datetime(register.closed_at)}
                   </dd>
                 </div>
@@ -274,23 +274,23 @@ async function printNow() {
 
           <!-- Sales Summary -->
           <div class="bg-dark-50 dark:bg-dark-800 rounded-lg p-4">
-            <h4 class="text-sm font-medium text-dark-900 dark:text-white mb-3">{$_('Sales Summary')}</h4>
+            <h4 class="text-dark-900 mb-3 text-sm font-medium dark:text-white">{$_('Sales Summary')}</h4>
             <dl class="space-y-2 text-sm">
               <div class="flex justify-between">
                 <dt class="text-dark-500 dark:text-dark-400">{$_('Total Sales')}</dt>
-                <dd class="text-dark-900 dark:text-white font-medium">{summary.salesCount}</dd>
+                <dd class="text-dark-900 font-medium dark:text-white">{summary.salesCount}</dd>
               </div>
               <div class="flex justify-between">
                 <dt class="text-dark-500 dark:text-dark-400">{$_('Sales Amount')}</dt>
-                <dd class="text-dark-900 dark:text-white font-medium">{format_number(summary.totalSales)}</dd>
+                <dd class="text-dark-900 font-medium dark:text-white">{format_number(summary.totalSales)}</dd>
               </div>
               <div class="flex justify-between">
                 <dt class="text-dark-500 dark:text-dark-400">{$_('Tax Collected')}</dt>
-                <dd class="text-dark-900 dark:text-white font-medium">{format_number(summary.totalTax)}</dd>
+                <dd class="text-dark-900 font-medium dark:text-white">{format_number(summary.totalTax)}</dd>
               </div>
               <div class="flex justify-between">
                 <dt class="text-dark-500 dark:text-dark-400">{$_('Discounts Given')}</dt>
-                <dd class="text-dark-900 dark:text-white font-medium">{format_number(summary.totalDiscount)}</dd>
+                <dd class="text-dark-900 font-medium dark:text-white">{format_number(summary.totalDiscount)}</dd>
               </div>
             </dl>
           </div>
@@ -298,12 +298,12 @@ async function printNow() {
           <!-- Payment Methods Breakdown with Actual Amount Inputs -->
           {#if paymentMethodTotals && paymentMethodTotals.length > 0}
             <div class="bg-dark-50 dark:bg-dark-800 rounded-lg p-4">
-              <div class="flex items-center justify-between mb-3">
-                <h4 class="text-sm font-medium text-dark-900 dark:text-white">{$_('Payment Methods')}</h4>
+              <div class="mb-3 flex items-center justify-between">
+                <h4 class="text-dark-900 text-sm font-medium dark:text-white">{$_('Payment Methods')}</h4>
                 <button
                   type="button"
                   on:click={() => (showDifferences = !showDifferences)}
-                  class="text-xs text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300"
+                  class="text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 text-xs"
                 >
                   {showDifferences ? $_('Hide') : $_('Show')}
                   {$_('Differences')}
@@ -314,9 +314,9 @@ async function printNow() {
                   {@const expectedAmount = getExpectedAmount(total.method)}
                   {@const actualAmount = actualAmounts[total.method] || 0}
                   {@const difference = actualAmount - expectedAmount}
-                  <div class="bg-white dark:bg-dark-900 rounded-md p-3 border border-dark-200 dark:border-dark-700">
-                    <div class="flex items-center justify-between mb-2">
-                      <span class="text-sm font-medium text-dark-900 dark:text-white">{total.method}</span>
+                  <div class="dark:bg-dark-900 border-dark-200 dark:border-dark-700 rounded-md border bg-white p-3">
+                    <div class="mb-2 flex items-center justify-between">
+                      <span class="text-dark-900 text-sm font-medium dark:text-white">{total.method}</span>
                       {#if showDifferences}
                         <span
                           class="text-xs font-medium {difference === 0
@@ -331,13 +331,13 @@ async function printNow() {
                     </div>
                     <div class="grid grid-cols-2 gap-3 text-sm">
                       <div>
-                        <span class="block text-xs text-dark-500 dark:text-dark-400 dark:text-dark-400 mb-1">{$_('Expected')}</span>
-                        <div class="px-3 py-2 border border-dark-300 dark:border-dark-600 rounded-md text-dark-900 dark:text-white">
+                        <span class="text-dark-500 dark:text-dark-400 dark:text-dark-400 mb-1 block text-xs">{$_('Expected')}</span>
+                        <div class="border-dark-300 dark:border-dark-600 text-dark-900 rounded-md border px-3 py-2 dark:text-white">
                           {format_number(expectedAmount)}
                         </div>
                       </div>
                       <div>
-                        <span class="block text-xs text-dark-500 dark:text-dark-400 dark:text-dark-400 mb-1">{$_('Actual Amount')}</span>
+                        <span class="text-dark-500 dark:text-dark-400 dark:text-dark-400 mb-1 block text-xs">{$_('Actual Amount')}</span>
                         {#if !loading}
                           <input
                             type="number"
@@ -346,7 +346,7 @@ async function printNow() {
                             disabled={register.status == 'Closed'}
                           />
                         {:else}
-                          <div class="px-2 py-1.5 bg-dark-100 dark:bg-dark-800 rounded-sm text-dark-900 dark:text-white">
+                          <div class="bg-dark-100 dark:bg-dark-800 text-dark-900 rounded-sm px-2 py-1.5 dark:text-white">
                             {format_number(actualAmounts[total.method] || 0)}
                           </div>
                         {/if}
@@ -359,14 +359,14 @@ async function printNow() {
           {/if}
 
           <!-- Expected Cash -->
-          <div class="bg-primary-50 dark:bg-primary-900/20 border-2 border-primary-200 dark:border-primary-800 rounded-lg p-4">
-            <div class="flex justify-between items-center">
-              <span class="text-sm font-medium text-primary-900 dark:text-primary-100">{$_('Expected Cash in Drawer')}</span>
-              <span class="text-lg font-bold text-primary-900 dark:text-primary-100">
+          <div class="bg-primary-50 dark:bg-primary-900/20 border-primary-200 dark:border-primary-800 rounded-lg border-2 p-4">
+            <div class="flex items-center justify-between">
+              <span class="text-primary-900 dark:text-primary-100 text-sm font-medium">{$_('Expected Cash in Drawer')}</span>
+              <span class="text-primary-900 dark:text-primary-100 text-lg font-bold">
                 {format_number(summary.expectedCash)}
               </span>
             </div>
-            <p class="text-xs text-primary-700 dark:text-primary-300 mt-1">
+            <p class="text-primary-700 dark:text-primary-300 mt-1 text-xs">
               {$_('Opening Cash')} + {$_('Cash Sales')}
             </p>
           </div>
@@ -374,7 +374,7 @@ async function printNow() {
           {#if register.status == 'Open'}
             <!-- Closing Note -->
             <div>
-              <label for="close_note" class="block text-sm font-medium text-dark-700 dark:text-dark-300 mb-1">
+              <label for="close_note" class="text-dark-700 dark:text-dark-300 mb-1 block text-sm font-medium">
                 {$_('Closing Note')} ({$_('Optional')})
               </label>
               <textarea
@@ -383,12 +383,12 @@ async function printNow() {
                 rows="3"
                 disabled={loading}
                 placeholder={$_('Add any notes about this register closing')}
-                class="w-full px-3 py-2 border border-dark-300 dark:border-dark-600 rounded-md focus:outline-hidden focus:ring-2 focus:ring-primary-500 dark:bg-dark-800 dark:text-white resize-none"
+                class="border-dark-300 dark:border-dark-600 focus:ring-primary-500 dark:bg-dark-800 w-full resize-none rounded-md border px-3 py-2 focus:ring-2 focus:outline-hidden dark:text-white"
               ></textarea>
             </div>
           {:else if register.note}
             <div
-              class="whitespace-pre-wrap border border-dark-200 dark:border-dark-700 rounded-md p-4 bg-dark-50 dark:bg-dark-800 text-sm text-dark-900 dark:text-white"
+              class="border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-800 text-dark-900 rounded-md border p-4 text-sm whitespace-pre-wrap dark:text-white"
             >
               {register.note}
             </div>
@@ -407,7 +407,7 @@ async function printNow() {
           </button>
           <button type="button" on:click={closeRegister} disabled={loading || loadingSummary} class="btn-default">
             {#if loading}
-              <svg class="inline w-4 h-4 mr-2 animate-spin" fill="none" viewBox="0 0 24 24">
+              <svg class="mr-2 inline h-4 w-4 animate-spin" fill="none" viewBox="0 0 24 24">
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                 <path
                   class="opacity-75"

@@ -26,14 +26,16 @@ onMount(() => {
 <div
   role="presentation"
   class="relative {parentWidth}"
-  on:click="{() => (show = false)}"
-  on:mouseenter="{() => (show = true)}"
-  on:mouseleave="{() => (show = false)}">
+  on:click={() => (show = false)}
+  on:mouseenter={() => (show = true)}
+  on:mouseleave={() => (show = false)}
+>
   <slot />
   {#if show}
     <div
-      transition:fly|global="{{ duration: 200, y: 15 }}"
-      class="inline-block text-center max-w-xs absolute z-20 p-1 mb-1 rounded-sm shadow-lg bg-dark-300 dark:bg-dark-700 {tipClasses} {posClasses}">
+      transition:fly|global={{ duration: 200, y: 15 }}
+      class="bg-dark-300 dark:bg-dark-700 absolute z-20 mb-1 inline-block max-w-xs rounded-sm p-1 text-center shadow-lg {tipClasses} {posClasses}"
+    >
       <span class="inline-block">{title}</span>
     </div>
   {/if}

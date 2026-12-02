@@ -39,30 +39,30 @@ onMount(async () => {
 </script>
 
 <div class="-m-6 flex-1 overflow-y-auto focus:outline-hidden">
-  <div class="flex w-full items-center justify-between border-b border-dark-200 dark:border-dark-700">
+  <div class="border-dark-200 dark:border-dark-700 flex w-full items-center justify-between border-b">
     <div class="w-full overflow-hidden rounded-lg">
       <div class="px-4 py-5 sm:px-6">
         <h3 class="text-lg leading-6 font-medium">
           {$_('Product Data')} ({product.name || ''})
         </h3>
-        <p class="mt-1 max-w-2xl text-sm text-dark-500 dark:text-dark-400">
+        <p class="text-dark-500 dark:text-dark-400 mt-1 max-w-2xl text-sm">
           {$_('Please review the product details below.')}
         </p>
       </div>
-      <div class="border-t border-dark-200 dark:border-dark-700">
-        <dl class="w-full bg-stripe">
+      <div class="border-dark-200 dark:border-dark-700 border-t">
+        <dl class="bg-stripe w-full">
           {#if product.photo}
-            <div class="print:dark:bg-white px-4 py-3 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
-              <dd class="mt-1 text-sm sm:mt-0 col-span-full flex items-center justify-center">
+            <div class="px-4 py-3 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6 print:dark:bg-white">
+              <dd class="col-span-full mt-1 flex items-center justify-center text-sm sm:mt-0">
                 <img src={URL.createObjectURL(product.photo)} alt={product.code} class="rounded-md" />
               </dd>
             </div>
           {/if}
-          <div class="print:dark:bg-white px-4 py-3 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+          <div class="px-4 py-3 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6 print:dark:bg-white">
             <!-- <dt class="text-sm font-medium text-dark-500 dark:text-dark-400"></dt> -->
-            <dd class="mt-1 text-sm sm:mt-0 col-span-full">
+            <dd class="col-span-full mt-1 text-sm sm:mt-0">
               <span class="flex items-center justify-around">
-                <div id="barcode-container" class="h-[80px] rounded-sm overflow-hidden bg-white">
+                <div id="barcode-container" class="h-[80px] overflow-hidden rounded-sm bg-white">
                   <Barcode
                     value={product.code}
                     elementTag={'canvas'}
@@ -78,7 +78,7 @@ onMount(async () => {
                   />
                 </div>
                 <!-- <QRcode value="{product.code}" size="{50}" color="#000000" background="#FAFAFA" /> -->
-                <div id="qr-container" class="h-[80px] w-[80px] rounded-sm overflow-hidden bg-white">
+                <div id="qr-container" class="h-[80px] w-[80px] overflow-hidden rounded-sm bg-white">
                   <img src={qrcode_text} alt="" class="mx-w-full max-h-full" />
                 </div>
               </span>
@@ -100,27 +100,27 @@ onMount(async () => {
             </dd>
           </div>
           <div class="px-4 py-3 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
-            <dt class="text-sm font-medium text-dark-500 dark:text-dark-400">{$_('Code')}</dt>
-            <dd class="mt-1 text-sm sm:mt-0 sm:col-span-2">{product.code}</dd>
+            <dt class="text-dark-500 dark:text-dark-400 text-sm font-medium">{$_('Code')}</dt>
+            <dd class="mt-1 text-sm sm:col-span-2 sm:mt-0">{product.code}</dd>
           </div>
-          <div class="print:dark:bg-white px-4 py-3 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
-            <dt class="text-sm font-medium text-dark-500 dark:text-dark-400">{$_('Name')}</dt>
-            <dd class="mt-1 text-sm sm:mt-0 sm:col-span-2">{product.name}</dd>
+          <div class="px-4 py-3 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6 print:dark:bg-white">
+            <dt class="text-dark-500 dark:text-dark-400 text-sm font-medium">{$_('Name')}</dt>
+            <dd class="mt-1 text-sm sm:col-span-2 sm:mt-0">{product.name}</dd>
           </div>
           <div class="px-4 py-3 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
-            <dt class="text-sm font-medium text-dark-500 dark:text-dark-400">{$_('Type')}</dt>
-            <dd class="mt-1 text-sm sm:mt-0 sm:col-span-2">
+            <dt class="text-dark-500 dark:text-dark-400 text-sm font-medium">{$_('Type')}</dt>
+            <dd class="mt-1 text-sm sm:col-span-2 sm:mt-0">
               {$_(product.type)}
             </dd>
           </div>
           {#if product.type == 'Combo'}
             <div class="px-4 py-3 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
-              <dt class="text-sm font-medium text-dark-500 dark:text-dark-400">
+              <dt class="text-dark-500 dark:text-dark-400 text-sm font-medium">
                 {$_('Items')}
               </dt>
-              <dd class="mt-1 text-sm sm:mt-0 sm:col-span-2">
+              <dd class="mt-1 text-sm sm:col-span-2 sm:mt-0">
                 {#each product.items as ci, cii}
-                  <div class="flex items-center gap-2 py-1 px-2 rounded-md">
+                  <div class="flex items-center gap-2 rounded-md px-2 py-1">
                     <span class="text-dark-500 dark:text-dark-400">{cii + 1}.</span>
                     {ci.name}
                     <span class="text-dark-500 ml-auto">{$_('Qty')}:</span>
@@ -131,72 +131,72 @@ onMount(async () => {
             </div>
           {:else}
             <div class="px-4 py-3 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
-              <dt class="text-sm font-medium text-dark-500 dark:text-dark-400">
+              <dt class="text-dark-500 dark:text-dark-400 text-sm font-medium">
                 {$_('Quantity')}
               </dt>
-              <dd class="mt-1 text-sm sm:mt-0 sm:col-span-2">
+              <dd class="mt-1 text-sm sm:col-span-2 sm:mt-0">
                 {format_quantity(product.quantity)}
               </dd>
             </div>
           {/if}
           {#if $AppUser.admin || $AppUser.manager}
-            <div class="print:dark:bg-white px-4 py-3 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
-              <dt class="text-sm font-medium text-dark-500 dark:text-dark-400">{$_('Cost')}</dt>
-              <dd class="mt-1 text-sm sm:mt-0 sm:col-span-2">
+            <div class="px-4 py-3 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6 print:dark:bg-white">
+              <dt class="text-dark-500 dark:text-dark-400 text-sm font-medium">{$_('Cost')}</dt>
+              <dd class="mt-1 text-sm sm:col-span-2 sm:mt-0">
                 {format_number(product.cost)}
               </dd>
             </div>
           {/if}
           <div class="px-4 py-3 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
-            <dt class="text-sm font-medium text-dark-500 dark:text-dark-400">{$_('Price')}</dt>
-            <dd class="mt-1 text-sm sm:mt-0 sm:col-span-2">
+            <dt class="text-dark-500 dark:text-dark-400 text-sm font-medium">{$_('Price')}</dt>
+            <dd class="mt-1 text-sm sm:col-span-2 sm:mt-0">
               {format_number(product.price)}
             </dd>
           </div>
-          <div class="print:dark:bg-white px-4 py-3 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
-            <dt class="text-sm font-medium text-dark-500 dark:text-dark-400">
+          <div class="px-4 py-3 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6 print:dark:bg-white">
+            <dt class="text-dark-500 dark:text-dark-400 text-sm font-medium">
               {$_('Category')}
             </dt>
-            <dd class="mt-1 text-sm sm:mt-0 sm:col-span-2">
+            <dd class="mt-1 text-sm sm:col-span-2 sm:mt-0">
               {product.category?.name}
             </dd>
           </div>
           <div class="px-4 py-3 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
-            <dt class="text-sm font-medium text-dark-500 dark:text-dark-400">{$_('Unit')}</dt>
-            <dd class="mt-1 text-sm sm:mt-0 sm:col-span-2">
+            <dt class="text-dark-500 dark:text-dark-400 text-sm font-medium">{$_('Unit')}</dt>
+            <dd class="mt-1 text-sm sm:col-span-2 sm:mt-0">
               {product.unit?.name || ''}
             </dd>
           </div>
-          <div class="print:dark:bg-white px-4 py-3 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
-            <dt class="text-sm font-medium text-dark-500 dark:text-dark-400">{$_('Taxes')}</dt>
-            <dd class="mt-1 text-sm sm:mt-0 sm:col-span-2">
+          <div class="px-4 py-3 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6 print:dark:bg-white">
+            <dt class="text-dark-500 dark:text-dark-400 text-sm font-medium">{$_('Taxes')}</dt>
+            <dd class="mt-1 text-sm sm:col-span-2 sm:mt-0">
               {product.taxes?.map(t => t.name).join(', ') || ''}
             </dd>
           </div>
           <div class="px-4 py-3 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
-            <dt class="text-sm font-medium text-dark-500 dark:text-dark-400">
+            <dt class="text-dark-500 dark:text-dark-400 text-sm font-medium">
               {$_('Tax Method')}
             </dt>
-            <dd class="mt-1 text-sm sm:mt-0 sm:col-span-2">
+            <dd class="mt-1 text-sm sm:col-span-2 sm:mt-0">
               {product.tax_method ? $_(product.tax_method) : ''}
             </dd>
           </div>
           {#if product.alert_quantity}
-            <div class="print:dark:bg-white px-4 py-3 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
-              <dt class="text-sm font-medium text-dark-500 dark:text-dark-400">
+            <div class="px-4 py-3 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6 print:dark:bg-white">
+              <dt class="text-dark-500 dark:text-dark-400 text-sm font-medium">
                 {$_('Alert Quantity')}
               </dt>
-              <dd class="mt-1 text-sm sm:mt-0 sm:col-span-2">
+              <dd class="mt-1 text-sm sm:col-span-2 sm:mt-0">
                 {product.alert_quantity ? format_quantity(product.alert_quantity) : ''}
               </dd>
             </div>
           {/if}
           {#if product.details}
             <div class="px-4 py-3 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
-              <dt class="text-sm font-medium text-dark-500 dark:text-dark-400">
+              <dt class="text-dark-500 dark:text-dark-400 text-sm font-medium">
                 {$_('Details')}
               </dt>
-              <dd class="mt-1 text-sm sm:mt-0 sm:col-span-2">
+              <dd class="mt-1 text-sm sm:col-span-2 sm:mt-0">
                 {product.details}
               </dd>
             </div>

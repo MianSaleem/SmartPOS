@@ -57,9 +57,9 @@ function print() {
 </svelte:head>
 
 <div in:fly|global={{ duration: 200, y: 25, delay: 100 }} out:fly|global={{ duration: 100, y: 25 }} class="page" id="page">
-  <div class="border-b border-dark-200 dark:border-dark-700 px-4 py-2 flex items-center justify-between sm:px-6">
-    <div class="flex-1 min-w-0">
-      <h1 class="text-lg font-medium leading-6 sm:truncate flex items-center">
+  <div class="border-dark-200 dark:border-dark-700 flex items-center justify-between border-b px-4 py-2 sm:px-6">
+    <div class="min-w-0 flex-1">
+      <h1 class="flex items-center text-lg leading-6 font-medium sm:truncate">
         {$_('Product Trails')} ({product.name} - {product.code})
       </h1>
     </div>
@@ -67,7 +67,7 @@ function print() {
       <button
         type="button"
         on:click={() => print()}
-        class="rounded-md text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-500 px-2 py-1"
+        class="text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:ring-primary-500 rounded-md px-2 py-1 focus:ring-2 focus:ring-offset-0 focus:outline-hidden"
       >
         <span class="sr-only">{$_('Print')}</span>
         <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 20 20" fill="currentColor">
@@ -78,7 +78,7 @@ function print() {
           ></path>
         </svg>
       </button>
-      <a use:link href="/products" class="order-0 btn-default sm:order-1 ltr:sm:ml-3 rtl:sm:mr-3"> {$_('List Products')} </a>
+      <a use:link href="/products" class="btn-default order-0 sm:order-1 ltr:sm:ml-3 rtl:sm:mr-3"> {$_('List Products')} </a>
     </div>
   </div>
 
@@ -86,37 +86,37 @@ function print() {
     {#if loading}
       <Loading height="h-96" />
     {:else}
-      <div class="align-middle inline-block min-w-full border-b border-dark-200 dark:border-dark-700">
+      <div class="border-dark-200 dark:border-dark-700 inline-block min-w-full border-b align-middle">
         <table class="min-w-full">
           <thead class="relative z-20">
             <tr class="">
               <th
-                class="w-56 px-6 py-3 border-b border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 print:dark:bg-white ltr:text-left rtl:text-right text-xs font-medium uppercase tracking-wider"
+                class="border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 w-56 border-b px-6 py-3 text-xs font-medium tracking-wider uppercase ltr:text-left rtl:text-right print:dark:bg-white"
               >
                 {$_('Date')}
               </th>
               <th
-                class="w-36 px-6 py-3 border-b border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 print:dark:bg-white ltr:text-left rtl:text-right text-xs font-medium uppercase tracking-wider"
+                class="border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 w-36 border-b px-6 py-3 text-xs font-medium tracking-wider uppercase ltr:text-left rtl:text-right print:dark:bg-white"
               >
                 {$_('Model')} ({$_('Action')})
               </th>
               <th
-                class="w-36 px-6 py-3 border-b border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 print:dark:bg-white ltr:text-right rtl:text-left text-xs font-medium uppercase tracking-wider"
+                class="border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 w-36 border-b px-6 py-3 text-xs font-medium tracking-wider uppercase ltr:text-right rtl:text-left print:dark:bg-white"
               >
                 {$_('In')}
               </th>
               <th
-                class="w-36 px-6 py-3 border-b border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 print:dark:bg-white ltr:text-right rtl:text-left text-xs font-medium uppercase tracking-wider"
+                class="border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 w-36 border-b px-6 py-3 text-xs font-medium tracking-wider uppercase ltr:text-right rtl:text-left print:dark:bg-white"
               >
                 {$_('Out')}
               </th>
             </tr>
           </thead>
-          <tbody class="bg-white dark:bg-dark-800 print:dark:bg-white divide-y divide-dark-100 dark:divide-dark-700">
+          <tbody class="dark:bg-dark-800 divide-dark-100 dark:divide-dark-700 divide-y bg-white print:dark:bg-white">
             {#if data.rows && data.rows.length}
               {#each data.rows as row}
                 <tr>
-                  <td class="px-6 py-3 max-w-xs whitespace-nowrap text-sm">
+                  <td class="max-w-xs px-6 py-3 text-sm whitespace-nowrap">
                     <div class="flex items-center gap-2">
                       {format_datetime(row.doc.data.created_at) || ''}
                     </div>
@@ -125,10 +125,10 @@ function print() {
                     {row.doc.data.model}
                     ({row.doc.data.action})
                   </td>
-                  <td class="px-6 py-3 text-sm text-right">
+                  <td class="px-6 py-3 text-right text-sm">
                     <strong>{format_quantity(row.doc.data.credit) || ''}</strong>
                   </td>
-                  <td class="px-6 py-3 text-sm text-right">
+                  <td class="px-6 py-3 text-right text-sm">
                     <!-- <div class="flex items-center justify-between">
                       {row.doc.data.type}:
                       <strong>{format_quantity(row.doc.data.quantity) || ''}</strong>
@@ -139,7 +139,7 @@ function print() {
               {/each}
             {:else}
               <tr>
-                <td colspan="100" class="px-6 py-3 whitespace-nowrap text-sm">
+                <td colspan="100" class="px-6 py-3 text-sm whitespace-nowrap">
                   {$_('No data to display')}
                 </td>
               </tr>

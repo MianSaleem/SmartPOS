@@ -57,23 +57,23 @@ function print() {
 }
 </script>
 
-<div class="-m-6 flex-1 overflow-y-auto focus:outline-hidden print:p-0 print:-mx-12">
-  <div class="flex w-full items-center justify-between border-b border-dark-200 dark:border-dark-700 print:border-0 print:dark:border-0">
+<div class="-m-6 flex-1 overflow-y-auto focus:outline-hidden print:-mx-12 print:p-0">
+  <div class="border-dark-200 dark:border-dark-700 flex w-full items-center justify-between border-b print:border-0 print:dark:border-0">
     <div class="w-full overflow-hidden rounded-lg">
-      <div class="print:hidden flex px-4 py-5 sm:px-6">
+      <div class="flex px-4 py-5 sm:px-6 print:hidden">
         <div>
           <h3 class="text-lg leading-6 font-medium">
             {$_('Keeping')} ({keeping.reference || ''})
           </h3>
-          <p class="mt-1 max-w-2xl text-sm text-dark-500 dark:text-dark-400">
+          <p class="text-dark-500 dark:text-dark-400 mt-1 max-w-2xl text-sm">
             {$_('Please review the keeping details below.')}
           </p>
         </div>
-        <div class="flex absolute top-0 ltr:right-0 rtl:left-0 pt-4 ltr:pr-4 rtl:pl-4 items-center gap-2">
+        <div class="absolute top-0 flex items-center gap-2 pt-4 ltr:right-0 ltr:pr-4 rtl:left-0 rtl:pl-4">
           <button
             type="button"
             on:click={() => print()}
-            class="print:hidden bg-white dark:bg-dark-900 rounded-md text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-500"
+            class="dark:bg-dark-900 text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:ring-primary-500 rounded-md bg-white focus:ring-2 focus:ring-offset-0 focus:outline-hidden print:hidden"
           >
             <span class="sr-only">{$_('Print')}</span>
             <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 20 20" fill="currentColor">
@@ -87,7 +87,7 @@ function print() {
           <button
             type="button"
             on:click={close}
-            class="print:hidden bg-white dark:bg-dark-900 rounded-md text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-500"
+            class="dark:bg-dark-900 text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:ring-primary-500 rounded-md bg-white focus:ring-2 focus:ring-offset-0 focus:outline-hidden print:hidden"
           >
             <span class="sr-only">{$_('Close')}</span>
             <svg
@@ -103,19 +103,19 @@ function print() {
           </button>
         </div>
       </div>
-      <div class="bg-dark-50 dark:bg-dark-800 print:dark:bg-white border-t border-dark-200 dark:border-dark-700 print:border-0">
+      <div class="bg-dark-50 dark:bg-dark-800 border-dark-200 dark:border-dark-700 border-t print:border-0 print:dark:bg-white">
         {#if $_app_settings.header_image}
           <div class="header_image">
-            <img src={URL.createObjectURL($_app_settings.header_image)} alt={$_app_settings.company} class="max-h-[151px] w-full mx-auto" />
+            <img src={URL.createObjectURL($_app_settings.header_image)} alt={$_app_settings.company} class="mx-auto max-h-[151px] w-full" />
           </div>
         {:else}
-          <div class="flex items-start justify-between gap-6 px-4 sm:px-6 py-2 border-b dark:border-dark-700">
+          <div class="dark:border-dark-700 flex items-start justify-between gap-6 border-b px-4 py-2 sm:px-6">
             <div class="logo">
               {#if $_app_settings.logo}
                 <img src={URL.createObjectURL($_app_settings.logo)} alt={$_app_settings.company} class="max-h-full" />
               {/if}
             </div>
-            <div class="flex-1 max-w-xs ltr:text-right rtl:text-left text-sm">
+            <div class="max-w-xs flex-1 text-sm ltr:text-right rtl:text-left">
               <ul>
                 <li>
                   <strong>{$_app_settings.company}</strong>
@@ -145,13 +145,13 @@ function print() {
           </div>
         {/if}
 
-        <div class="p-4 border-b-2 border-t dark:border-dark-700">
-          <div class="text-center uppercase font-extrabold">
+        <div class="dark:border-dark-700 border-t border-b-2 p-4">
+          <div class="text-center font-extrabold uppercase">
             {$_(keeping.type)}
           </div>
         </div>
 
-        <div class="flex items-center gap-6 px-4 sm:px-6 py-2 border-b dark:border-dark-700">
+        <div class="dark:border-dark-700 flex items-center gap-6 border-b px-4 py-2 sm:px-6">
           <div class="flex-1">
             <div>
               {$_('Date')}:
@@ -169,14 +169,14 @@ function print() {
             <!-- <div>{qrcode_text}</div> -->
           </div>
           <div class="">
-            <div id="qr-container" class="h-[100px] w-[100px] rounded-sm overflow-hidden bg-white">
+            <div id="qr-container" class="h-[100px] w-[100px] overflow-hidden rounded-sm bg-white">
               <img src={qrcode_text} alt="" class="mx-w-full max-h-full" />
             </div>
           </div>
         </div>
 
         {#if keeping.type == 'Return Sale' && keeping.customer}
-          <div class="w-full px-4 sm:px-6 my-4 ltr:text-left rtl:text-right">
+          <div class="my-4 w-full px-4 sm:px-6 ltr:text-left rtl:text-right">
             <span class="text-sm">{$_('From')}:</span>
             <div class="font-extrabold">{keeping.customer.name}</div>
             {#if keeping.customer.address}
@@ -190,7 +190,7 @@ function print() {
             {/if}
           </div>
         {:else if keeping.type == 'Return Purchase' && keeping.supplier}
-          <div class="w-full px-4 sm:px-6 my-4 ltr:text-left rtl:text-right">
+          <div class="my-4 w-full px-4 sm:px-6 ltr:text-left rtl:text-right">
             <span class="text-sm">{$_('To')}:</span>
             <div class="font-extrabold">{keeping.supplier.name}</div>
             {#if keeping.supplier.address}
@@ -205,26 +205,26 @@ function print() {
           </div>
         {/if}
 
-        <div class="flex flex-col px-3 sm:px-5 my-4">
+        <div class="my-4 flex flex-col px-3 sm:px-5">
           <div class="-my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
-            <div class="py-2 align-middle inline-block min-w-full sm:px-6 lg:px-8">
-              <div class="overflow-hidden border dark:border-dark-700 rounded-md">
-                <table class="min-w-full divide-y divide-dark-200 dark:divide-dark-700">
+            <div class="inline-block min-w-full py-2 align-middle sm:px-6 lg:px-8">
+              <div class="dark:border-dark-700 overflow-hidden rounded-md border">
+                <table class="divide-dark-200 dark:divide-dark-700 min-w-full divide-y">
                   <thead class="bg-dark-50 dark:bg-dark-800 print:dark:bg-white">
                     <tr>
-                      <th scope="col" class="px-4 py-2 ltr:text-left rtl:text-right text-xs font-medium uppercase tracking-wider">
+                      <th scope="col" class="px-4 py-2 text-xs font-medium tracking-wider uppercase ltr:text-left rtl:text-right">
                         {$_('Description')}
                       </th>
-                      <th scope="col" class="w-20 px-4 py-2 text-center text-xs font-medium uppercase tracking-wider">
+                      <th scope="col" class="w-20 px-4 py-2 text-center text-xs font-medium tracking-wider uppercase">
                         {$_('Price')}
                       </th>
-                      <th scope="col" class="w-20 px-4 py-2 text-center text-xs font-medium uppercase tracking-wider">
+                      <th scope="col" class="w-20 px-4 py-2 text-center text-xs font-medium tracking-wider uppercase">
                         {$_('Qty')}
                       </th>
-                      <th scope="col" class="w-24 px-4 py-2 text-center text-xs font-medium uppercase tracking-wider">
+                      <th scope="col" class="w-24 px-4 py-2 text-center text-xs font-medium tracking-wider uppercase">
                         {$_('Tax')}
                       </th>
-                      <th scope="col" class="w-24 px-4 py-2 text-center text-xs font-medium uppercase tracking-wider">
+                      <th scope="col" class="w-24 px-4 py-2 text-center text-xs font-medium tracking-wider uppercase">
                         {$_('Subtotal')}
                       </th>
                     </tr>
@@ -232,7 +232,7 @@ function print() {
                   <tbody>
                     {#each keeping.items as item}
                       <tr>
-                        <td class="border-t dark:border-dark-700 px-4 py-2">
+                        <td class="dark:border-dark-700 border-t px-4 py-2">
                           <strong>{item.name} [{item.code}]</strong>
                           {#if item.alt_name}
                             <br /> {item.alt_name}
@@ -248,45 +248,45 @@ function print() {
                             {/each}
                           {/if}
                         </td>
-                        <td class="align-top border-t dark:border-dark-700 px-4 py-2 text-right">
+                        <td class="dark:border-dark-700 border-t px-4 py-2 text-right align-top">
                           {format_number(item.price)}
                         </td>
-                        <td class="align-top border-t dark:border-dark-700 px-4 py-2 text-center">
+                        <td class="dark:border-dark-700 border-t px-4 py-2 text-center align-top">
                           {format_quantity(item.base_quantity)}
                         </td>
-                        <td class="align-top border-t dark:border-dark-700 px-4 py-2 text-right">
+                        <td class="dark:border-dark-700 border-t px-4 py-2 text-right align-top">
                           {format_number(item.tax_amount)}
                         </td>
-                        <td class="align-top border-t dark:border-dark-700 px-4 py-2 text-right">
+                        <td class="dark:border-dark-700 border-t px-4 py-2 text-right align-top">
                           {format_number(item.total)}
                         </td>
                       </tr>
                     {/each}
                   </tbody>
                   <tfoot
-                    class="stripe divide-y divide-dark-200 dark:divide-dark-700 text-dark-900 print:dark:text-black dark:text-dark-100"
+                    class="stripe divide-dark-200 dark:divide-dark-700 text-dark-900 dark:text-dark-100 divide-y print:dark:text-black"
                   >
                     <tr>
-                      <td colspan="4" class="px-4 py-2 font-medium text-dark-900 print:dark:text-black dark:text-dark-100">
+                      <td colspan="4" class="text-dark-900 dark:text-dark-100 px-4 py-2 font-medium print:dark:text-black">
                         {$_('Total')}
                       </td>
-                      <td class="px-4 py-2 font-bold text-right">
+                      <td class="px-4 py-2 text-right font-bold">
                         {format_number(keeping.total)}
                       </td>
                     </tr>
                     <tr>
-                      <td colspan="4" class="px-4 py-2 font-medium text-dark-900 print:dark:text-black dark:text-dark-100">
+                      <td colspan="4" class="text-dark-900 dark:text-dark-100 px-4 py-2 font-medium print:dark:text-black">
                         {$_('Total Tax Amount')}
                       </td>
-                      <td class="px-4 py-2 font-bold text-right">
+                      <td class="px-4 py-2 text-right font-bold">
                         {format_number(keeping.total_tax_amount)}
                       </td>
                     </tr>
                     <tr>
-                      <td colspan="4" class="px-4 py-2 font-medium text-dark-900 print:dark:text-black dark:text-dark-100">
+                      <td colspan="4" class="text-dark-900 dark:text-dark-100 px-4 py-2 font-medium print:dark:text-black">
                         {$_('Grand Total')}
                       </td>
-                      <td class="px-4 py-2 font-bold text-right">
+                      <td class="px-4 py-2 text-right font-bold">
                         {format_number(keeping.grand_total)}
                       </td>
                     </tr>
@@ -306,40 +306,40 @@ function print() {
         </div>
 
         {#if keeping.total_tax_amount}
-          <div class="flex flex-col px-3 sm:px-5 my-4">
+          <div class="my-4 flex flex-col px-3 sm:px-5">
             <div class="-my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
-              <div class="py-2 align-middle inline-block min-w-full sm:px-6 lg:px-8">
-                <div class="overflow-hidden border dark:border-dark-700 rounded-md">
-                  <table class="min-w-full divide-y divide-dark-200 dark:divide-dark-700">
-                    <thead class="bg-dark-50 dark:bg-dark-800 print:dark:bg-white divide-y divide-dark-200 dark:divide-dark-700">
+              <div class="inline-block min-w-full py-2 align-middle sm:px-6 lg:px-8">
+                <div class="dark:border-dark-700 overflow-hidden rounded-md border">
+                  <table class="divide-dark-200 dark:divide-dark-700 min-w-full divide-y">
+                    <thead class="bg-dark-50 dark:bg-dark-800 divide-dark-200 dark:divide-dark-700 divide-y print:dark:bg-white">
                       <tr>
                         <th
                           scope="col"
                           colspan="5"
-                          class="px-4 py-2 ltr:text-left rtl:text-right text-xs font-medium uppercase tracking-wider"
+                          class="px-4 py-2 text-xs font-medium tracking-wider uppercase ltr:text-left rtl:text-right"
                         >
                           {$_('Tax Summary')}
                         </th>
                       </tr>
                       <tr>
-                        <th scope="col" class="px-4 py-2 ltr:text-left rtl:text-right text-xs font-medium uppercase tracking-wider">
+                        <th scope="col" class="px-4 py-2 text-xs font-medium tracking-wider uppercase ltr:text-left rtl:text-right">
                           {$_('Name')}
                         </th>
-                        <th scope="col" class="px-4 py-2 text-center text-xs font-medium uppercase tracking-wider">
+                        <th scope="col" class="px-4 py-2 text-center text-xs font-medium tracking-wider uppercase">
                           {$_('Code')}
                         </th>
-                        <th scope="col" class="px-4 py-2 text-center text-xs font-medium uppercase tracking-wider">
+                        <th scope="col" class="px-4 py-2 text-center text-xs font-medium tracking-wider uppercase">
                           {$_('Qty/Weight')}
                         </th>
-                        <th scope="col" class="px-4 py-2 text-center text-xs font-medium uppercase tracking-wider">
+                        <th scope="col" class="px-4 py-2 text-center text-xs font-medium tracking-wider uppercase">
                           {$_('Tax Excl. amount')}
                         </th>
-                        <th scope="col" class="px-4 py-2 text-center text-xs font-medium uppercase tracking-wider">
+                        <th scope="col" class="px-4 py-2 text-center text-xs font-medium tracking-wider uppercase">
                           {$_('Tax Amount')}
                         </th>
                       </tr>
                     </thead>
-                    <tbody class="divide-y divide-dark-200 dark:divide-dark-700">
+                    <tbody class="divide-dark-200 dark:divide-dark-700 divide-y">
                       {#each summary as st}
                         <tr>
                           <td class="px-4 py-2"> {st.name} </td>
@@ -358,12 +358,12 @@ function print() {
                         </tr>
                       {/each}
                     </tbody>
-                    <tfoot class="divide-y divide-dark-200 dark:divide-dark-700 text-dark-900 print:dark:text-black dark:text-dark-100">
+                    <tfoot class="divide-dark-200 dark:divide-dark-700 text-dark-900 dark:text-dark-100 divide-y print:dark:text-black">
                       <tr class="bg-dark-50 dark:bg-dark-800 print:dark:bg-white">
-                        <td colspan="4" class="px-4 py-2 ltr:text-right rtl:text-left font-medium">
+                        <td colspan="4" class="px-4 py-2 font-medium ltr:text-right rtl:text-left">
                           {$_('Total Tax Amount')}
                         </td>
-                        <td class="px-4 py-2 font-bold text-right">
+                        <td class="px-4 py-2 text-right font-bold">
                           {format_number(keeping.total_tax_amount)}
                         </td>
                       </tr>
@@ -376,13 +376,13 @@ function print() {
         {/if}
 
         {#if keeping.note}
-          <div class="w-full px-4 sm:px-6 my-4 ltr:text-left rtl:text-right">
+          <div class="my-4 w-full px-4 sm:px-6 ltr:text-left rtl:text-right">
             <span class="text-sm">{$_('Note')}:</span>
             <div>{keeping.note}</div>
           </div>
         {/if}
 
-        <div class="w-full px-4 sm:px-6 py-4 text-sm text-center">
+        <div class="w-full px-4 py-4 text-center text-sm sm:px-6">
           {$_('This is a computer-generated document. No signature is required.')}
         </div>
       </div>

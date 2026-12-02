@@ -1,6 +1,6 @@
 import { ulid } from 'ulid';
+import { _app_settings, get } from './AppData';
 import { _db, _rdb } from './Setup';
-import { get, _app_settings } from './AppData';
 
 let previous_page = null;
 let next_page_start_key = null;

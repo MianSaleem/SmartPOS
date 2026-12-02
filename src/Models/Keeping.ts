@@ -1,18 +1,17 @@
-import dayjs from 'dayjs';
-import { KeepingItem } from './KeepingItem';
 import {
+  ArrayMaxSize,
+  ArrayMinSize,
+  ArrayNotEmpty,
+  IsBoolean,
   IsDateString,
-  Length,
-  IsString,
-  IsOptional,
+  IsIn,
   IsNotEmpty,
   IsNumber,
-  IsIn,
-  ArrayNotEmpty,
-  ArrayMinSize,
-  ArrayMaxSize,
-  IsBoolean,
+  IsOptional,
+  Length,
 } from 'class-validator';
+import dayjs from 'dayjs';
+import { KeepingItem } from './KeepingItem';
 
 export class Keeping {
   id?: string;

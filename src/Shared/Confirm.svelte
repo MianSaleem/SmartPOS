@@ -65,29 +65,29 @@ const handle_keydown = e => {
 <svelte:window on:keydown={handle_keydown} />
 
 {#if showDialog}
-  <div class="fixed z-40 inset-0 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
-    <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+  <div class="fixed inset-0 z-40 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+    <div class="flex min-h-screen items-end justify-center px-4 pt-4 pb-20 text-center sm:block sm:p-0">
       <!-- Backdrop: mouse-only dismissal; keyboard users close with Escape (handle_keydown) -->
       <div
         role="presentation"
         on:click={close}
         transition:fade|global={{ duration: 200 }}
-        class="fixed inset-0 bg-dark-500/50 backdrop-blur-sm transition-opacity"
+        class="bg-dark-500/50 fixed inset-0 backdrop-blur-sm transition-opacity"
       ></div>
 
-      <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+      <span class="hidden sm:inline-block sm:h-screen sm:align-middle" aria-hidden="true">&#8203;</span>
 
       <div
         in:zoom|global={{ duration: 500 }}
         out:fade|global={{ duration: 200 }}
-        class="inline-block align-bottom bg-white dark:bg-dark-900 rounded-lg px-4 pt-5 pb-4 text-left overflow-hidden shadow-xl relative z-10 transition-all sm:my-8 sm:align-middle max-w-sm sm:w-full sm:p-6 ltr:text-left rtl:text-right"
+        class="dark:bg-dark-900 relative z-10 inline-block max-w-sm overflow-hidden rounded-lg bg-white px-4 pt-5 pb-4 text-left align-bottom shadow-xl transition-all sm:my-8 sm:w-full sm:p-6 sm:align-middle ltr:text-left rtl:text-right"
       >
         {#if closeable}
-          <div class="hidden sm:block absolute top-0 right-0 pt-4 ltr:pr-4 rtl:pl-4">
+          <div class="absolute top-0 right-0 hidden pt-4 sm:block ltr:pr-4 rtl:pl-4">
             <button
               type="button"
               on:click={close}
-              class="bg-white dark:bg-dark-900 rounded-md text-dark-400 hover:text-dark-500 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-500"
+              class="dark:bg-dark-900 text-dark-400 hover:text-dark-500 focus:ring-primary-500 rounded-md bg-white focus:ring-2 focus:ring-offset-0 focus:outline-hidden"
             >
               <span class="sr-only">
                 {$_('Close')}
@@ -107,9 +107,9 @@ const handle_keydown = e => {
         {/if}
 
         <div class="flex items-start">
-          <div class="shrink-0 flex items-center justify-center rounded-full bg-error-100 dark:bg-error-600 mx-0 h-10 w-10">
+          <div class="bg-error-100 dark:bg-error-600 mx-0 flex h-10 w-10 shrink-0 items-center justify-center rounded-full">
             <svg
-              class="h-6 w-6 text-error-600 dark:text-error-200"
+              class="text-error-600 dark:text-error-200 h-6 w-6"
               xmlns="http://www.w3.org/2000/svg"
               fill="none"
               viewBox="0 0 24 24"
@@ -125,13 +125,13 @@ const handle_keydown = e => {
             </svg>
           </div>
           <div class="mt-0 ltr:ml-4 rtl:mr-4">
-            <h3 class="text-lg leading-6 font-medium text-dark-900 dark:text-dark-100" id="modal-title">
+            <h3 class="text-dark-900 dark:text-dark-100 text-lg leading-6 font-medium" id="modal-title">
               <slot name="title">
                 {$_('Are you sure you want to perform this action?')}
               </slot>
             </h3>
             <div class="mt-2">
-              <p class="text-sm text-dark-500 dark:text-dark-400 dark:text-dark-400">
+              <p class="text-dark-500 dark:text-dark-400 dark:text-dark-400 text-sm">
                 <slot name="description">
                   {$_('This action can not be undone!')}
                 </slot>

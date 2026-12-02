@@ -67,13 +67,13 @@ function suggestionClicked(result) {
 
   <div class="relative">
     <div
-      class="relative flex items-center focus-within:ring-2 focus-within:ring-primary-300 focus-within:border-primary-300 w-full sm:text-sm border border-dark-200 dark:border-dark-700 rounded-md text-dark-800 dark:text-dark-100 bg-white dark:bg-dark-700"
+      class="focus-within:ring-primary-300 focus-within:border-primary-300 border-dark-200 dark:border-dark-700 text-dark-800 dark:text-dark-100 dark:bg-dark-700 relative flex w-full items-center rounded-md border bg-white focus-within:ring-2 sm:text-sm"
     >
       {#if loading}
         <Loading imageOnly size="w-5 h-5 absolute top-2 right-2" />
       {/if}
 
-      <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-dark-400 dark:text-dark-500">
+      <div class="text-dark-400 dark:text-dark-500 pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
         <slot name="prefix">
           <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
             <path
@@ -95,7 +95,7 @@ function suggestionClicked(result) {
         on:input={getResults}
         on:blur={e => hide(e, true)}
         placeholder={placeholder || label}
-        class="block w-full rounded-md bg-transparent dark:bg-transparent border-0 py-1.5 pl-10 text-dark-700 dark:text-dark-100 placeholder:text-dark-400 dark:placeholder:text-dark-500 focus:ring-0 focus:outline-hidden focus:border-0 sm:text-sm sm:leading-6"
+        class="text-dark-700 dark:text-dark-100 placeholder:text-dark-400 dark:placeholder:text-dark-500 block w-full rounded-md border-0 bg-transparent py-1.5 pl-10 focus:border-0 focus:ring-0 focus:outline-hidden sm:text-sm sm:leading-6 dark:bg-transparent"
       />
     </div>
 
@@ -134,9 +134,9 @@ function suggestionClicked(result) {
       class="flex-1 grow placeholder-dark-400 dark:placeholder-dark-500 bg-transparent dark:bg-transparent border-0 outline-hidden focus:outline-hidden focus:border-0 focus:ring-0" /> -->
 
     {#if open && results && results.length}
-      <div out:fly|global={{ duration: 100, y: 25 }} class="absolute w-full rounded-md z-20 mt-2 top-full">
+      <div out:fly|global={{ duration: 100, y: 25 }} class="absolute top-full z-20 mt-2 w-full rounded-md">
         <ul
-          class="max-h-56 rounded-md bg-white dark:bg-dark-700 border dark:border-dark-700 text-base overflow-auto focus:outline-hidden sm:text-sm"
+          class="dark:bg-dark-700 dark:border-dark-700 max-h-56 overflow-auto rounded-md border bg-white text-base focus:outline-hidden sm:text-sm"
         >
           {#each results as result, index}
             <li>
@@ -144,9 +144,9 @@ function suggestionClicked(result) {
                 type="button"
                 id={id + '-' + index}
                 on:click={() => suggestionClicked(result)}
-                class="w-full text-left flex items-center select-none relative py-2 focus:outline-hidden focus:ring-0 focus:rounded-none text-dark-900 dark:text-dark-100 hover:bg-dark-100 hover:text-dark-700 dark:hover:bg-dark-800 dark:hover:text-dark-100"
+                class="text-dark-900 dark:text-dark-100 hover:bg-dark-100 hover:text-dark-700 dark:hover:bg-dark-800 dark:hover:text-dark-100 relative flex w-full items-center py-2 text-left select-none focus:rounded-none focus:ring-0 focus:outline-hidden"
               >
-                <span class="ml-3 block font-normal truncate">
+                <span class="ml-3 block truncate font-normal">
                   {result[labelKey] || result}
                 </span>
               </button>
@@ -155,13 +155,13 @@ function suggestionClicked(result) {
         </ul>
       </div>
     {:else if !hideEmptyState && !results.length}
-      <div out:fly|global={{ duration: 100, y: 25 }} class="absolute w-full rounded-md z-20 mt-2 top-full">
+      <div out:fly|global={{ duration: 100, y: 25 }} class="absolute top-full z-20 mt-2 w-full rounded-md">
         <ul
-          class="max-h-56 rounded-md bg-white dark:bg-dark-700 border dark:border-dark-700 text-base overflow-auto focus:outline-hidden sm:text-sm"
+          class="dark:bg-dark-700 dark:border-dark-700 max-h-56 overflow-auto rounded-md border bg-white text-base focus:outline-hidden sm:text-sm"
         >
-          <li class="bg-blue-600 text-white cursor-default select-none relative py-2">
+          <li class="relative cursor-default bg-blue-600 py-2 text-white select-none">
             <div class="flex items-center">
-              <span class="ml-3 block font-normal truncate">
+              <span class="ml-3 block truncate font-normal">
                 {#if loading}
                   {$_('Searching for results')}...
                 {:else}

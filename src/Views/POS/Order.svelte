@@ -503,16 +503,16 @@ async function handleSubmit() {
 </script>
 
 <!-- <svelte:window on:keydown="{handleKeydown}" /> -->
-<div class="w-full h-page">
+<div class="h-page w-full">
   <!-- {#if loading}
     <Loading height="h-96" /> -->
   {#if !loading && sale}
     <form on:submit|preventDefault={handleSubmit} autocomplete="off">
-      <div class="relative z-20 bg-dark-100 dark:bg-dark-900">
-        <div class="p-2 flex rounded-md">
-          <div class="relative z-20 flex items-stretch grow focus-within:z-10">
-            <div class="absolute inset-y-0 ltr:left-0 rtl:right-0 ltr:pl-2 rtl:pr-2 flex items-center pointer-events-none">
-              <svg class="h-5 w-5 text-dark-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+      <div class="bg-dark-100 dark:bg-dark-900 relative z-20">
+        <div class="flex rounded-md p-2">
+          <div class="relative z-20 flex grow items-stretch focus-within:z-10">
+            <div class="pointer-events-none absolute inset-y-0 flex items-center ltr:left-0 ltr:pl-2 rtl:right-0 rtl:pr-2">
+              <svg class="text-dark-400 h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
                 <path
                   d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v3h8v-3zM6 8a2 2 0 11-4 0 2 2 0 014 0zM16 18v-3a5.972 5.972 0 00-.75-2.906A3.005 3.005 0 0119 15v3h-3zM4.75 12.094A5.973 5.973 0 004 15v3H1v-3a3 3 0 013.75-2.906z"
                 ></path>
@@ -529,13 +529,14 @@ async function handleSubmit() {
               placeholder={$_('Select Customer')}
             />
           </div>
-          <button aria-label="{$_('Customer Details')}"
+          <button
+            aria-label={$_('Customer Details')}
             type="button"
             on:click={showCustomerDetails}
-            class="-ml-px relative inline-flex justify-center p-2 border dark:border-dark-700 text-sm text-white dark:bg-dark-900 hover:bg-dark-200 dark:hover:bg-dark-800 focus:outline-hidden focus:z-30 focus:ring-2 focus:ring-offset-0 focus:ring-primary-300 dark:disabled:bg-dark-900/50 disabled:text-white/50"
+            class="dark:border-dark-700 dark:bg-dark-900 hover:bg-dark-200 dark:hover:bg-dark-800 focus:ring-primary-300 dark:disabled:bg-dark-900/50 relative -ml-px inline-flex justify-center border p-2 text-sm text-white focus:z-30 focus:ring-2 focus:ring-offset-0 focus:outline-hidden disabled:text-white/50"
           >
             <svg
-              class="h-5 w-5 text-dark-500 dark:text-dark-400"
+              class="text-dark-500 dark:text-dark-400 h-5 w-5"
               xmlns="http://www.w3.org/2000/svg"
               viewBox="0 0 20 20"
               fill="currentColor"
@@ -548,14 +549,15 @@ async function handleSubmit() {
               ></path>
             </svg>
           </button>
-          <button aria-label="{$_('Add Customer')}"
+          <button
+            aria-label={$_('Add Customer')}
             type="button"
             on:click={() => (addCustomer = true)}
-            class="-ml-px relative inline-flex justify-center p-2 border dark:border-dark-700 text-sm text-white dark:bg-dark-900 hover:bg-dark-200 dark:hover:bg-dark-800 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-300 dark:disabled:bg-dark-900/50 disabled:text-white/50 ltr:rounded-r-md rtl:rounded-l-md"
+            class="dark:border-dark-700 dark:bg-dark-900 hover:bg-dark-200 dark:hover:bg-dark-800 focus:ring-primary-300 dark:disabled:bg-dark-900/50 relative -ml-px inline-flex justify-center border p-2 text-sm text-white focus:ring-2 focus:ring-offset-0 focus:outline-hidden disabled:text-white/50 ltr:rounded-r-md rtl:rounded-l-md"
           >
             <svg
               xmlns="http://www.w3.org/2000/svg"
-              class="h-5 w-5 text-dark-500 dark:text-dark-400"
+              class="text-dark-500 dark:text-dark-400 h-5 w-5"
               viewBox="0 0 20 20"
               fill="currentColor"
             >
@@ -568,7 +570,7 @@ async function handleSubmit() {
           </button>
         </div>
       </div>
-      <div bind:this={itemDiv} class="pos-items overflow-y-auto bg-white dark:bg-dark-800">
+      <div bind:this={itemDiv} class="pos-items dark:bg-dark-800 overflow-y-auto bg-white">
         <!-- {#if sale.items && sale.items.length} -->
         <!-- <table class="min-w-full divide-y divide-dark-200">
               <thead class="bg-dark-50 sticky top-0">
@@ -583,49 +585,49 @@ async function handleSubmit() {
                 </tr>
               </thead>
               <tbody> -->
-        <div class="relative w-full border-t border-b dark:border-dark-700">
+        <div class="dark:border-dark-700 relative w-full border-t border-b">
           <div
-            class="sticky z-10 top-0 p-2 border-t border-b dark:border-dark-700 bg-dark-100 dark:bg-dark-700 w-full flex items-stretch gap-x-2"
+            class="dark:border-dark-700 bg-dark-100 dark:bg-dark-700 sticky top-0 z-10 flex w-full items-stretch gap-x-2 border-t border-b p-2"
           >
-            <div class="w-full flex items-center">{$_('Description')}</div>
-            <div class="flex-none w-16 flex items-center justify-center">
+            <div class="flex w-full items-center">{$_('Description')}</div>
+            <div class="flex w-16 flex-none items-center justify-center">
               {$_('Price')}
             </div>
-            <div class="flex-none w-20 flex items-center justify-center">
+            <div class="flex w-20 flex-none items-center justify-center">
               {$_('Qty')}
             </div>
-            <div class="flex-none w-16 flex items-center justify-center">{$_('Subtotal')}</div>
+            <div class="flex w-16 flex-none items-center justify-center">{$_('Subtotal')}</div>
           </div>
 
-          <div class="w-full divide-y divide-dark-200 dark:divide-dark-700">
+          <div class="divide-dark-200 dark:divide-dark-700 w-full divide-y">
             {#if sale.items && sale.items.length}
               {#each sale.items as item, i}
-                <div transition:fly|global={{ duration: 200, y: -25 }} class="p-2 w-full flex items-stretch gap-x-2">
-                  <div class="w-full flex justify-start items-center ltr:pl-px rtl:pr-px">
+                <div transition:fly|global={{ duration: 200, y: -25 }} class="flex w-full items-stretch gap-x-2 p-2">
+                  <div class="flex w-full items-center justify-start ltr:pl-px rtl:pr-px">
                     <button
                       type="button"
                       on:click={() => showItemModal(item)}
-                      class="transition-all text-sm justify-start text-start font-bold hover:-m-1 rounded-md hover:p-1 hover:bg-dark-100 dark:hover:bg-dark-900 focus:outline-hidden focus:border-transparent focus:ring-0"
+                      class="hover:bg-dark-100 dark:hover:bg-dark-900 justify-start rounded-md text-start text-sm font-bold transition-all hover:-m-1 hover:p-1 focus:border-transparent focus:ring-0 focus:outline-hidden"
                     >
                       {item.code}
                       <div class="text-xs font-light">{item.name}</div>
                     </button>
                   </div>
-                  <div class="flex-none w-16 h-8 flex items-center justify-end ltr:text-right rtl:text-left">
+                  <div class="flex h-8 w-16 flex-none items-center justify-end ltr:text-right rtl:text-left">
                     {format_number(item.unit_price)}
                     <!-- <input type="number" class="input" bind:value="{item.price}" /> -->
                   </div>
-                  <div class="flex-none w-20 h-8 border dark:border-dark-700 rounded-md">
+                  <div class="dark:border-dark-700 h-8 w-20 flex-none rounded-md border">
                     <InputNumber padding="py-1" bind:value={item.quantity} width="w-20" />
                   </div>
-                  <div class="flex-none w-16 h-8 flex items-center justify-end ltr:text-right rtl:text-left">
+                  <div class="flex h-8 w-16 flex-none items-center justify-end ltr:text-right rtl:text-left">
                     {format_number(item.total)}
                   </div>
                 </div>
               {/each}
             {:else}
               <h1
-                class="w-full bg-white dark:bg-dark-800 text-center px-4 py-8 -mb-px text-lg font-extralight text-dark-500 dark:text-dark-400"
+                class="dark:bg-dark-800 text-dark-500 dark:text-dark-400 -mb-px w-full bg-white px-4 py-8 text-center text-lg font-extralight"
               >
                 {$_('Order is empty!')}<br />
                 {$_('Please add at least one item.')}
@@ -639,12 +641,12 @@ async function handleSubmit() {
           <h1 class="w-full text-center p-4 text-lg font-extralight text-dark-500 dark:text-dark-400">{$_('No Item added yet')}</h1>
         {/if} -->
       </div>
-      <div class="w-full flex flex-col">
-        <div class="relative w-full px-2 py-2 flex items-center justify-between bg-dark-100 dark:bg-dark-900 border-t dark:border-dark-700">
+      <div class="flex w-full flex-col">
+        <div class="bg-dark-100 dark:bg-dark-900 dark:border-dark-700 relative flex w-full items-center justify-between border-t px-2 py-2">
           <span class="flex items-center">
             <span>{$_('Total')}</span>
             <Dropdown>
-              <button aria-label="{$_('Details')}" slot="button" type="button" class="ltr:ml-1 rtl:mr-1 rounded-full">
+              <button aria-label={$_('Details')} slot="button" type="button" class="rounded-full ltr:ml-1 rtl:mr-1">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   class="h-5 w-5"
@@ -657,9 +659,9 @@ async function handleSubmit() {
                 </svg>
               </button>
 
-              <div class="w-56 bg-dark-100 dark:bg-dark-700 rounded-md">
-                <dl class="divide-y dark:divide-dark-600">
-                  <div class="px-4 py-2 flex items-center justify-between gap-2">
+              <div class="bg-dark-100 dark:bg-dark-700 w-56 rounded-md">
+                <dl class="dark:divide-dark-600 divide-y">
+                  <div class="flex items-center justify-between gap-2 px-4 py-2">
                     <div>{$_('Discount')}</div>
                     <div class="font-semibold">
                       <!-- {#if sale.order_discount_amount && sale.product_discount_amount != sale.total_discount_amount}
@@ -672,7 +674,7 @@ async function handleSubmit() {
                     </div>
                   </div>
 
-                  <div class="px-4 py-2 flex items-center justify-between gap-2">
+                  <div class="flex items-center justify-between gap-2 px-4 py-2">
                     <div>{$_('Tax')}</div>
                     <div class="font-semibold">
                       <!-- {#if sale.order_tax_amount && sale.product_tax_amount != sale.total_tax_amount}
@@ -685,7 +687,7 @@ async function handleSubmit() {
                     </div>
                   </div>
 
-                  <div class="px-4 py-2 flex items-center justify-between gap-2">
+                  <div class="flex items-center justify-between gap-2 px-4 py-2">
                     <div>{$_('Total')}</div>
                     <div class="font-semibold">
                       {#if format_number(sale.total) != format_number(sale.grand_total)}
@@ -700,13 +702,14 @@ async function handleSubmit() {
           </span>
           <span class="ltr:text-right rtl:text-left">{format_number(sale.grand_total)}</span>
         </div>
-        <div class="w-full flex items-stretch justify-stretch">
+        <div class="flex w-full items-stretch justify-stretch">
           {#if $_last_sale}
             <Tooltip title={$_('Receipt')} parentWidth="w-14" tipClasses="w-20">
-              <button aria-label="{$_('Receipt')}"
+              <button
+                aria-label={$_('Receipt')}
                 type="button"
                 on:click={() => printNow('Receipt')}
-                class="w-full flex justify-center p-3 border border-transparent text-sm text-white bg-teal-600 hover:bg-teal-700 ring-inset focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-error-300 disabled:bg-teal-600/50 disabled:text-white/50"
+                class="focus:ring-error-300 flex w-full justify-center border border-transparent bg-teal-600 p-3 text-sm text-white ring-inset hover:bg-teal-700 focus:ring-2 focus:ring-offset-0 focus:outline-hidden disabled:bg-teal-600/50 disabled:text-white/50"
               >
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                   <path
@@ -720,10 +723,11 @@ async function handleSubmit() {
           {/if}
           <Tooltip title={$_('Delete')} parentWidth="w-16" tipClasses="w-16">
             <Confirm confirmText="Yes, delete" cancelText="No" let:confirm={confirmThis}>
-              <button aria-label="{$_('Delete')}"
+              <button
+                aria-label={$_('Delete')}
                 type="button"
                 on:click={() => confirmThis(deleteOrder)}
-                class="w-full flex justify-center p-3 border border-transparent text-sm text-white bg-error-600 hover:bg-error-700 ring-inset focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-error-300 disabled:bg-error-600/50 disabled:text-white/50"
+                class="bg-error-600 hover:bg-error-700 focus:ring-error-300 disabled:bg-error-600/50 flex w-full justify-center border border-transparent p-3 text-sm text-white ring-inset focus:ring-2 focus:ring-offset-0 focus:outline-hidden disabled:text-white/50"
               >
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                   <path
@@ -738,10 +742,11 @@ async function handleSubmit() {
             </Confirm>
           </Tooltip>
           <Tooltip title={$_('Print Order')} parentWidth="w-16" tipClasses="w-24">
-            <button aria-label="{$_('Print Order')}"
+            <button
+              aria-label={$_('Print Order')}
               type="button"
               on:click={() => printNow('Order')}
-              class="w-full flex justify-center p-3 border border-transparent text-sm text-white bg-sky-600 hover:bg-sky-700 ring-inset focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-error-300 disabled:bg-sky-600/50 disabled:text-white/50"
+              class="focus:ring-error-300 flex w-full justify-center border border-transparent bg-sky-600 p-3 text-sm text-white ring-inset hover:bg-sky-700 focus:ring-2 focus:ring-offset-0 focus:outline-hidden disabled:bg-sky-600/50 disabled:text-white/50"
             >
               <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                 <path
@@ -753,10 +758,11 @@ async function handleSubmit() {
             </button>
           </Tooltip>
           <Tooltip title={$_('Print Bill')} parentWidth="w-16" tipClasses="w-20">
-            <button aria-label="{$_('Print Bill')}"
+            <button
+              aria-label={$_('Print Bill')}
               type="button"
               on:click={() => printNow('Bill')}
-              class="w-full flex justify-center p-3 border border-transparent text-sm text-white bg-primary-600 hover:bg-primary-700 ring-inset focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-error-300 disabled:bg-primary-600/50 disabled:text-white/50"
+              class="bg-primary-600 hover:bg-primary-700 focus:ring-error-300 disabled:bg-primary-600/50 flex w-full justify-center border border-transparent p-3 text-sm text-white ring-inset focus:ring-2 focus:ring-offset-0 focus:outline-hidden disabled:text-white/50"
             >
               <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                 <path
@@ -771,7 +777,7 @@ async function handleSubmit() {
             <button
               type="button"
               on:click={() => showPaymentModal()}
-              class="w-full h-full justify-self-stretch self-stretch py-3 px-4 border border-transparent text-sm text-white bg-green-600 hover:bg-green-700 ring-inset focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-300 disabled:bg-green-600/50 disabled:text-white/50 items-center"
+              class="focus:ring-primary-300 h-full w-full items-center self-stretch justify-self-stretch border border-transparent bg-green-600 px-4 py-3 text-sm text-white ring-inset hover:bg-green-700 focus:ring-2 focus:ring-offset-0 focus:outline-hidden disabled:bg-green-600/50 disabled:text-white/50"
             >
               {$_('Payment')}
             </button>
@@ -835,8 +841,8 @@ async function handleSubmit() {
       </div>
     </form>
   {:else}
-    <div class="w-full h-page flex flex-col items-center justify-center">
-      <h1 class="text-xl font-extralight text-dark-500 dark:text-dark-400">{$_('Empty Order')}</h1>
+    <div class="h-page flex w-full flex-col items-center justify-center">
+      <h1 class="text-dark-500 dark:text-dark-400 text-xl font-extralight">{$_('Empty Order')}</h1>
       <button type="button" class="btn-default mt-6">{$_('Add Order')}</button>
     </div>
   {/if}
@@ -844,16 +850,16 @@ async function handleSubmit() {
 
 {#if paymentModal}
   <Modal on:close={() => (paymentModal = false)} closeable={false} backdrop={false} maxWidth="max-w-md">
-    <div class="print:hidden flex items-start justify-between -mx-6 -mt-6 mb-4 p-4 sm:px-6 border-b dark:border-dark-700">
+    <div class="dark:border-dark-700 -mx-6 -mt-6 mb-4 flex items-start justify-between border-b p-4 sm:px-6 print:hidden">
       <div>
         <h3 class="text-lg leading-6 font-medium">{$_('Finalize Sale')}</h3>
-        <p class="mt-1 max-w-2xl text-sm text-dark-500 dark:text-dark-400">{$_('Please fill the payment to finalize sale.')}</p>
+        <p class="text-dark-500 dark:text-dark-400 mt-1 max-w-2xl text-sm">{$_('Please fill the payment to finalize sale.')}</p>
       </div>
 
       <button
         type="button"
         on:click={() => (paymentModal = false)}
-        class="print:hidden bg-white dark:bg-dark-900 rounded-md text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-500"
+        class="dark:bg-dark-900 text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:ring-primary-500 rounded-md bg-white focus:ring-2 focus:ring-offset-0 focus:outline-hidden print:hidden"
       >
         <span class="sr-only">{$_('Close')}</span>
         <svg class="h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
@@ -861,36 +867,36 @@ async function handleSubmit() {
         </svg>
       </button>
     </div>
-    <div class="flex-1 flex flex-col ltr:text-left rtl:text-right">
+    <div class="flex flex-1 flex-col ltr:text-left rtl:text-right">
       <div class="flex flex-auto flex-col justify-between">
         <dl class="grid grid-cols-1 gap-x-6 gap-y-3">
           <dt class="col-end-1 font-semibold">{$_('Grand Total')}</dt>
-          <dd class="ltr:text-right rtl:text-left font-bold">{format_number(sale.grand_total)}</dd>
+          <dd class="font-bold ltr:text-right rtl:text-left">{format_number(sale.grand_total)}</dd>
           <dt class="col-end-1 font-semibold">{$_('Rounding')}</dt>
-          <dd class="ltr:text-right rtl:text-left font-bold">{format_number(sale.rounding)}</dd>
-          <dt class="col-end-1 font-bold text-xl">{$_('Payable')}</dt>
-          <dd class="ltr:text-right rtl:text-left font-extrabold text-xl">
+          <dd class="font-bold ltr:text-right rtl:text-left">{format_number(sale.rounding)}</dd>
+          <dt class="col-end-1 text-xl font-bold">{$_('Payable')}</dt>
+          <dd class="text-xl font-extrabold ltr:text-right rtl:text-left">
             {format_number(sale.grand_total + sale.rounding)}
           </dd>
           <dt class="col-end-1 font-semibold">{$_('Paying')}</dt>
-          <dd class="ltr:text-right rtl:text-left font-bold">{format_number(payment.paying)}</dd>
+          <dd class="font-bold ltr:text-right rtl:text-left">{format_number(payment.paying)}</dd>
           <dt class="col-end-1 font-semibold">{$_('Change')}</dt>
-          <dd class="ltr:text-right rtl:text-left font-bold">{format_number(payment.paying - sale.grand_total - sale.rounding)}</dd>
+          <dd class="font-bold ltr:text-right rtl:text-left">{format_number(payment.paying - sale.grand_total - sale.rounding)}</dd>
         </dl>
       </div>
 
-      <span class="mt-6 relative z-0 flex w-full justify-center shadow-xs rounded-md">
+      <span class="relative z-0 mt-6 flex w-full justify-center rounded-md shadow-xs">
         {#each noteOptions as opt, i}
           <button
             type="button"
             on:click={() => updateCash(opt, i)}
             class="{i
               ? '-mx-px'
-              : 'ltr:rounded-l-md rtl:rounded-r-md'} relative inline-flex items-center px-6 py-3 border border-dark-300 dark:border-dark-700 bg-white dark:bg-dark-800 font-medium text-dark-700 dark:text-dark-200 hover:bg-dark-50 dark:hover:bg-dark-700 ring-inset focus:z-10 focus:mx-0 focus:outline-hidden focus:ring-1 focus:ring-primary-500 focus:border-primary-500 dark:focus:border-primary-500"
+              : 'ltr:rounded-l-md rtl:rounded-r-md'} border-dark-300 dark:border-dark-700 dark:bg-dark-800 text-dark-700 dark:text-dark-200 hover:bg-dark-50 dark:hover:bg-dark-700 focus:ring-primary-500 focus:border-primary-500 dark:focus:border-primary-500 relative inline-flex items-center border bg-white px-6 py-3 font-medium ring-inset focus:z-10 focus:mx-0 focus:ring-1 focus:outline-hidden"
           >
             {#if noteCounts[i]}
               <span
-                class="absolute top-0 ltr:right-0 rtl:left-0 text-xs py-px px-1 ltr:rounded-bl rtl:rounded-br bg-dark-200 dark:bg-dark-700"
+                class="bg-dark-200 dark:bg-dark-700 absolute top-0 px-1 py-px text-xs ltr:right-0 ltr:rounded-bl rtl:left-0 rtl:rounded-br"
               >
                 {noteCounts[i]}
               </span>
@@ -898,10 +904,11 @@ async function handleSubmit() {
             {opt}
           </button>
         {/each}
-        <button aria-label="{$_('Clear Notes')}"
+        <button
+          aria-label={$_('Clear Notes')}
           type="button"
           on:click={() => clearNotes()}
-          class="relative inline-flex items-center px-5 py-3 border border-transparent bg-error-500 font-medium text-white hover:bg-error-600 ring-inset focus:z-10 focus:outline-hidden focus:ring-1 focus:ring-primary-500 focus:border-primary-500 dark:focus:border-primary-500 ltr:rounded-r-md rtl:rounded-l-md"
+          class="bg-error-500 hover:bg-error-600 focus:ring-primary-500 focus:border-primary-500 dark:focus:border-primary-500 relative inline-flex items-center border border-transparent px-5 py-3 font-medium text-white ring-inset focus:z-10 focus:ring-1 focus:outline-hidden ltr:rounded-r-md rtl:rounded-l-md"
         >
           <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
             <path
@@ -913,7 +920,7 @@ async function handleSubmit() {
         </button>
       </span>
 
-      <div class="mt-6 grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-6">
+      <div class="mt-6 grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-6">
         <div class="sm:col-span-3">
           <label for="amount" class="label"> {$_('Amount')} </label>
           <div class="mt-1">
@@ -958,13 +965,13 @@ async function handleSubmit() {
         </div>
       </div>
 
-      <div class="-mx-6 -mb-6 mt-6">
-        <div class="-mt-px flex divide-x divide-dark-200 dark:divide-dark-700">
-          <div class="w-0 flex-1 flex">
+      <div class="-mx-6 mt-6 -mb-6">
+        <div class="divide-dark-200 dark:divide-dark-700 -mt-px flex divide-x">
+          <div class="flex w-0 flex-1">
             <button
               type="button"
               on:click={() => (paymentModal = false)}
-              class="relative ltr:-mr-px rtl:-ml-px w-0 flex-1 inline-flex items-center justify-center py-4 text-sm font-medium border border-transparent ltr:rounded-bl-lg rtl:rounded-br-lg hover:text-dark-500 dark:hover:text-dark-400 bg-dark-100 dark:bg-dark-800 ring-inset focus:outline-hidden"
+              class="hover:text-dark-500 dark:hover:text-dark-400 bg-dark-100 dark:bg-dark-800 relative inline-flex w-0 flex-1 items-center justify-center border border-transparent py-4 text-sm font-medium ring-inset focus:outline-hidden ltr:-mr-px ltr:rounded-bl-lg rtl:-ml-px rtl:rounded-br-lg"
             >
               <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                 <path
@@ -976,11 +983,11 @@ async function handleSubmit() {
               <span class="ltr:ml-3 rtl:mr-3">{$_('Cancel')}</span>
             </button>
           </div>
-          <div class="-ml-px w-0 flex-1 flex">
+          <div class="-ml-px flex w-0 flex-1">
             <button
               type="button"
               on:click={() => handleSubmit()}
-              class="relative w-0 flex-1 inline-flex items-center justify-center py-4 text-sm font-medium border border-transparent ltr:rounded-br-lg rtl:rounded-bl-lg hover:text-dark-500 dark:hover:text-dark-400 bg-dark-200 dark:bg-black ring-inset"
+              class="hover:text-dark-500 dark:hover:text-dark-400 bg-dark-200 relative inline-flex w-0 flex-1 items-center justify-center border border-transparent py-4 text-sm font-medium ring-inset ltr:rounded-br-lg rtl:rounded-bl-lg dark:bg-black"
             >
               <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                 <path
@@ -1002,14 +1009,14 @@ async function handleSubmit() {
   <Modal on:close={() => hideItemModal()} closeable={false} maxWidth="max-w-lg">
     {#if selected}
       <div class="-m-6 flex-1 overflow-y-auto focus:outline-hidden">
-        <div class="flex items-center justify-between border-b border-dark-200 dark:border-dark-700 py-4 px-6">
-          <h1 class="text-lg font-medium leading-6 sm:truncate">
+        <div class="border-dark-200 dark:border-dark-700 flex items-center justify-between border-b px-6 py-4">
+          <h1 class="text-lg leading-6 font-medium sm:truncate">
             {selected.name}
           </h1>
           <button
             type="button"
             on:click={hideItemModal}
-            class="bg-white dark:bg-dark-900 rounded-md text-dark-400 hover:text-dark-500 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-500"
+            class="dark:bg-dark-900 text-dark-400 hover:text-dark-500 focus:ring-primary-500 rounded-md bg-white focus:ring-2 focus:ring-offset-0 focus:outline-hidden"
           >
             <span class="sr-only">{$_('Close')}</span>
             <svg
@@ -1025,8 +1032,8 @@ async function handleSubmit() {
           </button>
         </div>
 
-        <div class="pt-4 px-4 sm:px-6">
-          <div class="gap-y-6 grid grid-cols-2 gap-x-4">
+        <div class="px-4 pt-4 sm:px-6">
+          <div class="grid grid-cols-2 gap-x-4 gap-y-6">
             <div>
               <label for="quantity" class="label"> {$_('Quantity')} </label>
               <div class="mt-1">
@@ -1101,10 +1108,10 @@ async function handleSubmit() {
               </div>
             {/if}
 
-            <div class="col-span-2 border-t dark:border-dark-700 -mx-6 py-4 px-6">
+            <div class="dark:border-dark-700 col-span-2 -mx-6 border-t px-6 py-4">
               <div class="flex justify-end">
                 <!-- <button type="button" class="btn-secondary" on:click="{() => hideItemModal()}"> {$_('Cancel')} </button> -->
-                <button type="button" on:click={() => updateItem()} class="ltr:ml-3 rtl:mr-3 btn-default"> {$_('Update')} </button>
+                <button type="button" on:click={() => updateItem()} class="btn-default ltr:ml-3 rtl:mr-3"> {$_('Update')} </button>
               </div>
             </div>
           </div>
@@ -1123,11 +1130,11 @@ async function handleSubmit() {
 {#if showCustomer}
   <Modal on:close={() => (showCustomer = false)} maxWidth="max-w-sm">
     <div class="-mt-1 flex flex-col">
-      <h3 class="font-bold mb-2">{order_customer.name}</h3>
+      <h3 class="mb-2 font-bold">{order_customer.name}</h3>
       {#if order_customer.company}
-        <h4 class="text-sm mb-2">{order_customer.company}</h4>
+        <h4 class="mb-2 text-sm">{order_customer.company}</h4>
       {/if}
-      <table class="-mx-2 min-w-full divide-y divide-dark-200 dark:divide-dark-700">
+      <table class="divide-dark-200 dark:divide-dark-700 -mx-2 min-w-full divide-y">
         <tbody>
           {#if order_customer.email}
             <tr>

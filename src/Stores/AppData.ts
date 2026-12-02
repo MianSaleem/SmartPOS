@@ -1,8 +1,8 @@
 // import { ulid } from 'ulid';
-import dayjs from 'dayjs';
 import sha1 from 'crypto-js/sha1';
-import { _db, _rdb } from './Setup';
+import dayjs from 'dayjs';
 import { get, writable } from 'svelte/store';
+import { _db, _rdb } from './Setup';
 
 export { get };
 export const _sync_status = writable('');
@@ -214,7 +214,13 @@ export const _reset_data = async () => {
   const settingsRow = rows.find((r: any) => r.id.startsWith('setting_'));
   if (settingsRow) {
     const doc = await _db.get(settingsRow.id);
-    doc.data = { ...doc.data, default_customer: cust.id, default_category: cate.id, default_order_tax: null, updated_at: new Date().toISOString() };
+    doc.data = {
+      ...doc.data,
+      default_customer: cust.id,
+      default_category: cate.id,
+      default_order_tax: null,
+      updated_at: new Date().toISOString(),
+    };
     await _db.put(doc);
     await _settings.$get();
   }

@@ -1,5 +1,5 @@
+import { IsArray, IsBoolean, IsDateString, IsNotEmpty, IsOptional, IsString, Length } from 'class-validator';
 import { SubUnit } from './SubUnit';
-import { IsBoolean, IsDateString, Length, IsString, IsArray, IsOptional, IsNotEmpty } from 'class-validator';
 
 export class Unit {
   id?: string;

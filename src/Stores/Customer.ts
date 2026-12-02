@@ -1,10 +1,10 @@
 import { ulid } from 'ulid';
+import { _app_settings, get } from './AppData';
 import { _db, _rdb } from './Setup';
 import { findByField } from './findBy';
-import { get, _app_settings } from './AppData';
 // import { escapeRegExp } from 'lodash/escapeRegExp';
-import { info, error } from '@tauri-apps/plugin-log';
 import { Account } from '@models/AccountTransaction';
+import { error } from '@tauri-apps/plugin-log';
 
 let previous_page = null;
 let next_page_start_key = null;
@@ -155,10 +155,10 @@ export const _customer = {
       form.start_date && form.end_date
         ? { $gte: form.start_date, $lte: form.end_date }
         : form.start_date
-        ? { $gte: form.start_date }
-        : form.end_date
-        ? { $lte: form.end_date }
-        : { $exists: true };
+          ? { $gte: form.start_date }
+          : form.end_date
+            ? { $lte: form.end_date }
+            : { $exists: true };
     selector['data.customer'] = form.customer || { $exists: true };
 
     const skip = Math.floor(page * limit) - limit;

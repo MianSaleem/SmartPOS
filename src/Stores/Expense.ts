@@ -1,7 +1,7 @@
-import { ulid } from 'ulid';
-import { _db, _rdb } from './Setup';
-import { get, _app_settings } from './AppData';
 import { format_decimal } from '@helpers/helpers';
+import { ulid } from 'ulid';
+import { _app_settings, get } from './AppData';
+import { _db, _rdb } from './Setup';
 
 // let previous_page = null;
 // let next_page_start_key = null;
@@ -167,10 +167,10 @@ export const _expense = {
       form.start_date && form.end_date
         ? { $gte: form.start_date, $lte: form.end_date }
         : form.start_date
-        ? { $gte: form.start_date }
-        : form.end_date
-        ? { $lte: form.end_date }
-        : { $exists: true };
+          ? { $gte: form.start_date }
+          : form.end_date
+            ? { $lte: form.end_date }
+            : { $exists: true };
     selector['data.table'] = 'expenses';
     selector['data.company'] = form.company || { $gte: null };
     selector['data.tax_number'] = form.tax_no || { $gte: null };

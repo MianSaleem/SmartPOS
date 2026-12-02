@@ -87,13 +87,13 @@ async function handleSubmit() {
 }
 </script>
 
-<div class="-m-6 relative z-40 flex-1 focus:outline-hidden">
-  <div class="flex items-center justify-between border-b border-dark-200 dark:border-dark-700 py-4 px-4 sm:px-6">
-    <h1 class="text-lg font-medium leading-6 sm:truncate">{user.id ? 'Edit User' : 'Add New User'}</h1>
+<div class="relative z-40 -m-6 flex-1 focus:outline-hidden">
+  <div class="border-dark-200 dark:border-dark-700 flex items-center justify-between border-b px-4 py-4 sm:px-6">
+    <h1 class="text-lg leading-6 font-medium sm:truncate">{user.id ? 'Edit User' : 'Add New User'}</h1>
     <button
       type="button"
       on:click={close}
-      class="bg-white dark:bg-dark-900 rounded-md text-dark-400 hover:text-dark-500 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-500"
+      class="dark:bg-dark-900 text-dark-400 hover:text-dark-500 focus:ring-primary-500 rounded-md bg-white focus:ring-2 focus:ring-offset-0 focus:outline-hidden"
     >
       <span class="sr-only">{$_('Close')}</span>
       <svg class="h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
@@ -102,13 +102,13 @@ async function handleSubmit() {
     </button>
   </div>
 
-  <div class="pt-4 px-4 sm:px-6">
-    <form on:submit|preventDefault={handleSubmit} autocomplete="off" class="divide-y divide-dark-200 dark:divide-dark-700">
-      <div class="pb-6 divide-y divide-dark-200 dark:divide-dark-700">
+  <div class="px-4 pt-4 sm:px-6">
+    <form on:submit|preventDefault={handleSubmit} autocomplete="off" class="divide-dark-200 dark:divide-dark-700 divide-y">
+      <div class="divide-dark-200 dark:divide-dark-700 divide-y pb-6">
         <div>
           <p class="mt-1 text-sm">{$_('Please fill the form to add new user.')}</p>
 
-          <div class="mt-6 grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-6">
+          <div class="mt-6 grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-6">
             <div class="sm:col-span-3">
               <label for="name" class="label"> {$_('Name')} </label>
               <div class="mt-1">
@@ -142,29 +142,29 @@ async function handleSubmit() {
             </div>
 
             <div class="sm:col-span-6">
-              <div class="relative flex items-start pb-2 gap-x-6">
+              <div class="relative flex items-start gap-x-6 pb-2">
                 <div class="flex items-center">
-                  <div class="flex items-center h-5">
+                  <div class="flex h-5 items-center">
                     <input type="checkbox" bind:checked={user.active} id="active" name="active" class="checkbox" />
                   </div>
-                  <div class="ltr:ml-3 rtl:mr-3 text-sm">
-                    <label for="active" class="font-medium text-dark-700 dark:text-dark-300">{$_('Active')}</label>
+                  <div class="text-sm ltr:ml-3 rtl:mr-3">
+                    <label for="active" class="text-dark-700 dark:text-dark-300 font-medium">{$_('Active')}</label>
                   </div>
                 </div>
                 <div class="flex items-center">
-                  <div class="flex items-center h-5">
+                  <div class="flex h-5 items-center">
                     <input type="checkbox" bind:checked={user.admin} id="admin" name="admin" class="checkbox" />
                   </div>
-                  <div class="ltr:ml-3 rtl:mr-3 text-sm">
-                    <label for="admin" class="font-medium text-dark-700 dark:text-dark-300">{$_('Admin')}</label>
+                  <div class="text-sm ltr:ml-3 rtl:mr-3">
+                    <label for="admin" class="text-dark-700 dark:text-dark-300 font-medium">{$_('Admin')}</label>
                   </div>
                 </div>
                 <div class="flex items-center">
-                  <div class="flex items-center h-5">
+                  <div class="flex h-5 items-center">
                     <input type="checkbox" bind:checked={user.manager} id="manager" name="manager" class="checkbox" />
                   </div>
-                  <div class="ltr:ml-3 rtl:mr-3 text-sm">
-                    <label for="manager" class="font-medium text-dark-700 dark:text-dark-300">{$_('Manager')}</label>
+                  <div class="text-sm ltr:ml-3 rtl:mr-3">
+                    <label for="manager" class="text-dark-700 dark:text-dark-300 font-medium">{$_('Manager')}</label>
                   </div>
                 </div>
               </div>
@@ -173,10 +173,10 @@ async function handleSubmit() {
         </div>
       </div>
 
-      <div class="-mx-6 py-4 px-6">
+      <div class="-mx-6 px-6 py-4">
         <div class="flex justify-end">
           <button type="button" class="btn-secondary" on:click={close}> {$_('Cancel')} </button>
-          <button type="submit" class="ltr:ml-3 rtl:mr-3 btn-default"> {$_('Save')} </button>
+          <button type="submit" class="btn-default ltr:ml-3 rtl:mr-3"> {$_('Save')} </button>
         </div>
       </div>
     </form>

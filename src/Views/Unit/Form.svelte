@@ -96,13 +96,13 @@ async function handleSubmit() {
   <title>{unit.id ? 'Edit Unit' : 'Add New Unit'} - {window.app_title}</title>
 </svelte:head> -->
 
-<div class="-m-6 relative z-40 flex-1 focus:outline-hidden">
-  <div class="flex items-center justify-between border-b border-dark-200 dark:border-dark-700 py-4 px-6">
-    <h1 class="text-lg font-medium leading-6 sm:truncate">{unit.id ? 'Edit Unit' : 'Add New Unit'}</h1>
+<div class="relative z-40 -m-6 flex-1 focus:outline-hidden">
+  <div class="border-dark-200 dark:border-dark-700 flex items-center justify-between border-b px-6 py-4">
+    <h1 class="text-lg leading-6 font-medium sm:truncate">{unit.id ? 'Edit Unit' : 'Add New Unit'}</h1>
     <button
       type="button"
       on:click={close}
-      class="bg-white dark:bg-dark-900 rounded-md text-dark-400 hover:text-dark-500 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-500"
+      class="dark:bg-dark-900 text-dark-400 hover:text-dark-500 focus:ring-primary-500 rounded-md bg-white focus:ring-2 focus:ring-offset-0 focus:outline-hidden"
     >
       <span class="sr-only">{$_('Close')}</span>
       <svg class="h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
@@ -111,13 +111,13 @@ async function handleSubmit() {
     </button>
   </div>
 
-  <div class="pt-4 px-4 sm:px-6">
-    <form on:submit|preventDefault={handleSubmit} autocomplete="off" class="divide-y divide-dark-200 dark:divide-dark-700">
-      <div class="pb-6 divide-y divide-dark-200 dark:divide-dark-700">
+  <div class="px-4 pt-4 sm:px-6">
+    <form on:submit|preventDefault={handleSubmit} autocomplete="off" class="divide-dark-200 dark:divide-dark-700 divide-y">
+      <div class="divide-dark-200 dark:divide-dark-700 divide-y pb-6">
         <div>
           <p class="mt-1 text-sm">{$_('Please fill the form to add new unit.')}</p>
 
-          <div class="mt-6 grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-6">
+          <div class="mt-6 grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-6">
             <div class="sm:col-span-3">
               <label for="name" class="label"> {$_('Name')} </label>
               <div class="mt-1">
@@ -137,19 +137,20 @@ async function handleSubmit() {
 
           {#each unit.subunits as subunit, index}
             <div class="mt-6">
-              <span class="ltr:ml-3 rtl:mr-2 mt-12 px-3 py-2 bg-dark-100 dark:bg-dark-800 print:dark:bg-white p-1 rounded-md">
+              <span class="bg-dark-100 dark:bg-dark-800 mt-12 rounded-md p-1 px-3 py-2 ltr:ml-3 rtl:mr-2 print:dark:bg-white">
                 <h3 class="inline-flex items-center">
                   <span class="ltr:mr-2 rtl:ml-2">{$_('Subunit_x', { x: index + 1 })}</span>
-                  <button aria-label={$_('Remove')}
+                  <button
+                    aria-label={$_('Remove')}
                     type="button"
-                    class="focus:outline-hidden focus:ring-0"
+                    class="focus:ring-0 focus:outline-hidden"
                     on:click={() => {
                       removeSubunit(index);
                     }}
                   >
                     <svg
                       xmlns="http://www.w3.org/2000/svg"
-                      class="h-4 w-5 ltr:-mr-1 rtl:-ml-1 ltr:pr-1 rtl:pl-1"
+                      class="h-4 w-5 ltr:-mr-1 ltr:pr-1 rtl:-ml-1 rtl:pl-1"
                       viewBox="0 0 20 20"
                       fill="currentColor"
                     >
@@ -164,7 +165,7 @@ async function handleSubmit() {
               </span>
 
               <div
-                class="-mt-3 grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-6 border border-dark-200 dark:border-dark-800 rounded-lg px-4 pb-4 pt-8"
+                class="border-dark-200 dark:border-dark-800 -mt-3 grid grid-cols-1 gap-x-4 gap-y-6 rounded-lg border px-4 pt-8 pb-4 sm:grid-cols-6"
               >
                 <div class="sm:col-span-3">
                   <label for="name" class="label"> {$_('Name')} </label>
@@ -210,7 +211,7 @@ async function handleSubmit() {
                   <FormError errors={subunit_errors && subunit_errors[index] ? subunit_errors[index] : {}} key="conversion_value" />
                 </div>
                 {#if unit.name && subunit.conversion_operator && subunit.conversion_value && subunit.name}
-                  <div class="col-span-full bg-dark-100 dark:bg-dark-800 print:dark:bg-white p-2 font-mono rounded-md text-sm">
+                  <div class="bg-dark-100 dark:bg-dark-800 col-span-full rounded-md p-2 font-mono text-sm print:dark:bg-white">
                     {subunit.name} = {unit.name}
                     {subunit.conversion_operator}
                     {subunit.conversion_value}
@@ -222,12 +223,12 @@ async function handleSubmit() {
         </div>
       </div>
 
-      <div class="-mx-6 py-4 px-6">
+      <div class="-mx-6 px-6 py-4">
         <div class="flex justify-between">
           <button type="button" class="btn-secondary" on:click={addSubunit}> {$_('Add Subunit')} </button>
           <div class="flex justify-end">
             <button type="button" class="btn-secondary" on:click={close}> {$_('Cancel')} </button>
-            <button type="submit" class="ltr:ml-3 rtl:mr-3 btn-default"> {$_('Save')} </button>
+            <button type="submit" class="btn-default ltr:ml-3 rtl:mr-3"> {$_('Save')} </button>
           </div>
         </div>
       </div>

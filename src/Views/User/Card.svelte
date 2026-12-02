@@ -37,22 +37,22 @@ function print() {
 </script>
 
 <div class="-m-6 flex-1 overflow-hidden focus:outline-hidden">
-  <div class="flex w-full items-center justify-between border-b border-dark-200 dark:border-dark-700 print:border-0">
+  <div class="border-dark-200 dark:border-dark-700 flex w-full items-center justify-between border-b print:border-0">
     <div class="w-full overflow-hidden rounded-lg">
-      <div class="print:hidden flex px-4 py-5 sm:px-6">
+      <div class="flex px-4 py-5 sm:px-6 print:hidden">
         <div>
           <h3 class="text-lg leading-6 font-medium">
             {$_('Staff Card')} ({$_app_settings.company})
           </h3>
-          <p class="mt-1 max-w-2xl text-sm text-dark-500 dark:text-dark-400">
+          <p class="text-dark-500 dark:text-dark-400 mt-1 max-w-2xl text-sm">
             {$_('Please view the staff card below.')}
           </p>
         </div>
-        <div class="flex absolute top-0 ltr:right-0 rtl:left-0 pt-4 ltr:pr-4 rtl:pl-4 items-center gap-2">
+        <div class="absolute top-0 flex items-center gap-2 pt-4 ltr:right-0 ltr:pr-4 rtl:left-0 rtl:pl-4">
           <button
             type="button"
             on:click={() => print()}
-            class="print:hidden bg-white dark:bg-dark-900 rounded-md text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-500"
+            class="dark:bg-dark-900 text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:ring-primary-500 rounded-md bg-white focus:ring-2 focus:ring-offset-0 focus:outline-hidden print:hidden"
           >
             <span class="sr-only">{$_('Print')}</span>
             <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 20 20" fill="currentColor">
@@ -66,7 +66,7 @@ function print() {
           <button
             type="button"
             on:click={close}
-            class="print:hidden bg-white dark:bg-dark-900 rounded-md text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-500"
+            class="dark:bg-dark-900 text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:ring-primary-500 rounded-md bg-white focus:ring-2 focus:ring-offset-0 focus:outline-hidden print:hidden"
           >
             <span class="sr-only">{$_('Close')}</span>
             <svg
@@ -83,26 +83,26 @@ function print() {
         </div>
       </div>
       <div
-        class="bg-dark-50 dark:bg-dark-800 print:dark:bg-white border-t border-dark-200 dark:border-dark-700 print:border-0 -mx-6 pt-4 px-6"
+        class="bg-dark-50 dark:bg-dark-800 border-dark-200 dark:border-dark-700 -mx-6 border-t px-6 pt-4 print:border-0 print:dark:bg-white"
       >
         <div
-          class="flex flex-col items-center justify-center gap-2 px-4 sm:px-6 py-2 border-b dark:border-dark-700 rounded-md print:border-2 print:p-4 print:border-dark-200 overflow-hidden"
+          class="dark:border-dark-700 print:border-dark-200 flex flex-col items-center justify-center gap-2 overflow-hidden rounded-md border-b px-4 py-2 sm:px-6 print:border-2 print:p-4"
         >
-          <div class="max-h-24 w-40 mx-auto">
+          <div class="mx-auto max-h-24 w-40">
             {#if $_app_settings.logo}
               <img src={URL.createObjectURL($_app_settings.logo)} alt={$_app_settings.company} class="max-h-full max-w-full" />
             {/if}
           </div>
           <div class="w-full">
-            <h3 class="text-lg text-center font-bold mb-4">{user.name}</h3>
-            <div class="flex w-full flex-col items-center justify-center gap-4 mb-6">
-              <div class="rounded-sm overflow-hidden w-[150px] h-[150px]">
+            <h3 class="mb-4 text-center text-lg font-bold">{user.name}</h3>
+            <div class="mb-6 flex w-full flex-col items-center justify-center gap-4">
+              <div class="h-[150px] w-[150px] overflow-hidden rounded-sm">
                 {#if token}
                   <!-- Same format the login screen expects: username:::code -->
                   <QRcode value={user.username + ':::' + token} size={150} color="#000000" background="#FFFFFF" />
                 {/if}
               </div>
-              <button type="button" on:click={regenerate} disabled={regenerating || !token} class="print:hidden btn-secondary text-sm">
+              <button type="button" on:click={regenerate} disabled={regenerating || !token} class="btn-secondary text-sm print:hidden">
                 {$_('Issue new card code')}
               </button>
             </div>

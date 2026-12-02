@@ -1,7 +1,7 @@
-import './app.css';
-import { mount } from 'svelte';
-import App from './App.svelte';
 import { error } from '@tauri-apps/plugin-log';
+import { mount } from 'svelte';
+import './app.css';
+import App from './App.svelte';
 
 // Record anything the Content Security Policy (tauri.conf.json) blocks in the app log, so a
 // legitimate feature broken by the policy shows up in "Open Logs" instead of failing silently.

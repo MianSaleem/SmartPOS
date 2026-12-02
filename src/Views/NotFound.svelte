@@ -3,14 +3,14 @@ import { _ } from '@app/i18n';
 import { link } from 'svelte-spa-router';
 </script>
 
-<div class="w-full min-h-full px-4 py-6 md:py-0 sm:px-6 md:grid md:items-center lg:px-8">
-  <div class="max-w-max mx-auto -translate-y-1/2">
+<div class="min-h-full w-full px-4 py-6 sm:px-6 md:grid md:items-center md:py-0 lg:px-8">
+  <div class="mx-auto max-w-max -translate-y-1/2">
     <main class="sm:flex">
       <!-- <p class="text-4xl font-extrabold text-primary-600 sm:text-5xl">404</p> -->
       <!-- <div class="sm:ml-6"> -->
       <!-- <div class="sm:border-l sm:border-dark-200 sm:dark:border-dark-700 sm:pl-6"> -->
       <div>
-        <div class="sm:pl-6 text-center">
+        <div class="text-center sm:pl-6">
           <h1 class="text-4xl font-thin tracking-tight sm:text-5xl">
             {$_('Not Found')}
           </h1>

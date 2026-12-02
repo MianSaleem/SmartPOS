@@ -1,7 +1,6 @@
 import { writable } from 'svelte/store';
 
 import { _db, _rdb } from './Setup';
-import { _app_settings } from './AppData';
 
 export const AppUser = writable(null);
 // export const AppUser = (function () {

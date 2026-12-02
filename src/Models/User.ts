@@ -1,4 +1,4 @@
-import { IsOptional, IsBoolean, IsDateString, Length, IsString, IsNotEmpty, IsEmail } from 'class-validator';
+import { IsBoolean, IsDateString, IsEmail, IsNotEmpty, IsOptional, IsString, Length } from 'class-validator';
 
 export class User {
   id?: string;

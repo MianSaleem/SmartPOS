@@ -52,20 +52,20 @@ function handleClose() {
 <Modal on:close={handleClose} closeable={!loading} maxWidth="max-w-sm">
   <div class="">
     <div class="flex items-center justify-between">
-      <h3 class="text-lg font-medium leading-6 text-dark-900 dark:text-white">
+      <h3 class="text-dark-900 text-lg leading-6 font-medium dark:text-white">
         {$_('Open Register')}
       </h3>
     </div>
 
-    <div class="mb-6 mt-2">
-      <p class="text-sm text-dark-500 dark:text-dark-400 mb-4">
+    <div class="mt-2 mb-6">
+      <p class="text-dark-500 dark:text-dark-400 mb-4 text-sm">
         {$_('Please enter the starting cash amount in the register to begin your shift.')}
       </p>
 
       <div class="space-y-4">
         <!-- Cash in Hand -->
         <div>
-          <label for="cash_in_hand" class="block text-sm font-medium text-dark-700 dark:text-dark-300 mb-1">
+          <label for="cash_in_hand" class="text-dark-700 dark:text-dark-300 mb-1 block text-sm font-medium">
             {$_('Cash in Hand')}
           </label>
           <input type="number" id="cash_in_hand" name="cash_in_hand" bind:value={cash_in_hand} class="input" />
@@ -97,7 +97,7 @@ function handleClose() {
         type="button"
         on:click={handleClose}
         disabled={loading}
-        class="px-4 py-2 text-sm font-medium text-dark-700 dark:text-dark-300 bg-white dark:bg-dark-800 border border-dark-300 dark:border-dark-600 rounded-md hover:bg-dark-50 dark:hover:bg-dark-700 focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 disabled:opacity-50"
+        class="text-dark-700 dark:text-dark-300 dark:bg-dark-800 border-dark-300 dark:border-dark-600 hover:bg-dark-50 dark:hover:bg-dark-700 focus:ring-primary-500 rounded-md border bg-white px-4 py-2 text-sm font-medium focus:ring-2 focus:ring-offset-2 focus:outline-hidden disabled:opacity-50"
       >
         {$_('Cancel')}
       </button>
@@ -105,10 +105,10 @@ function handleClose() {
         type="button"
         on:click={openRegister}
         disabled={loading}
-        class="px-4 py-2 text-sm font-medium text-white bg-primary-600 border border-transparent rounded-md hover:bg-primary-700 focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 disabled:opacity-50"
+        class="bg-primary-600 hover:bg-primary-700 focus:ring-primary-500 rounded-md border border-transparent px-4 py-2 text-sm font-medium text-white focus:ring-2 focus:ring-offset-2 focus:outline-hidden disabled:opacity-50"
       >
         {#if loading}
-          <svg class="inline w-4 h-4 mr-2 animate-spin" fill="none" viewBox="0 0 24 24">
+          <svg class="mr-2 inline h-4 w-4 animate-spin" fill="none" viewBox="0 0 24 24">
             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
             <path
               class="opacity-75"

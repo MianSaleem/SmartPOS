@@ -81,37 +81,37 @@ if (previously_focused) {
 
 <div
   bind:this={modal}
-  class="modal fixed z-40 top-(--titlebar-height) left-0 right-0 bottom-0 overflow-y-auto print:static print:block print:bg-white print:shadow-none print:w-full print:h-full print:max-w-full print:max-h-full print:overflow-auto print:top-0"
+  class="modal fixed top-(--titlebar-height) right-0 bottom-0 left-0 z-40 overflow-y-auto print:static print:top-0 print:block print:h-full print:max-h-full print:w-full print:max-w-full print:overflow-auto print:bg-white print:shadow-none"
   aria-labelledby="modal-title"
   role="dialog"
   aria-modal="true"
 >
   <div
-    class="modal-overlay text-center print:block print:bg-white print:dark:bg-white print:shadow-none print:w-full print:h-full print:max-w-full print:max-h-full print:overflow-auto"
+    class="modal-overlay text-center print:block print:h-full print:max-h-full print:w-full print:max-w-full print:overflow-auto print:bg-white print:shadow-none print:dark:bg-white"
     style="height: calc(100vh - var(--titlebar-height));"
   >
     <div
       transition:fade|global={{ duration: 200 }}
       on:click={() => (backdrop ? close() : '')}
-      class="print:hidden fixed z-0 top-(--titlebar-height) left-0 right-0 bottom-0 bg-dark-500/50 backdrop-blur-sm transition-opacity"
+      class="bg-dark-500/50 fixed top-(--titlebar-height) right-0 bottom-0 left-0 z-0 backdrop-blur-sm transition-opacity print:hidden"
       aria-hidden="true"
     ></div>
 
-    <span aria-hidden="true" class="print:hidden hidden md:inline-block align-middle" style="height: calc(100vh - var(--titlebar-height));">
+    <span aria-hidden="true" class="hidden align-middle md:inline-block print:hidden" style="height: calc(100vh - var(--titlebar-height));">
       &#8203;
     </span>
 
     <div
       in:zoom|global={{ duration: 400 }}
       out:fade|global={{ duration: 200 }}
-      class="inline-block bg-white dark:bg-dark-900 print:dark:bg-white rounded-lg text-left shadow-xl relative z-10 transition-all align-middle w-full my-6 p-6 {maxWidth} print:block print:bg-white print:shadow-none print:w-full print:h-full print:max-w-full print:max-h-full print:overflow-auto ltr:text-left rtl:text-right print:m-0 print:p-0"
+      class="dark:bg-dark-900 relative z-10 my-6 inline-block w-full rounded-lg bg-white p-6 text-left align-middle shadow-xl transition-all print:dark:bg-white {maxWidth} ltr:text-left rtl:text-right print:m-0 print:block print:h-full print:max-h-full print:w-full print:max-w-full print:overflow-auto print:bg-white print:p-0 print:shadow-none"
     >
       {#if closeable}
-        <div class="block absolute top-0 rtl:left-0 ltr:right-0 t pt-4 ltr:pr-4 rtl:pl-4 print:m-0 print:p-0">
+        <div class="t absolute top-0 block pt-4 ltr:right-0 ltr:pr-4 rtl:left-0 rtl:pl-4 print:m-0 print:p-0">
           <button
             type="button"
             on:click={close}
-            class="print:hidden bg-white dark:bg-dark-900 print:dark:bg-white rounded-md text-dark-400 hover:text-dark-500 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-500"
+            class="dark:bg-dark-900 text-dark-400 hover:text-dark-500 focus:ring-primary-500 rounded-md bg-white focus:ring-2 focus:ring-offset-0 focus:outline-hidden print:hidden print:dark:bg-white"
           >
             <span class="sr-only">{$_('Close')}</span>
             <svg
@@ -129,9 +129,9 @@ if (previously_focused) {
       {/if}
       <slot>
         <div class="flex items-start">
-          <div class="mx-auto shrink-0 flex items-center justify-center rounded-full bg-error-100 dark:bg-error-600 sm:mx-0 h-10 w-10">
+          <div class="bg-error-100 dark:bg-error-600 mx-auto flex h-10 w-10 shrink-0 items-center justify-center rounded-full sm:mx-0">
             <svg
-              class="h-6 w-6 text-error-600 dark:text-error-200"
+              class="text-error-600 dark:text-error-200 h-6 w-6"
               xmlns="http://www.w3.org/2000/svg"
               fill="none"
               viewBox="0 0 24 24"
@@ -146,12 +146,12 @@ if (previously_focused) {
               ></path>
             </svg>
           </div>
-          <div class="mt-0 ltr:ml-4 rtl:mr-4 text-left">
-            <h3 class="text-lg leading-6 font-medium text-dark-900 dark:text-dark-100" id="modal-title">
+          <div class="mt-0 text-left ltr:ml-4 rtl:mr-4">
+            <h3 class="text-dark-900 dark:text-dark-100 text-lg leading-6 font-medium" id="modal-title">
               {$_('Deactivate account')}
             </h3>
             <div class="mt-2">
-              <p class="text-sm text-dark-500 dark:text-dark-400 dark:text-dark-400">
+              <p class="text-dark-500 dark:text-dark-400 dark:text-dark-400 text-sm">
                 {$_(
                   'Are you sure you want to deactivate your account? All of your data will be permanently removed from our servers forever. This action cannot be undone.'
                 )}
@@ -165,14 +165,14 @@ if (previously_focused) {
           <div class="mt-5 sm:mt-4 sm:flex sm:flex-row-reverse">
             <button
               type="button"
-              class="w-full inline-flex justify-center rounded-md border border-transparent shadow-xs print:shadow-none px-4 py-2 bg-error-600 text-base font-medium text-white hover:bg-error-700 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-error-500 ltr:sm:ml-3 rtl:sm:mr-3 sm:w-auto sm:text-sm"
+              class="bg-error-600 hover:bg-error-700 focus:ring-error-500 inline-flex w-full justify-center rounded-md border border-transparent px-4 py-2 text-base font-medium text-white shadow-xs focus:ring-2 focus:ring-offset-0 focus:outline-hidden sm:w-auto sm:text-sm ltr:sm:ml-3 rtl:sm:mr-3 print:shadow-none"
             >
               {$_('Deactivate')}
             </button>
             <button
               on:click={close}
               type="button"
-              class="mt-3 w-full inline-flex justify-center rounded-md border border-dark-300 shadow-xs print:shadow-none px-4 py-2 bg-white dark:bg-dark-800 print:dark:bg-white dark:border-transparent text-base font-medium text-dark-700 dark:text-dark-300 hover:text-dark-500 dark:hover:bg-dark-700 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-500 sm:mt--primary-uto sm:text-sm"
+              class="border-dark-300 dark:bg-dark-800 text-dark-700 dark:text-dark-300 hover:text-dark-500 dark:hover:bg-dark-700 focus:ring-primary-500 sm:mt--primary-uto mt-3 inline-flex w-full justify-center rounded-md border bg-white px-4 py-2 text-base font-medium shadow-xs focus:ring-2 focus:ring-offset-0 focus:outline-hidden sm:text-sm dark:border-transparent print:shadow-none print:dark:bg-white"
             >
               {$_('Cancel')}
             </button>

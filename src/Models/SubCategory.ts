@@ -1,4 +1,4 @@
-import { Length, IsString, IsOptional, IsNotEmpty } from 'class-validator';
+import { IsNotEmpty, IsString, Length } from 'class-validator';
 
 export class SubCategory {
   @IsNotEmpty()

@@ -156,7 +156,7 @@ async function handleSubmit() {
   <title>{$_('Register')} - {window.app_title}</title>
 </svelte:head>
 
-<section class="relative z-30 w-full h-full">
+<section class="relative z-30 h-full w-full">
   <!-- <div class="absolute top-0 w-full h-full bg-dark-800 bg-no-repeat bg-cover" style="background-image: url(&quot;/images/bg_2.png&quot;);">
   </div> -->
   {#if waiting}
@@ -169,16 +169,16 @@ async function handleSubmit() {
     />
   {:else}
     <div
-      class="fixed top-(--titlebar-height) ltr:right-0 rtl:left-0 ltr:left-0 rtl:right-0 bottom-0 w-full bg-dark-100 dark:bg-dark-800 print:dark:bg-white flex items-center justify-center overflow-auto border-t dark:border-dark-700"
+      class="bg-dark-100 dark:bg-dark-800 dark:border-dark-700 fixed top-(--titlebar-height) bottom-0 flex w-full items-center justify-center overflow-auto border-t ltr:right-0 ltr:left-0 rtl:right-0 rtl:left-0 print:dark:bg-white"
     >
       <div class="container m-auto px-4 py-6">
         <Brand />
-        <div class="w-full max-w-2xl mx-auto bg-white dark:bg-dark-900 print:dark:bg-white rounded-lg border dark:border-dark-700">
-          <div class="pt-4 px-4 sm:px-6">
-            <form on:submit|preventDefault={handleSubmit} class="divide-y divide-dark-200 dark:divide-dark-700">
-              <div class="pb-6 divide-y divide-dark-200 dark:divide-dark-700">
+        <div class="dark:bg-dark-900 dark:border-dark-700 mx-auto w-full max-w-2xl rounded-lg border bg-white print:dark:bg-white">
+          <div class="px-4 pt-4 sm:px-6">
+            <form on:submit|preventDefault={handleSubmit} class="divide-dark-200 dark:divide-dark-700 divide-y">
+              <div class="divide-dark-200 dark:divide-dark-700 divide-y pb-6">
                 <div>
-                  <div class="mt-4 grid grid-cols-1 gap-y-6 gap-x-4 md:grid-cols-6">
+                  <div class="mt-4 grid grid-cols-1 gap-x-4 gap-y-6 md:grid-cols-6">
                     <div class="col-span-full">
                       <h3 class="text-lg leading-6 font-medium">{$_('Register')}</h3>
                       <p class="mt-1 text-sm">{$_('Please fill the form to register.')}</p>
@@ -262,9 +262,9 @@ async function handleSubmit() {
                 </div>
               </div>
 
-              <div class="-mx-6 py-4 px-6">
+              <div class="-mx-6 px-6 py-4">
                 <div class="flex justify-end">
-                  <button type="submit" class="ltr:ml-3 rtl:mr-3 btn-default"> {$_('Save')} </button>
+                  <button type="submit" class="btn-default ltr:ml-3 rtl:mr-3"> {$_('Save')} </button>
                 </div>
               </div>
             </form>

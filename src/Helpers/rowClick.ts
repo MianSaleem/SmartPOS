@@ -1,6 +1,5 @@
 // Selector for things inside a row that handle their own clicks.
-const OWN_CONTROLS =
-  'a, button, input, select, textarea, label, [role="button"], [role="menu"], [role="menuitem"], [data-no-row-click]';
+const OWN_CONTROLS = 'a, button, input, select, textarea, label, [role="button"], [role="menu"], [role="menuitem"], [data-no-row-click]';
 
 /**
  * Svelte action: clicking anywhere on a table row calls `handler` (e.g. to show the record),

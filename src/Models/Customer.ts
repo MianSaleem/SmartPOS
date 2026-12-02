@@ -1,5 +1,5 @@
 import { Account } from '@app/Models/AccountTransaction';
-import { IsDateString, Length, IsString, IsEmail, IsOptional, IsNotEmpty, IsNumber } from 'class-validator';
+import { IsDateString, IsEmail, IsNotEmpty, IsNumber, IsOptional, IsString, Length } from 'class-validator';
 
 export class Customer {
   id?: string;

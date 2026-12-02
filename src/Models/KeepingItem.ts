@@ -1,4 +1,4 @@
-import { IsOptional, IsNotEmpty, IsNumber, ArrayMaxSize, IsArray } from 'class-validator';
+import { ArrayMaxSize, IsArray, IsNotEmpty, IsNumber, IsOptional } from 'class-validator';
 
 export class KeepingItem {
   @IsOptional()

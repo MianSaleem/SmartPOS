@@ -217,16 +217,16 @@ async function onRegisterDetailsClosed() {
 }
 </script>
 
-<nav class="border-b border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 print:hidden print:dark:hidden">
+<nav class="border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 border-b print:hidden print:dark:hidden">
   <div class="w-full px-4 sm:px-6">
-    <div class="flex-1 flex items-center justify-between h-16">
-      <div class="flex-1 flex items-center justify-start h-16">
+    <div class="flex h-16 flex-1 items-center justify-between">
+      <div class="flex h-16 flex-1 items-center justify-start">
         {#if !$_order_data?.showSearch}
           <a
             use:link
             href="/pos"
             use:shortcut={{ alt: true, code: 'KeyP' }}
-            class="ltr:mr-2 rtl:ml-2 p-2 rounded-md text-dark-500 hover:text-dark-600 dark:text-dark-400 dark:hover:text-dark-300"
+            class="text-dark-500 hover:text-dark-600 dark:text-dark-400 dark:hover:text-dark-300 rounded-md p-2 ltr:mr-2 rtl:ml-2"
           >
             <span class="sr-only">{$_('Point of Sale')}</span>
             <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -242,17 +242,17 @@ async function onRegisterDetailsClosed() {
 
         {#if !$_order_data?.showSearch}
           <div class="relative" use:clickOutside on:click_outside={closeCreateMenu}>
-            <div class="flex items-center justify-center h-16">
+            <div class="flex h-16 items-center justify-center">
               <button
                 type="button"
                 on:click={() => (showCreateMenu = true)}
-                class="inline-flex justify-center w-full rounded-md p-2 text-sm font-medium {showCreateMenu
-                  ? 'bg-white dark:bg-dark-700'
+                class="inline-flex w-full justify-center rounded-md p-2 text-sm font-medium {showCreateMenu
+                  ? 'dark:bg-dark-700 bg-white'
                   : ''}"
               >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
-                  class="-ltr:ml-1 rtl:mr-1 h-5 w-5"
+                  class="-ltr:ml-1 h-5 w-5 rtl:mr-1"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
@@ -265,7 +265,7 @@ async function onRegisterDetailsClosed() {
             {#if showCreateMenu}
               <div
                 transition:fly|global={{ y: 20, duration: 200 }}
-                class="z-20 ltr:origin-top-left rtl:origin-top-right absolute ltr:left-0 rtl:right-0 max-w-60 whitespace-nowrap rounded-md shadow-lg bg-white dark:bg-dark-700 border border-dark-200 dark:border-dark-600 divide-y divide-dark-200 dark:divide-dark-600"
+                class="dark:bg-dark-700 border-dark-200 dark:border-dark-600 divide-dark-200 dark:divide-dark-600 absolute z-20 max-w-60 divide-y rounded-md border bg-white whitespace-nowrap shadow-lg ltr:left-0 ltr:origin-top-left rtl:right-0 rtl:origin-top-right"
               >
                 <div class="py-1" role="none">
                   {#each createMenus as menu}
@@ -303,15 +303,15 @@ async function onRegisterDetailsClosed() {
 
         {#if $_order_data?.showSearch}
           <div class="relative" use:clickOutside on:click_outside={() => (showOrderMenu = false)}>
-            <div class="flex items-center justify-center h-16">
+            <div class="flex h-16 items-center justify-center">
               <button
                 type="button"
                 on:click={() => (showOrderMenu = true)}
-                class="inline-flex justify-center w-full rounded-md pr-2 py-2 text-sm font-medium {showOrderMenu
-                  ? 'bg-white dark:bg-dark-700'
+                class="inline-flex w-full justify-center rounded-md py-2 pr-2 text-sm font-medium {showOrderMenu
+                  ? 'dark:bg-dark-700 bg-white'
                   : ''}"
               >
-                <svg xmlns="http://www.w3.org/2000/svg" class="ltr:mr-2 rtl:ml-2 h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 ltr:mr-2 rtl:ml-2" viewBox="0 0 20 20" fill="currentColor">
                   <path
                     d="M5 3a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2V5a2 2 0 00-2-2H5zM5 11a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2v-2a2 2 0 00-2-2H5zM11 5a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V5zM14 11a1 1 0 011 1v1h1a1 1 0 110 2h-1v1a1 1 0 11-2 0v-1h-1a1 1 0 110-2h1v-1a1 1 0 011-1z"
                   ></path>
@@ -322,17 +322,17 @@ async function onRegisterDetailsClosed() {
             {#if showOrderMenu}
               <div
                 transition:fly|global={{ y: 20, duration: 200 }}
-                class="z-20 ltr:origin-top-left rtl:origin-top-right absolute ltr:left-0 rtl:right-0 w-56 rounded-md shadow-lg bg-white dark:bg-dark-700 border border-dark-200 dark:border-dark-600 divide-y divide-dark-200 dark:divide-dark-600"
+                class="dark:bg-dark-700 border-dark-200 dark:border-dark-600 divide-dark-200 dark:divide-dark-600 absolute z-20 w-56 divide-y rounded-md border bg-white shadow-lg ltr:left-0 ltr:origin-top-left rtl:right-0 rtl:origin-top-right"
               >
                 <div class="py-1" role="none">
                   <div class="overflow-y-auto" style="max-height: 400px;">
                     {#each $_order_data.orders as order}
                       {#if $_order_data.oId == order.order_id}
                         <span
-                          class="w-full bg-dark-50 dark:bg-dark-800 flex items-start justify-start ltr:text-left rtl:text-right px-4 py-2 text-sm"
+                          class="bg-dark-50 dark:bg-dark-800 flex w-full items-start justify-start px-4 py-2 text-sm ltr:text-left rtl:text-right"
                         >
-                          <span class="shrink-0 flex items-center justify-center h-5 w-5 -ltr:ml-1 rtl:mr-1">
-                            <span class="bg-green-400 inline-block h-2 w-2 rounded-md"></span>
+                          <span class="-ltr:ml-1 flex h-5 w-5 shrink-0 items-center justify-center rtl:mr-1">
+                            <span class="inline-block h-2 w-2 rounded-md bg-green-400"></span>
                           </span>
                           <div class="w-full">
                             {#if order.order_ref}
@@ -341,7 +341,7 @@ async function onRegisterDetailsClosed() {
                                 {order.order_ref}
                               </div>
                             {/if}
-                            <div class="text-xs text-center text-dark-600 dark:text-dark-400 ltr:-ml-6 rtl:-mr-6">
+                            <div class="text-dark-600 dark:text-dark-400 text-center text-xs ltr:-ml-6 rtl:-mr-6">
                               {order.order_id.substr(-20)}
                             </div>
                           </div>
@@ -349,10 +349,10 @@ async function onRegisterDetailsClosed() {
                       {:else}
                         <button
                           on:click={() => changeOrder(order.order_id)}
-                          class="w-full group hover:bg-dark-50 dark:hover:bg-dark-800 flex items-start justify-start ltr:text-left rtl:text-right px-4 py-2 text-sm focus:outline-hidden"
+                          class="group hover:bg-dark-50 dark:hover:bg-dark-800 flex w-full items-start justify-start px-4 py-2 text-sm focus:outline-hidden ltr:text-left rtl:text-right"
                         >
-                          <span class="shrink-0 flex items-center justify-center h-5 w-5 -ltr:ml-1 rtl:mr-1">
-                            <span class="bg-yellow-400 inline-block h-2 w-2 rounded-md"></span>
+                          <span class="-ltr:ml-1 flex h-5 w-5 shrink-0 items-center justify-center rtl:mr-1">
+                            <span class="inline-block h-2 w-2 rounded-md bg-yellow-400"></span>
                           </span>
                           <div class="w-full">
                             {#if order.order_ref}
@@ -361,7 +361,7 @@ async function onRegisterDetailsClosed() {
                                 {order.order_ref}
                               </div>
                             {/if}
-                            <div class="text-xs text-center text-dark-600 dark:text-dark-400 ltr:-ml-6 rtl:-mr-6">
+                            <div class="text-dark-600 dark:text-dark-400 text-center text-xs ltr:-ml-6 rtl:-mr-6">
                               {order.order_id.substr(-20)}
                             </div>
                           </div>
@@ -369,14 +369,14 @@ async function onRegisterDetailsClosed() {
                       {/if}
                     {/each}
                   </div>
-                  <div class="border-b dark:border-dark-600 my-1"></div>
+                  <div class="dark:border-dark-600 my-1 border-b"></div>
                   <button
                     on:click={() => openNewOrder()}
-                    class="w-full group hover:bg-dark-50 dark:hover:bg-dark-800 flex items-center px-4 py-2 text-sm focus:outline-hidden"
+                    class="group hover:bg-dark-50 dark:hover:bg-dark-800 flex w-full items-center px-4 py-2 text-sm focus:outline-hidden"
                   >
                     <svg
                       xmlns="http://www.w3.org/2000/svg"
-                      class="-ltr:ml-1 rtl:mr-1 h-5 w-5"
+                      class="-ltr:ml-1 h-5 w-5 rtl:mr-1"
                       fill="none"
                       viewBox="0 0 24 24"
                       stroke="currentColor"
@@ -389,7 +389,7 @@ async function onRegisterDetailsClosed() {
               </div>
             {/if}
           </div>
-          <div class="hidden flex-1 md:flex justify-center lg:justify-start">
+          <div class="hidden flex-1 justify-center md:flex lg:justify-start">
             <div id="pos-product-search" class="w-full max-w-lg px-2 sm:px-6">
               <label for="product-search" class="sr-only">{$_('Search product')}</label>
               <AutoComplete
@@ -405,11 +405,11 @@ async function onRegisterDetailsClosed() {
         {/if}
       </div>
 
-      <div class="ltr:ml-6 rtl:mr-6 flex items-center gap-3">
+      <div class="flex items-center gap-3 ltr:ml-6 rtl:mr-6">
         {#if $_order_data?.showSearch}
           <span
             transition:fly|global={{ y: -20, duration: 200, delay: 200 }}
-            class="hidden lg:flex rounded-md border dark:border-dark-600 px-2 py-1 text-sm font-bold text-dark-500 dark:text-dark-400"
+            class="dark:border-dark-600 text-dark-500 dark:text-dark-400 hidden rounded-md border px-2 py-1 text-sm font-bold lg:flex"
           >
             {$_order_data.orders.find(o => o.order_id == $_order_data.oId)?.order_ref || ''}
           </span>
@@ -421,7 +421,7 @@ async function onRegisterDetailsClosed() {
             type="button"
             on:click={openRegisterDetails}
             transition:fly|global={{ y: -20, duration: 200 }}
-            class="flex items-center gap-1.5 px-2 py-0.5 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-md text-green-700 dark:text-green-300 hover:bg-green-100 dark:hover:bg-green-900/30 text-xs font-medium focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
+            class="flex items-center gap-1.5 rounded-md border border-green-200 bg-green-50 px-2 py-0.5 text-xs font-medium text-green-700 hover:bg-green-100 focus:ring-2 focus:ring-green-500 focus:ring-offset-2 focus:outline-hidden dark:border-green-800 dark:bg-green-900/20 dark:text-green-300 dark:hover:bg-green-900/30"
           >
             <svg xmlns="http://www.w3.org/2000/svg" class="size-6" viewBox="0 0 20 20">
               <path
@@ -437,7 +437,7 @@ async function onRegisterDetailsClosed() {
           type="button"
           on:click={() => (showShorcuts = true)}
           use:shortcut={{ control: true, shift: true, code: 'KeyZ' }}
-          class="hidden lg:flex p-1 rounded-md text-dark-500 hover:text-dark-600 dark:text-dark-400 dark:hover:text-dark-300"
+          class="text-dark-500 hover:text-dark-600 dark:text-dark-400 dark:hover:text-dark-300 hidden rounded-md p-1 lg:flex"
         >
           <span class="sr-only">{$_('App shortcuts')}</span>
           <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -455,7 +455,7 @@ async function onRegisterDetailsClosed() {
             type="button"
             on:click={() => openBill()}
             use:shortcut={{ control: true, shift: true, code: 'KeyB' }}
-            class="hidden lg:flex p-1 rounded-md text-dark-500 hover:text-dark-600 dark:text-dark-400 dark:hover:text-dark-300"
+            class="text-dark-500 hover:text-dark-600 dark:text-dark-400 dark:hover:text-dark-300 hidden rounded-md p-1 lg:flex"
           >
             <span class="sr-only">{$_('Customer View')}</span>
             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -474,12 +474,12 @@ async function onRegisterDetailsClosed() {
           use:shortcut={{ control: true, shift: true, code: 'KeyA' }}
           class="{$_order_data?.showSearch
             ? 'hidden md:flex'
-            : ''} ltr:text-left rtl:text-right p-1 rounded-md text-dark-500 hover:text-dark-600 dark:text-dark-400 dark:hover:text-dark-300 relative z-0"
+            : ''} text-dark-500 hover:text-dark-600 dark:text-dark-400 dark:hover:text-dark-300 relative z-0 rounded-md p-1 ltr:text-left rtl:text-right"
         >
           <span class="sr-only">{$_('App alerts')}</span>
           <!-- animate-ping -->
           <!-- <span class="z-0 absolute inset-0 mt-1 ltr:ml-1 rtl:mr-1 inline-flex rounded-md bg-error-400 opacity-75 h-6 w-6 animate-ping"></span> -->
-          <span class="z-10 absolute inset-0 inline-flex rounded-md bg-dark-50 dark:bg-dark-900 h-8 w-8 items-center justify-center">
+          <span class="bg-dark-50 dark:bg-dark-900 absolute inset-0 z-10 inline-flex h-8 w-8 items-center justify-center rounded-md">
             <svg
               class="h-6 w-6"
               xmlns="http://www.w3.org/2000/svg"
@@ -502,12 +502,12 @@ async function onRegisterDetailsClosed() {
         {#if $AppUser.admin || $AppUser.manager}
           <!-- Reports dropdown -->
           <div class="{$_order_data?.showSearch ? 'hidden md:block' : ''} relative" use:clickOutside on:click_outside={closeReportsMenu}>
-            <div class="flex items-center justify-center h-16">
+            <div class="flex h-16 items-center justify-center">
               <button
                 type="button"
                 on:click={() => (showReportsMenu = true)}
-                class="p-1 rounded-md text-dark-500 hover:text-dark-600 dark:text-dark-400 dark:hover:text-dark-300 {showReportsMenu
-                  ? 'bg-white dark:bg-dark-700'
+                class="text-dark-500 hover:text-dark-600 dark:text-dark-400 dark:hover:text-dark-300 rounded-md p-1 {showReportsMenu
+                  ? 'dark:bg-dark-700 bg-white'
                   : ''}"
               >
                 <span class="sr-only">{$_('Open reports menu')}</span>
@@ -524,78 +524,78 @@ async function onRegisterDetailsClosed() {
               <!-- divide-y divide-dark-100 dark:divide-dark-600 -->
               <div
                 transition:fly|global={{ y: 20, duration: 200 }}
-                class="z-10 origin-top-right absolute ltr:right-0 rtl:left-0 max-w-64 whitespace-nowrap rounded-md shadow-lg py-1 bg-white dark:bg-dark-700 border border-dark-200 dark:border-dark-600 focus:outline-hidden"
+                class="dark:bg-dark-700 border-dark-200 dark:border-dark-600 absolute z-10 max-w-64 origin-top-right rounded-md border bg-white py-1 whitespace-nowrap shadow-lg focus:outline-hidden ltr:right-0 rtl:left-0"
               >
                 <a
                   use:link
                   href="/reports"
                   on:click={closeReportsMenu}
-                  class="flex items-center px-4 py-2 gap-3 truncate text-sm text-dark-700 dark:text-dark-300 hover:bg-dark-50 dark:hover:bg-dark-800 focus:outline-hidden focus:ring-0"
+                  class="text-dark-700 dark:text-dark-300 hover:bg-dark-50 dark:hover:bg-dark-800 flex items-center gap-3 truncate px-4 py-2 text-sm focus:ring-0 focus:outline-hidden"
                 >
-                  <span class="w-2.5 h-2.5 -ltr:ml-1 rtl:mr-1 shrink-0 bg-primary-500 rounded-md" aria-hidden="true"></span>
+                  <span class="-ltr:ml-1 bg-primary-500 h-2.5 w-2.5 shrink-0 rounded-md rtl:mr-1" aria-hidden="true"></span>
                   {$_('Tax & Total')}
                 </a>
                 <a
                   use:link
                   href="/reports/sales"
                   on:click={closeReportsMenu}
-                  class="flex items-center px-4 py-2 gap-3 truncate text-sm text-dark-700 dark:text-dark-300 hover:bg-dark-50 dark:hover:bg-dark-800 focus:outline-hidden focus:ring-0"
+                  class="text-dark-700 dark:text-dark-300 hover:bg-dark-50 dark:hover:bg-dark-800 flex items-center gap-3 truncate px-4 py-2 text-sm focus:ring-0 focus:outline-hidden"
                 >
-                  <span class="w-2.5 h-2.5 -ltr:ml-1 rtl:mr-1 shrink-0 bg-primary-500 rounded-md" aria-hidden="true"></span>
+                  <span class="-ltr:ml-1 bg-primary-500 h-2.5 w-2.5 shrink-0 rounded-md rtl:mr-1" aria-hidden="true"></span>
                   {$_('Sales Report')}
                 </a>
                 <a
                   use:link
                   href="/reports/purchases"
                   on:click={closeReportsMenu}
-                  class="flex items-center px-4 py-2 gap-3 truncate text-sm text-dark-700 dark:text-dark-300 hover:bg-dark-50 dark:hover:bg-dark-800 focus:outline-hidden focus:ring-0"
+                  class="text-dark-700 dark:text-dark-300 hover:bg-dark-50 dark:hover:bg-dark-800 flex items-center gap-3 truncate px-4 py-2 text-sm focus:ring-0 focus:outline-hidden"
                 >
-                  <span class="w-2.5 h-2.5 -ltr:ml-1 rtl:mr-1 shrink-0 bg-yellow-500 rounded-md" aria-hidden="true"></span>
+                  <span class="-ltr:ml-1 h-2.5 w-2.5 shrink-0 rounded-md bg-yellow-500 rtl:mr-1" aria-hidden="true"></span>
                   {$_('Purchases Report')}
                 </a>
                 <a
                   use:link
                   href="/reports/expenses"
                   on:click={closeReportsMenu}
-                  class="flex items-center px-4 py-2 gap-3 truncate text-sm text-dark-700 dark:text-dark-300 hover:bg-dark-50 dark:hover:bg-dark-800 focus:outline-hidden focus:ring-0"
+                  class="text-dark-700 dark:text-dark-300 hover:bg-dark-50 dark:hover:bg-dark-800 flex items-center gap-3 truncate px-4 py-2 text-sm focus:ring-0 focus:outline-hidden"
                 >
-                  <span class="w-2.5 h-2.5 -ltr:ml-1 rtl:mr-1 shrink-0 bg-purple-500 rounded-md" aria-hidden="true"></span>
+                  <span class="-ltr:ml-1 h-2.5 w-2.5 shrink-0 rounded-md bg-purple-500 rtl:mr-1" aria-hidden="true"></span>
                   {$_('Expenses Report')}
                 </a>
                 <a
                   use:link
                   href="/reports/payments"
                   on:click={closeReportsMenu}
-                  class="flex items-center px-4 py-2 gap-3 truncate text-sm text-dark-700 dark:text-dark-300 hover:bg-dark-50 dark:hover:bg-dark-800 focus:outline-hidden focus:ring-0"
+                  class="text-dark-700 dark:text-dark-300 hover:bg-dark-50 dark:hover:bg-dark-800 flex items-center gap-3 truncate px-4 py-2 text-sm focus:ring-0 focus:outline-hidden"
                 >
-                  <span class="w-2.5 h-2.5 -ltr:ml-1 rtl:mr-1 shrink-0 bg-green-500 rounded-md" aria-hidden="true"></span>
+                  <span class="-ltr:ml-1 h-2.5 w-2.5 shrink-0 rounded-md bg-green-500 rtl:mr-1" aria-hidden="true"></span>
                   {$_('Payments Report')}
                 </a>
                 <a
                   use:link
                   href="/reports/keepings"
                   on:click={closeReportsMenu}
-                  class="flex items-center px-4 py-2 gap-3 truncate text-sm text-dark-700 dark:text-dark-300 hover:bg-dark-50 dark:hover:bg-dark-800 focus:outline-hidden focus:ring-0"
+                  class="text-dark-700 dark:text-dark-300 hover:bg-dark-50 dark:hover:bg-dark-800 flex items-center gap-3 truncate px-4 py-2 text-sm focus:ring-0 focus:outline-hidden"
                 >
-                  <span class="w-2.5 h-2.5 -ltr:ml-1 rtl:mr-1 shrink-0 bg-pink-500 rounded-md" aria-hidden="true"></span>
+                  <span class="-ltr:ml-1 h-2.5 w-2.5 shrink-0 rounded-md bg-pink-500 rtl:mr-1" aria-hidden="true"></span>
                   {$_('Keepings Report')}
                 </a>
                 <a
                   use:link
                   href="/reports/customers"
                   on:click={closeReportsMenu}
-                  class="flex items-center px-4 py-2 gap-3 truncate text-sm text-dark-700 dark:text-dark-300 hover:bg-dark-50 dark:hover:bg-dark-800 focus:outline-hidden focus:ring-0"
+                  class="text-dark-700 dark:text-dark-300 hover:bg-dark-50 dark:hover:bg-dark-800 flex items-center gap-3 truncate px-4 py-2 text-sm focus:ring-0 focus:outline-hidden"
                 >
-                  <span class="w-2.5 h-2.5 -ltr:ml-1 rtl:mr-1 shrink-0 bg-primary-500 rounded-md" aria-hidden="true"></span>
+                  <span class="-ltr:ml-1 bg-primary-500 h-2.5 w-2.5 shrink-0 rounded-md rtl:mr-1" aria-hidden="true"></span>
                   {$_('Customer Statement')}
                 </a>
                 <a
                   use:link
                   href="/reports/suppliers"
                   on:click={closeReportsMenu}
-                  class="flex items-center px-4 py-2 gap-3 truncate text-sm text-dark-700 dark:text-dark-300 hover:bg-dark-50 dark:hover:bg-dark-800 focus:outline-hidden focus:ring-0"
+                  class="text-dark-700 dark:text-dark-300 hover:bg-dark-50 dark:hover:bg-dark-800 flex items-center gap-3 truncate px-4 py-2 text-sm focus:ring-0 focus:outline-hidden"
                 >
-                  <span class="w-2.5 h-2.5 -ltr:ml-1 rtl:mr-1 shrink-0 bg-error-500 rounded-md" aria-hidden="true"></span>
+                  <span class="-ltr:ml-1 bg-error-500 h-2.5 w-2.5 shrink-0 rounded-md rtl:mr-1" aria-hidden="true"></span>
                   {$_('Supplier Statement')}
                 </a>
               </div>
@@ -609,7 +609,7 @@ async function onRegisterDetailsClosed() {
               use:shortcut={{ control: true, shift: true, code: 'Comma' }}
               class="{$_order_data?.showSearch
                 ? 'hidden md:flex'
-                : ''} p-1 rounded-md text-dark-500 hover:text-dark-600 dark:text-dark-400 dark:hover:text-dark-300"
+                : ''} text-dark-500 hover:text-dark-600 dark:text-dark-400 dark:hover:text-dark-300 rounded-md p-1"
             >
               <span class="sr-only">{$_('Open settings')}</span>
               <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -627,12 +627,12 @@ async function onRegisterDetailsClosed() {
 
         <!-- Profile dropdown -->
         <div class="relative" use:clickOutside on:click_outside={closeUserMenu}>
-          <div class="flex items-center justify-center h-16">
+          <div class="flex h-16 items-center justify-center">
             <button
               type="button"
               on:click={() => (showUserMenu = true)}
-              class="max-w-xs h-8 px-0 lg:px-3 flex items-center text-sm text-dark-500 hover:text-dark-600 dark:text-dark-400 dark:hover:text-dark-300 rounded-md {showUserMenu
-                ? 'bg-white dark:bg-dark-700'
+              class="text-dark-500 hover:text-dark-600 dark:text-dark-400 dark:hover:text-dark-300 flex h-8 max-w-xs items-center rounded-md px-0 text-sm lg:px-3 {showUserMenu
+                ? 'dark:bg-dark-700 bg-white'
                 : ''}"
             >
               <span class="sr-only">{$_('Open user menu')}</span>
@@ -645,10 +645,10 @@ async function onRegisterDetailsClosed() {
                   ></path>
                 </svg>
               </div>
-              <div class="hidden lg:flex md:item-center">
+              <div class="md:item-center hidden lg:flex">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
-                  class="ltr:-ml-2 rtl:-mr-2 ltr:mr-1 rtl:ml-1 h-6 w-6"
+                  class="h-6 w-6 ltr:mr-1 ltr:-ml-2 rtl:-mr-2 rtl:ml-1"
                   viewBox="0 0 20 20"
                   fill="currentColor"
                 >
@@ -658,7 +658,7 @@ async function onRegisterDetailsClosed() {
                     clip-rule="evenodd"
                   ></path>
                 </svg>
-                <div class="flex items-center capitalize text-dark-900 dark:text-dark-100">
+                <div class="text-dark-900 dark:text-dark-100 flex items-center capitalize">
                   {$AppUser ? $AppUser.name : ''}
                 </div>
               </div>
@@ -668,14 +668,14 @@ async function onRegisterDetailsClosed() {
           {#if showUserMenu}
             <div
               transition:fly|global={{ y: 20, duration: 200 }}
-              class="z-10 origin-top-right absolute ltr:right-0 rtl:left-0 w-48 rounded-md shadow-lg py-1 bg-white dark:bg-dark-700 border border-dark-200 dark:border-dark-600 focus:outline-hidden"
+              class="dark:bg-dark-700 border-dark-200 dark:border-dark-600 absolute z-10 w-48 origin-top-right rounded-md border bg-white py-1 shadow-lg focus:outline-hidden ltr:right-0 rtl:left-0"
             >
               <!-- Active: "bg-dark-100", Not Active: "" -->
               <a
                 use:link
                 href="/profile"
                 on:click={closeUserMenu}
-                class="block px-4 py-2 text-sm text-dark-700 dark:text-dark-300 hover:bg-dark-50 dark:hover:bg-dark-800 focus:outline-hidden focus:ring-0"
+                class="text-dark-700 dark:text-dark-300 hover:bg-dark-50 dark:hover:bg-dark-800 block px-4 py-2 text-sm focus:ring-0 focus:outline-hidden"
               >
                 {$_('Your Profile')}
               </a>
@@ -684,18 +684,18 @@ async function onRegisterDetailsClosed() {
                 use:link
                 href="/change_password"
                 on:click={closeUserMenu}
-                class="block px-4 py-2 text-sm text-dark-700 dark:text-dark-300 hover:bg-dark-50 dark:hover:bg-dark-800 focus:outline-hidden focus:ring-0"
+                class="text-dark-700 dark:text-dark-300 hover:bg-dark-50 dark:hover:bg-dark-800 block px-4 py-2 text-sm focus:ring-0 focus:outline-hidden"
               >
                 {$_('Change Password')}
               </a>
 
-              <div class="my-1 border-b border-dark-200 dark:border-dark-600"></div>
+              <div class="border-dark-200 dark:border-dark-600 my-1 border-b"></div>
 
               <a
                 href="/#"
                 on:click={signout}
                 on:click={closeUserMenu}
-                class="block px-4 py-2 text-sm text-dark-700 dark:text-dark-300 hover:bg-dark-50 dark:hover:bg-dark-800 focus:outline-hidden focus:ring-0"
+                class="text-dark-700 dark:text-dark-300 hover:bg-dark-50 dark:hover:bg-dark-800 block px-4 py-2 text-sm focus:ring-0 focus:outline-hidden"
               >
                 {$_('Sign out')}
               </a>
@@ -708,10 +708,10 @@ async function onRegisterDetailsClosed() {
             type="button"
             on:click={() => toggleOrder()}
             use:shortcut={{ control: true, shift: true, code: 'KeyO' }}
-            class="flex items-center lg:hidden ltr:ml-1 rtl:mr-1 px-3 py-2 text-sm font-bold rounded-md text-dark-500 hover:text-dark-600 dark:text-dark-400 dark:hover:text-dark-300"
+            class="text-dark-500 hover:text-dark-600 dark:text-dark-400 dark:hover:text-dark-300 flex items-center rounded-md px-3 py-2 text-sm font-bold lg:hidden ltr:ml-1 rtl:mr-1"
           >
             <span class="sr-only">{$_('View order')}</span>
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 my-px mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <svg xmlns="http://www.w3.org/2000/svg" class="my-px mr-1 h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
             </svg>
             {$_order_data.orders.find(o => o.order_id == $_order_data.oId)?.order_ref || ''}
@@ -724,37 +724,37 @@ async function onRegisterDetailsClosed() {
 
 {#if showModal}
   <Modal on:close={() => (showModal = false)} maxWidth="max-w-2xl">
-    <div class="-m-6 bg-white dark:bg-dark-900 shadow-sm overflow-hidden sm:rounded-lg">
+    <div class="dark:bg-dark-900 -m-6 overflow-hidden bg-white shadow-sm sm:rounded-lg">
       <div class="px-4 py-4 sm:px-6">
         <h3 class="text-lg leading-6 font-medium">
           {$_('Application Alerts')}
         </h3>
         <!-- <p class="mt-1 max-w-2xl text-sm">{$_('Please note the shortcut keys below.')}</p> -->
       </div>
-      <div class="border-t border-dark-200 dark:border-dark-700 px-4 pb-4">
+      <div class="border-dark-200 dark:border-dark-700 border-t px-4 pb-4">
         {#if loading}
           <Loading height="h-56 rounded-md mt-4" />
         {:else}
           <dl class="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <button
               on:click={() => goTo('/products?alerts=1')}
-              class="block ltr:text-left rtl:text-right w-full mt-4 px-4 py-5 bg-dark-50 border dark:border-dark-700 dark:bg-dark-800 hover:bg-dark-100 dark:hover:bg-dark-700 rounded-lg overflow-hidden sm:p-6"
+              class="bg-dark-50 dark:border-dark-700 dark:bg-dark-800 hover:bg-dark-100 dark:hover:bg-dark-700 mt-4 block w-full overflow-hidden rounded-lg border px-4 py-5 sm:p-6 ltr:text-left rtl:text-right"
             >
-              <dt class="text-sm font-medium text-dark-500 dark:text-dark-400 truncate">
+              <dt class="text-dark-500 dark:text-dark-400 truncate text-sm font-medium">
                 {$_('Low Stock Items')}
               </dt>
-              <dd class="mt-1 text-3xl font-semibold text-dark-900 dark:text-dark-100">
+              <dd class="text-dark-900 dark:text-dark-100 mt-1 text-3xl font-semibold">
                 {alerts.items}
               </dd>
             </button>
             <button
               on:click={() => goTo('/customers?overdue=1')}
-              class="block ltr:text-left rtl:text-right w-full mt-4 px-4 py-5 bg-dark-50 border dark:border-dark-700 dark:bg-dark-800 hover:bg-dark-100 dark:hover:bg-dark-700 rounded-lg overflow-hidden sm:p-6"
+              class="bg-dark-50 dark:border-dark-700 dark:bg-dark-800 hover:bg-dark-100 dark:hover:bg-dark-700 mt-4 block w-full overflow-hidden rounded-lg border px-4 py-5 sm:p-6 ltr:text-left rtl:text-right"
             >
-              <dt class="text-sm font-medium text-dark-500 dark:text-dark-400 truncate">
+              <dt class="text-dark-500 dark:text-dark-400 truncate text-sm font-medium">
                 {$_('Customers reaching limit')}
               </dt>
-              <dd class="mt-1 text-3xl font-semibold text-dark-900 dark:text-dark-100">
+              <dd class="text-dark-900 dark:text-dark-100 mt-1 text-3xl font-semibold">
                 {alerts.customers}
               </dd>
             </button>
@@ -762,23 +762,23 @@ async function onRegisterDetailsClosed() {
           <dl class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
             <button
               on:click={() => goTo('/sales?status=pending')}
-              class="block ltr:text-left rtl:text-right px-4 py-5 bg-dark-50 border dark:border-dark-700 dark:bg-dark-800 hover:bg-dark-100 dark:hover:bg-dark-700 rounded-lg overflow-hidden sm:p-6"
+              class="bg-dark-50 dark:border-dark-700 dark:bg-dark-800 hover:bg-dark-100 dark:hover:bg-dark-700 block overflow-hidden rounded-lg border px-4 py-5 sm:p-6 ltr:text-left rtl:text-right"
             >
-              <dt class="text-sm font-medium text-dark-500 dark:text-dark-400 truncate">
+              <dt class="text-dark-500 dark:text-dark-400 truncate text-sm font-medium">
                 {$_('Pending Sales')}
               </dt>
-              <dd class="mt-1 text-3xl font-semibold text-dark-900 dark:text-dark-100">
+              <dd class="text-dark-900 dark:text-dark-100 mt-1 text-3xl font-semibold">
                 {alerts.sales}
               </dd>
             </button>
             <button
               on:click={() => goTo('/purchases?status=pending')}
-              class="block ltr:text-left rtl:text-right px-4 py-5 bg-dark-50 border dark:border-dark-700 dark:bg-dark-800 hover:bg-dark-100 dark:hover:bg-dark-700 rounded-lg overflow-hidden sm:p-6"
+              class="bg-dark-50 dark:border-dark-700 dark:bg-dark-800 hover:bg-dark-100 dark:hover:bg-dark-700 block overflow-hidden rounded-lg border px-4 py-5 sm:p-6 ltr:text-left rtl:text-right"
             >
-              <dt class="text-sm font-medium text-dark-500 dark:text-dark-400 truncate">
+              <dt class="text-dark-500 dark:text-dark-400 truncate text-sm font-medium">
                 {$_('Pending Purchases')}
               </dt>
-              <dd class="mt-1 text-3xl font-semibold text-dark-900 dark:text-dark-100">
+              <dd class="text-dark-900 dark:text-dark-100 mt-1 text-3xl font-semibold">
                 {alerts.purchases}
               </dd>
             </button>
@@ -791,7 +791,7 @@ async function onRegisterDetailsClosed() {
 
 {#if showShorcuts}
   <Modal on:close={() => (showShorcuts = false)} maxWidth="max-w-md lg:max-w-3xl">
-    <div class="-m-6 bg-white dark:bg-dark-900 shadow-sm overflow-hidden sm:rounded-lg">
+    <div class="dark:bg-dark-900 -m-6 overflow-hidden bg-white shadow-sm sm:rounded-lg">
       <div class="px-4 py-5 sm:px-6">
         <h3 class="text-lg leading-6 font-medium">
           {$_('Application Shortcuts')}
@@ -800,26 +800,26 @@ async function onRegisterDetailsClosed() {
           {$_('Please note the shortcut keys below.')}
         </p>
       </div>
-      <div class="border-t border-dark-200 dark:border-dark-700">
-        <dl class="grid grid-cols-1 lg:grid-cols-2 dark:bg-dark-800 divide-x dark:divide-dark-700">
+      <div class="border-dark-200 dark:border-dark-700 border-t">
+        <dl class="dark:bg-dark-800 dark:divide-dark-700 grid grid-cols-1 divide-x lg:grid-cols-2">
           <div class="px-4 py-3 sm:grid sm:grid-cols-3 sm:items-center sm:gap-4 sm:px-6">
             <dt class="text-sm font-medium">{$_('Dashboard')}</dt>
-            <dd class="mt-1 text-sm sm:mt-0 sm:col-span-2">
-              <code class="border dark:border-dark-600 text-xs rounded-md px-2 py-1 ltr:ml-1 rtl:mr-1">Control + Shift + D</code>
+            <dd class="mt-1 text-sm sm:col-span-2 sm:mt-0">
+              <code class="dark:border-dark-600 rounded-md border px-2 py-1 text-xs ltr:ml-1 rtl:mr-1">Control + Shift + D</code>
             </dd>
           </div>
           {#if $AppUser.admin}
             <div class="px-4 py-3 sm:grid sm:grid-cols-3 sm:items-center sm:gap-4 sm:px-6">
               <dt class="text-sm font-medium">{$_('Settings')}</dt>
-              <dd class="mt-1 text-sm sm:mt-0 sm:col-span-2">
-                <code class="border dark:border-dark-600 text-xs rounded-md px-2 py-1 ltr:ml-1 rtl:mr-1">Control + Shift + ,</code>
+              <dd class="mt-1 text-sm sm:col-span-2 sm:mt-0">
+                <code class="dark:border-dark-600 rounded-md border px-2 py-1 text-xs ltr:ml-1 rtl:mr-1">Control + Shift + ,</code>
               </dd>
             </div>
           {/if}
           <div class="px-4 py-3 sm:grid sm:grid-cols-3 sm:items-center sm:gap-4 sm:px-6">
             <dt class="text-sm font-medium">{$_('POS')}</dt>
-            <dd class="mt-1 text-sm sm:mt-0 sm:col-span-2">
-              <code class="border dark:border-dark-600 text-xs rounded-md px-2 py-1 ltr:ml-1 rtl:mr-1">Alt + P</code>
+            <dd class="mt-1 text-sm sm:col-span-2 sm:mt-0">
+              <code class="dark:border-dark-600 rounded-md border px-2 py-1 text-xs ltr:ml-1 rtl:mr-1">Alt + P</code>
             </dd>
           </div>
           <!-- <div class="px-4 py-3 sm:grid sm:grid-cols-3 sm:items-center sm:gap-4 sm:px-6">
@@ -833,16 +833,16 @@ async function onRegisterDetailsClosed() {
           </div> -->
           <div class="px-4 py-3 sm:grid sm:grid-cols-3 sm:items-center sm:gap-4 sm:px-6">
             <dt class="text-sm font-medium">{$_('Alerts')}</dt>
-            <dd class="mt-1 text-sm sm:mt-0 sm:col-span-2">
-              <span class="inline-block border dark:border-dark-600 text-xs rounded-md px-2 py-1">
+            <dd class="mt-1 text-sm sm:col-span-2 sm:mt-0">
+              <span class="dark:border-dark-600 inline-block rounded-md border px-2 py-1 text-xs">
                 <div><code class="ltr:ml-1 rtl:mr-1">Control + Shift + A</code></div>
               </span>
             </dd>
           </div>
           <div class="px-4 py-3 sm:grid sm:grid-cols-3 sm:items-center sm:gap-4 sm:px-6">
             <dt class="text-sm font-medium">{$_('Sales')}</dt>
-            <dd class="mt-1 text-xs sm:mt-0 sm:col-span-2">
-              <span class="inline-block border dark:border-dark-600 text-xs rounded-md px-2 py-1">
+            <dd class="mt-1 text-xs sm:col-span-2 sm:mt-0">
+              <span class="dark:border-dark-600 inline-block rounded-md border px-2 py-1 text-xs">
                 <div>
                   {$_('Add')} &rarr; <code class="ltr:ml-1 rtl:mr-1">Control + Alt + S</code>
                 </div>
@@ -855,8 +855,8 @@ async function onRegisterDetailsClosed() {
           </div>
           <div class="px-4 py-3 sm:grid sm:grid-cols-3 sm:items-center sm:gap-4 sm:px-6">
             <dt class="text-sm font-medium">{$_('Customers')}</dt>
-            <dd class="mt-1 text-xs sm:mt-0 sm:col-span-2">
-              <span class="inline-block border dark:border-dark-600 text-xs rounded-md px-2 py-1">
+            <dd class="mt-1 text-xs sm:col-span-2 sm:mt-0">
+              <span class="dark:border-dark-600 inline-block rounded-md border px-2 py-1 text-xs">
                 <div>
                   {$_('Add')} &rarr; <code class="ltr:ml-1 rtl:mr-1">Control + Alt + C</code>
                 </div>
@@ -870,8 +870,8 @@ async function onRegisterDetailsClosed() {
           {#if $AppUser.admin || $AppUser.manager}
             <div class="px-4 py-3 sm:grid sm:grid-cols-3 sm:items-center sm:gap-4 sm:px-6">
               <dt class="text-sm font-medium">{$_('Purchases')}</dt>
-              <dd class="mt-1 text-xs sm:mt-0 sm:col-span-2">
-                <span class="inline-block border dark:border-dark-600 text-xs rounded-md px-2 py-1">
+              <dd class="mt-1 text-xs sm:col-span-2 sm:mt-0">
+                <span class="dark:border-dark-600 inline-block rounded-md border px-2 py-1 text-xs">
                   <div>
                     {$_('Add')} &rarr;
                     <code class="ltr:ml-1 rtl:mr-1">Control + Alt + P</code>
@@ -885,8 +885,8 @@ async function onRegisterDetailsClosed() {
             </div>
             <div class="px-4 py-3 sm:grid sm:grid-cols-3 sm:items-center sm:gap-4 sm:px-6">
               <dt class="text-sm font-medium">{$_('Suppliers')}</dt>
-              <dd class="mt-1 text-xs sm:mt-0 sm:col-span-2">
-                <span class="inline-block border dark:border-dark-600 text-xs rounded-md px-2 py-1">
+              <dd class="mt-1 text-xs sm:col-span-2 sm:mt-0">
+                <span class="dark:border-dark-600 inline-block rounded-md border px-2 py-1 text-xs">
                   <div>
                     {$_('Add')} &rarr;
                     <code class="ltr:ml-1 rtl:mr-1">Control + Alt + X</code>
@@ -901,8 +901,8 @@ async function onRegisterDetailsClosed() {
           {/if}
           <div class="px-4 py-3 sm:grid sm:grid-cols-3 sm:items-center sm:gap-4 sm:px-6">
             <dt class="text-sm font-medium">{$_('Payments')}</dt>
-            <dd class="mt-1 text-xs sm:mt-0 sm:col-span-2">
-              <span class="inline-block border dark:border-dark-600 text-xs rounded-md px-2 py-1">
+            <dd class="mt-1 text-xs sm:col-span-2 sm:mt-0">
+              <span class="dark:border-dark-600 inline-block rounded-md border px-2 py-1 text-xs">
                 <div>
                   {$_('Add')} &rarr; <code class="ltr:ml-1 rtl:mr-1">Control + Alt + M</code>
                 </div>
@@ -915,8 +915,8 @@ async function onRegisterDetailsClosed() {
           </div>
           <div class="px-4 py-3 sm:grid sm:grid-cols-3 sm:items-center sm:gap-4 sm:px-6">
             <dt class="text-sm font-medium">{$_('Expenses')}</dt>
-            <dd class="mt-1 text-xs sm:mt-0 sm:col-span-2">
-              <span class="inline-block border dark:border-dark-600 text-xs rounded-md px-2 py-1">
+            <dd class="mt-1 text-xs sm:col-span-2 sm:mt-0">
+              <span class="dark:border-dark-600 inline-block rounded-md border px-2 py-1 text-xs">
                 <div>
                   {$_('Add')} &rarr; <code class="ltr:ml-1 rtl:mr-1">Control + Alt + E</code>
                 </div>
@@ -930,8 +930,8 @@ async function onRegisterDetailsClosed() {
           {#if $AppUser.admin || $AppUser.manager}
             <div class="px-4 py-3 sm:grid sm:grid-cols-3 sm:items-center sm:gap-4 sm:px-6">
               <dt class="text-sm font-medium">{$_('Keepings')}</dt>
-              <dd class="mt-1 text-xs sm:mt-0 sm:col-span-2">
-                <span class="inline-block border dark:border-dark-600 text-xs rounded-md px-2 py-1">
+              <dd class="mt-1 text-xs sm:col-span-2 sm:mt-0">
+                <span class="dark:border-dark-600 inline-block rounded-md border px-2 py-1 text-xs">
                   <div>
                     {$_('Add')} &rarr;
                     <code class="ltr:ml-1 rtl:mr-1">Control + Alt + K</code>
@@ -946,8 +946,8 @@ async function onRegisterDetailsClosed() {
           {/if}
           <div class="px-4 py-3 sm:grid sm:grid-cols-3 sm:items-center sm:gap-4 sm:px-6">
             <dt class="text-sm font-medium">{$_('Products')}</dt>
-            <dd class="mt-1 text-xs sm:mt-0 sm:col-span-2">
-              <span class="inline-block border dark:border-dark-600 text-xs rounded-md px-2 py-1">
+            <dd class="mt-1 text-xs sm:col-span-2 sm:mt-0">
+              <span class="dark:border-dark-600 inline-block rounded-md border px-2 py-1 text-xs">
                 <div>
                   {$_('Add')} &rarr; <code class="ltr:ml-1 rtl:mr-1">Control + Alt + I</code>
                 </div>
@@ -960,8 +960,8 @@ async function onRegisterDetailsClosed() {
           </div>
           <div class="px-4 py-3 sm:grid sm:grid-cols-3 sm:items-center sm:gap-4 sm:px-6">
             <dt class="text-sm font-medium">{$_('Gift Cards')}</dt>
-            <dd class="mt-1 text-xs sm:mt-0 sm:col-span-2">
-              <span class="inline-block border dark:border-dark-600 text-xs rounded-md px-2 py-1">
+            <dd class="mt-1 text-xs sm:col-span-2 sm:mt-0">
+              <span class="dark:border-dark-600 inline-block rounded-md border px-2 py-1 text-xs">
                 <div>
                   {$_('Add')} &rarr; <code class="ltr:ml-1 rtl:mr-1">Control + Alt + G</code>
                 </div>
@@ -974,8 +974,8 @@ async function onRegisterDetailsClosed() {
           </div>
           <div class="px-4 py-3 sm:grid sm:grid-cols-3 sm:items-center sm:gap-4 sm:px-6">
             <dt class="text-sm font-medium">{$_('Categories')}</dt>
-            <dd class="mt-1 text-xs sm:mt-0 sm:col-span-2">
-              <span class="inline-block border dark:border-dark-600 text-xs rounded-md px-2 py-1">
+            <dd class="mt-1 text-xs sm:col-span-2 sm:mt-0">
+              <span class="dark:border-dark-600 inline-block rounded-md border px-2 py-1 text-xs">
                 <div>
                   {$_('Add')} &rarr; <code class="ltr:ml-1 rtl:mr-1">Control + Alt + F</code>
                 </div>
@@ -988,8 +988,8 @@ async function onRegisterDetailsClosed() {
           </div>
           <div class="px-4 py-3 sm:grid sm:grid-cols-3 sm:items-center sm:gap-4 sm:px-6">
             <dt class="text-sm font-medium">{$_('Units')}</dt>
-            <dd class="mt-1 text-xs sm:mt-0 sm:col-span-2">
-              <span class="inline-block border dark:border-dark-600 text-xs rounded-md px-2 py-1">
+            <dd class="mt-1 text-xs sm:col-span-2 sm:mt-0">
+              <span class="dark:border-dark-600 inline-block rounded-md border px-2 py-1 text-xs">
                 <div>
                   {$_('Add')} &rarr; <code class="ltr:ml-1 rtl:mr-1">Control + Alt + M</code>
                 </div>
@@ -1002,8 +1002,8 @@ async function onRegisterDetailsClosed() {
           </div>
           <div class="px-4 py-3 sm:grid sm:grid-cols-3 sm:items-center sm:gap-4 sm:px-6">
             <dt class="text-sm font-medium">{$_('Taxes')}</dt>
-            <dd class="mt-1 text-xs sm:mt-0 sm:col-span-2">
-              <span class="inline-block border dark:border-dark-600 text-xs rounded-md px-2 py-1">
+            <dd class="mt-1 text-xs sm:col-span-2 sm:mt-0">
+              <span class="dark:border-dark-600 inline-block rounded-md border px-2 py-1 text-xs">
                 <div>
                   {$_('Add')} &rarr; <code class="ltr:ml-1 rtl:mr-1">Control + Alt + T</code>
                 </div>
@@ -1017,8 +1017,8 @@ async function onRegisterDetailsClosed() {
           {#if $AppUser.admin}
             <div class="px-4 py-3 sm:grid sm:grid-cols-3 sm:items-center sm:gap-4 sm:px-6">
               <dt class="text-sm font-medium">{$_('Users')}</dt>
-              <dd class="mt-1 text-xs sm:mt-0 sm:col-span-2">
-                <span class="inline-block border dark:border-dark-600 text-xs rounded-md px-2 py-1">
+              <dd class="mt-1 text-xs sm:col-span-2 sm:mt-0">
+                <span class="dark:border-dark-600 inline-block rounded-md border px-2 py-1 text-xs">
                   <div>
                     {$_('Add')} &rarr;
                     <code class="ltr:ml-1 rtl:mr-1">Control + Alt + U</code>
@@ -1033,10 +1033,10 @@ async function onRegisterDetailsClosed() {
           {/if}
           <div class="py-1"></div>
         </dl>
-        <div class="border-t border-dark-200 dark:border-dark-700 px-4 py-3 sm:grid sm:grid-cols-6 sm:items-center sm:gap-4 sm:px-6">
+        <div class="border-dark-200 dark:border-dark-700 border-t px-4 py-3 sm:grid sm:grid-cols-6 sm:items-center sm:gap-4 sm:px-6">
           <dt class="text-sm font-medium">{$_('Reports')}</dt>
-          <dd class="mt-1 text-xs sm:mt-0 sm:col-span-5">
-            <span class="grid sm:grid-cols-2 border dark:border-dark-600 text-xs rounded-md px-2 py-1">
+          <dd class="mt-1 text-xs sm:col-span-5 sm:mt-0">
+            <span class="dark:border-dark-600 grid rounded-md border px-2 py-1 text-xs sm:grid-cols-2">
               <div>
                 {$_('Sales')} &rarr; <code class="ltr:ml-1 rtl:mr-1">Alt + Shift + S</code>
               </div>

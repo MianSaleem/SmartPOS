@@ -1,18 +1,17 @@
-import dayjs from 'dayjs';
-import { PurchaseItem } from './PurchaseItem';
 import {
+  ArrayMaxSize,
+  ArrayMinSize,
+  ArrayNotEmpty,
+  IsBoolean,
   IsDateString,
-  Length,
-  IsString,
-  IsOptional,
+  IsIn,
   IsNotEmpty,
   IsNumber,
-  IsIn,
-  ArrayNotEmpty,
-  ArrayMinSize,
-  ArrayMaxSize,
-  IsBoolean,
+  IsOptional,
+  Length,
 } from 'class-validator';
+import dayjs from 'dayjs';
+import { PurchaseItem } from './PurchaseItem';
 
 export class Purchase {
   id?: string;

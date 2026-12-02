@@ -301,40 +301,45 @@ async function onRegisterOpened() {
 
 <div
   id="page"
-  out:fly|global="{{ duration: 100, y: 25 }}"
-  in:fly|global="{{ duration: 200, y: 25, delay: 100 }}"
-  class="print:hidden page sm:-mb-12 sm:overflow-hidden">
+  out:fly|global={{ duration: 100, y: 25 }}
+  in:fly|global={{ duration: 200, y: 25, delay: 100 }}
+  class="page sm:-mb-12 sm:overflow-hidden print:hidden"
+>
   {#if loading}
     <Loading height="h-96" />
   {:else}
     <div class="h-page lg:overflow-hidden">
-      <div class="lg:flex sm:h-page lg:overflow-hidden">
-        <div class="print:hidden block sm:flex flex-1 sm:h-page sm:overflow-hidden">
+      <div class="sm:h-page lg:flex lg:overflow-hidden">
+        <div class="sm:h-page block flex-1 sm:flex sm:overflow-hidden print:hidden">
           <div
-            class="print:hidden block bg-white dark:bg-dark-800 print:dark:bg-white w-full sm:w-48 xl:w-56 h-auto sm:h-page sm:overflow-y-auto sm:overflow-x-hidden">
-            <div class="pl-2 py-2 ltr:pr-4 rtl:pl-4 w-full sm:w-48 xl:w-56 grid gap-2 grid-cols-2 sm:grid-cols-1">
+            class="dark:bg-dark-800 sm:h-page block h-auto w-full bg-white sm:w-48 sm:overflow-x-hidden sm:overflow-y-auto xl:w-56 print:hidden print:dark:bg-white"
+          >
+            <div class="grid w-full grid-cols-2 gap-2 py-2 pl-2 sm:w-48 sm:grid-cols-1 xl:w-56 ltr:pr-4 rtl:pl-4">
               {#each categories as c}
                 <button
                   type="button"
-                  on:click="{() => changeCategory(c)}"
-                  class="group block w-full truncate ltr:text-left rtl:text-right px-3 py-2 text-sm font-medium rounded-md {category?.id ==
+                  on:click={() => changeCategory(c)}
+                  class="group block w-full truncate rounded-md px-3 py-2 text-sm font-medium ltr:text-left rtl:text-right {category?.id ==
                   c.id
                     ? 'bg-dark-100 text-dark-900 dark:bg-dark-900 dark:text-dark-100'
-                    : 'text-dark-700 dark:text-dark-300 hover:text-dark-900 dark:hover:text-dark-100 hover:bg-dark-50 dark:hover:bg-dark-700'}">
+                    : 'text-dark-700 dark:text-dark-300 hover:text-dark-900 dark:hover:text-dark-100 hover:bg-dark-50 dark:hover:bg-dark-700'}"
+                >
                   {c.name}
                 </button>
                 {#if category?.subcategories && category.subcategories.length && c.id == category.id}
                   <div
-                    transition:fly|global="{{ duration: 100, y: -25 }}"
-                    class="-mt-1 overflow-hidden border dark:border-dark-700 rounded-md">
+                    transition:fly|global={{ duration: 100, y: -25 }}
+                    class="dark:border-dark-700 -mt-1 overflow-hidden rounded-md border"
+                  >
                     {#each category.subcategories as sc}
                       <button
                         type="button"
-                        on:click="{() => changeSubcategory(sc)}"
-                        class="group block w-full truncate ltr:text-left rtl:text-right px-3 py-2 text-sm font-medium {subcategory?.name ==
+                        on:click={() => changeSubcategory(sc)}
+                        class="group block w-full truncate px-3 py-2 text-sm font-medium ltr:text-left rtl:text-right {subcategory?.name ==
                         sc.name
                           ? 'bg-dark-100 text-dark-900 dark:bg-dark-900 dark:text-dark-100'
-                          : 'text-dark-700 dark:text-dark-300 hover:text-dark-900 dark:hover:text-dark-100 hover:bg-dark-50 dark:hover:bg-dark-700'}">
+                          : 'text-dark-700 dark:text-dark-300 hover:text-dark-900 dark:hover:text-dark-100 hover:bg-dark-50 dark:hover:bg-dark-700'}"
+                      >
                         {sc.name}
                       </button>
                     {/each}
@@ -343,9 +348,10 @@ async function onRegisterOpened() {
               {/each}
             </div>
           </div>
-          <div class="print:hidden block flex-1 bg-white dark:bg-dark-800 print:dark:bg-white sm:h-page relative sm:overflow-y-auto">
+          <div class="dark:bg-dark-800 sm:h-page relative block flex-1 bg-white sm:overflow-y-auto print:hidden print:dark:bg-white">
             <div
-              class="p-3 w-full grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-2 content-start">
+              class="grid w-full grid-cols-2 content-start gap-2 p-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5"
+            >
               {#if cloading}
                 <Loading height="h-96 col-span-full" />
               {:else}
@@ -353,13 +359,15 @@ async function onRegisterOpened() {
                   {#if $_app_settings.pos_item_grid == 'Photo'}
                     <button
                       type="button"
-                      on:click="{() => addToOrder(product)}"
-                      class="p-2 border dark:border-dark-700 rounded-md truncate text-dark-700 dark:text-dark-300 hover:text-dark-900 dark:hover:text-dark-100 hover:bg-dark-100 dark:hover:bg-dark-700 flex h-32 items-center justify-center overflow-hidden focus-within:p-0">
+                      on:click={() => addToOrder(product)}
+                      class="dark:border-dark-700 text-dark-700 dark:text-dark-300 hover:text-dark-900 dark:hover:text-dark-100 hover:bg-dark-100 dark:hover:bg-dark-700 flex h-32 items-center justify-center truncate overflow-hidden rounded-md border p-2 focus-within:p-0"
+                    >
                       {#if product.photo}
                         <img
-                          alt="{product.name}"
-                          src="{URL.createObjectURL(product.photo)}"
-                          class="rounded-md max-w-full max-h-full object-cover transform transition-all hover:scale-125" />
+                          alt={product.name}
+                          src={URL.createObjectURL(product.photo)}
+                          class="max-h-full max-w-full transform rounded-md object-cover transition-all hover:scale-125"
+                        />
                       {:else}
                         {product.name}
                       {/if}
@@ -367,8 +375,9 @@ async function onRegisterOpened() {
                   {:else if $_app_settings.pos_item_grid == 'Name'}
                     <button
                       type="button"
-                      on:click="{() => addToOrder(product)}"
-                      class="p-2 border dark:border-dark-700 rounded-md truncate text-dark-700 dark:text-dark-300 hover:text-dark-900 dark:hover:text-dark-100 hover:bg-dark-100 dark:hover:bg-dark-700 h-16 whitespace-normal text-center flex w-full items-start justify-center overflow-hidden">
+                      on:click={() => addToOrder(product)}
+                      class="dark:border-dark-700 text-dark-700 dark:text-dark-300 hover:text-dark-900 dark:hover:text-dark-100 hover:bg-dark-100 dark:hover:bg-dark-700 flex h-16 w-full items-start justify-center truncate overflow-hidden rounded-md border p-2 text-center whitespace-normal"
+                    >
                       <span class="my-auto">
                         {product.name}
                       </span>
@@ -376,16 +385,19 @@ async function onRegisterOpened() {
                   {:else}
                     <button
                       type="button"
-                      on:click="{() => addToOrder(product)}"
-                      class="group transition-all p-2 border dark:border-dark-700 rounded-md truncate text-dark-700 dark:text-dark-300 hover:text-dark-900 dark:hover:text-dark-100 hover:bg-dark-100 dark:hover:bg-dark-700 flex flex-col h-40 overflow-hidden">
+                      on:click={() => addToOrder(product)}
+                      class="group dark:border-dark-700 text-dark-700 dark:text-dark-300 hover:text-dark-900 dark:hover:text-dark-100 hover:bg-dark-100 dark:hover:bg-dark-700 flex h-40 flex-col truncate overflow-hidden rounded-md border p-2 transition-all"
+                    >
                       {#if product.photo}
                         <img
-                          alt="{product.name}"
-                          src="{URL.createObjectURL(product.photo)}"
-                          class="rounded-md w-full h-24 object-cover transform transition-all origin-bottom group-hover:scale-125" />
+                          alt={product.name}
+                          src={URL.createObjectURL(product.photo)}
+                          class="h-24 w-full origin-bottom transform rounded-md object-cover transition-all group-hover:scale-125"
+                        />
                       {/if}
                       <div
-                        class="transition-all flex-1 py-1 h-16 text-center flex w-full items-center justify-center overflow-hidden whitespace-normal leading-tight">
+                        class="flex h-16 w-full flex-1 items-center justify-center overflow-hidden py-1 text-center leading-tight whitespace-normal transition-all"
+                      >
                         <span class="my-auto">
                           {product.name}
                         </span>
@@ -401,15 +413,17 @@ async function onRegisterOpened() {
         {#if $_order_data?.showOrder}
           <div
             use:clickOutside
-            on:click_outside="{closeOrder}"
-            transition:fly|global="{{ duration: 200, x: 200, opacity: 0 }}"
-            class="print:hidden block fixed ltr:right-0 rtl:left-0 bottom-0 z-40 bg-white dark:bg-dark-900 w-96 h-page ltr:border-l rtl:border-r dark:border-dark-700">
-            <Order sale="{order}" on:deleted="{deleteOrder}" on:print="{print}" />
+            on:click_outside={closeOrder}
+            transition:fly|global={{ duration: 200, x: 200, opacity: 0 }}
+            class="dark:bg-dark-900 h-page dark:border-dark-700 fixed bottom-0 z-40 block w-96 bg-white ltr:right-0 ltr:border-l rtl:left-0 rtl:border-r print:hidden"
+          >
+            <Order sale={order} on:deleted={deleteOrder} on:print={print} />
           </div>
         {:else}
           <div
-            class="print:lg:hidden hidden lg:block relative bg-white dark:bg-dark-900 w-96 h-page ltr:border-l rtl:border-r dark:border-dark-700">
-            <Order sale="{order}" on:deleted="{deleteOrder}" on:print="{print}" />
+            class="dark:bg-dark-900 h-page dark:border-dark-700 relative hidden w-96 bg-white lg:block ltr:border-l rtl:border-r print:lg:hidden"
+          >
+            <Order sale={order} on:deleted={deleteOrder} on:print={print} />
           </div>
         {/if}
       </div>
@@ -418,17 +432,15 @@ async function onRegisterOpened() {
 </div>
 
 {#if open}
-  <Modal on:close="{() => closeNewOrderModal()}" maxWidth="max-w-sm">
-    <div class="p-6 -m-6">
+  <Modal on:close={() => closeNewOrderModal()} maxWidth="max-w-sm">
+    <div class="-m-6 p-6">
       <h3 class="-mt-2 text-lg leading-6 font-bold">{$_('Open New Order')}</h3>
       <div class="mt-2 max-w-xl text-sm">
         <p>{$_('Please type reference to open new order.')}</p>
       </div>
       {#if reference_error}
-        <div
-          transition:fly|global="{{ duration: 200, y: 20, opacity: 0 }}"
-          class="rounded-md bg-error-100 dark:bg-error-700 px-4 py-3 mt-4">
-          <h3 class="text-sm font-medium text-error-800 dark:text-error-100">
+        <div transition:fly|global={{ duration: 200, y: 20, opacity: 0 }} class="bg-error-100 dark:bg-error-700 mt-4 rounded-md px-4 py-3">
+          <h3 class="text-error-800 dark:text-error-100 text-sm font-medium">
             {reference_error}
           </h3>
         </div>
@@ -440,15 +452,18 @@ async function onRegisterOpened() {
             type="text"
             class="input"
             id="newOrderInput"
-            bind:value="{reference}"
-            placeholder="{$_('Order/Table Number')}"
-            on:keydown="{e => (e.key === 'Enter' ? openNewOrder() : '')}" />
+            bind:value={reference}
+            placeholder={$_('Order/Table Number')}
+            on:keydown={e => (e.key === 'Enter' ? openNewOrder() : '')}
+          />
         </div>
         <button
           type="button"
-          on:click="{() => openNewOrder()}"
-          class="mt-3 w-full inline-flex items-center justify-center px-4 py-2 border border-transparent shadow-xs font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm"
-          >{$_('Open')}</button>
+          on:click={() => openNewOrder()}
+          class="bg-primary-600 hover:bg-primary-700 focus:ring-primary-500 mt-3 inline-flex w-full items-center justify-center rounded-md border border-transparent px-4 py-2 font-medium text-white shadow-xs focus:ring-2 focus:ring-offset-2 focus:outline-hidden sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm"
+        >
+          {$_('Open')}
+        </button>
       </div>
     </div>
   </Modal>
@@ -456,19 +471,20 @@ async function onRegisterOpened() {
 
 {#if printModal}
   {#if printType == 'Receipt' && $_app_settings.default_receipt == 'a4'}
-    <Modal on:close="{() => (printModal = false)}" closeable="{false}" maxWidth="max-w-3xl">
-      <ShowSale sale="{sale}" on:close="{() => (printModal = false)}" />
+    <Modal on:close={() => (printModal = false)} closeable={false} maxWidth="max-w-3xl">
+      <ShowSale sale={sale} on:close={() => (printModal = false)} />
     </Modal>
   {:else}
-    <Modal on:close="{() => (printModal = false)}" closeable="{false}" maxWidth="max-w-sm">
+    <Modal on:close={() => (printModal = false)} closeable={false} maxWidth="max-w-sm">
       <Receipt
-        type="{printType}"
-        print_order="{printType == 'Receipt' ? sale : { ...order, customer: order_customer, user: order_user }}"
-        on:close="{() => (printModal = false)}" />
+        type={printType}
+        print_order={printType == 'Receipt' ? sale : { ...order, customer: order_customer, user: order_user }}
+        on:close={() => (printModal = false)}
+      />
     </Modal>
   {/if}
 {/if}
 
 {#if showRegisterModal}
-  <OpenRegister on:opened="{onRegisterOpened}" on:close="{() => push('/')}" />
+  <OpenRegister on:opened={onRegisterOpened} on:close={() => push('/')} />
 {/if}

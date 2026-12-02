@@ -1,4 +1,4 @@
-import { IsDateString, Length, IsString, IsEmail, IsOptional, IsNotEmpty, IsNumberString, IsNumber } from 'class-validator';
+import { IsDateString, IsNotEmpty, IsNumber, IsNumberString, IsOptional, IsString, Length } from 'class-validator';
 
 export class GiftCard {
   id?: string;

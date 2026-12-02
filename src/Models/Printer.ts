@@ -1,4 +1,4 @@
-import { IsBoolean, IsDateString, Length, IsString, IsArray, IsOptional, IsNotEmpty, IsIn } from 'class-validator';
+import { IsBoolean, IsDateString, IsIn, IsNotEmpty, IsOptional, IsString, Length } from 'class-validator';
 
 export class Printer {
   id?: string;

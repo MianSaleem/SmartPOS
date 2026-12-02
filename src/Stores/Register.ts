@@ -1,10 +1,9 @@
-import { ulid } from 'ulid';
-import dayjs from 'dayjs';
-import { _db, _rdb } from './Setup';
-import { get, _app_settings } from './AppData';
 import { format_decimal } from '@helpers/helpers';
-import { info, error } from '@tauri-apps/plugin-log';
+import { info } from '@tauri-apps/plugin-log';
 import { writable } from 'svelte/store';
+import { ulid } from 'ulid';
+import { _app_settings, get } from './AppData';
+import { _db, _rdb } from './Setup';
 
 // Store to hold the currently open register
 export const _open_register = writable(null);

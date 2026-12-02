@@ -15,9 +15,10 @@ export let fullscreen = false;
   </svg>
 {:else}
   <div
-    class="bg-dark-50/40 dark:bg-dark-800/40 w-full flex flex-col items-center justify-center {height} {fullscreen
+    class="bg-dark-50/40 dark:bg-dark-800/40 flex w-full flex-col items-center justify-center {height} {fullscreen
       ? 'fixed inset-0 z-40 min-h-screen'
-      : ''}">
+      : ''}"
+  >
     <!-- <div class="loader {size}"></div> -->
     <svg width="64" height="64" fill="none" viewBox="0 0 16 16" class="animate-spin {size}">
       <circle cx="8" cy="8" r="7" stroke="currentColor" stroke-opacity="0.25" stroke-width="2" vector-effect="non-scaling-stroke"></circle>

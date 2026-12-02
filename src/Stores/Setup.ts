@@ -1,10 +1,10 @@
+import { error } from '@tauri-apps/plugin-log';
+import Pouch from 'pouchdb-browser';
 import find from 'pouchdb-find';
 import rel from 'relational-pouch';
-import Pouch from 'pouchdb-browser';
-import { info, error } from '@tauri-apps/plugin-log';
 
-import { schema } from './Schema';
 import { push } from 'svelte-spa-router';
+import { schema } from './Schema';
 
 // let _db: any;
 Pouch.plugin(find).plugin(rel);

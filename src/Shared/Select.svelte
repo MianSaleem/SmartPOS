@@ -72,33 +72,34 @@ function selected(selection) {
 
 <div class="w-full">
   {#if label}
-    <label for="{id}" class="label mb-1">{$_(label)}</label>
+    <label for={id} class="label mb-1">{$_(label)}</label>
   {/if}
 
   <Select
-    id="{id}"
-    onfocus="{e => dispatch('focus', e)}"
-    oninput="{v => dispatch('input', v)}"
-    name="{name}"
-    label="{labelKey}"
-    itemId="{valueKey}"
-    debounceWait="{250}"
-    hasError="{!!error}"
-    onclear="{cleared}"
-    items="{suggestions}"
-    multiple="{multiple}"
-    disabled="{disabled}"
-    bind:value="{current}"
-    onchange="{selected}"
-    clearable="{clearable}"
-    searchable="{searchable}"
-    showChevron="{showChevron}"
+    id={id}
+    onfocus={e => dispatch('focus', e)}
+    oninput={v => dispatch('input', v)}
+    name={name}
+    label={labelKey}
+    itemId={valueKey}
+    debounceWait={250}
+    hasError={!!error}
+    onclear={cleared}
+    items={suggestions}
+    multiple={multiple}
+    disabled={disabled}
+    bind:value={current}
+    onchange={selected}
+    clearable={clearable}
+    searchable={searchable}
+    showChevron={showChevron}
     class="select {extraClass}"
-    loadOptions="{loadOptions}"
-    bind:filterText="{filterText}"
-    hideEmptyState="{hideEmptyState}"
-    placeholder="{placeholder ? placeholder : label ? $_(label) : ''}"
-    inputAttributes="{{ autocomplete: 'none' }}">
+    loadOptions={loadOptions}
+    bind:filterText={filterText}
+    hideEmptyState={hideEmptyState}
+    placeholder={placeholder ? placeholder : label ? $_(label) : ''}
+    inputAttributes={{ autocomplete: 'none' }}
+  >
     {#snippet chevronIcon()}
       <svg
         fill="none"
@@ -106,12 +107,13 @@ function selected(selection) {
         stroke-width="1.5"
         stroke="currentColor"
         xmlns="http://www.w3.org/2000/svg"
-        class="w-6 h-6 text-dark-400 dark:text-dark-500">
+        class="text-dark-400 dark:text-dark-500 h-6 w-6"
+      >
         <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 15L12 18.75 15.75 15m-7.5-6L12 5.25 15.75 9"></path>
       </svg>
     {/snippet}
   </Select>
   {#if error}
-    <p class="mt-1 text-sm text-error-600" id="email-error">{String(error).split(/<br\s*\/?>/)[0]}</p>
+    <p class="text-error-600 mt-1 text-sm" id="email-error">{String(error).split(/<br\s*\/?>/)[0]}</p>
   {/if}
 </div>

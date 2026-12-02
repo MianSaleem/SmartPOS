@@ -97,9 +97,9 @@ function print() {
 </svelte:head>
 
 <div in:fly|global={{ duration: 200, y: 25, delay: 100 }} out:fly|global={{ duration: 100, y: 25 }} class="page" id="page">
-  <div class="border-b border-dark-200 dark:border-dark-700 px-4 py-2 flex items-center justify-between sm:px-6">
-    <div class="flex-1 min-w-0">
-      <h1 class="text-lg font-medium leading-6 sm:truncate">
+  <div class="border-dark-200 dark:border-dark-700 flex items-center justify-between border-b px-4 py-2 sm:px-6">
+    <div class="min-w-0 flex-1">
+      <h1 class="text-lg leading-6 font-medium sm:truncate">
         {$_('Sales Report')}
         {#if status}
           ({$_('Pending')})
@@ -110,7 +110,7 @@ function print() {
       <button
         type="button"
         on:click={() => print()}
-        class="rounded-md text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-500 px-2 py-1"
+        class="text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:ring-primary-500 rounded-md px-2 py-1 focus:ring-2 focus:ring-offset-0 focus:outline-hidden"
       >
         <span class="sr-only">{$_('Print')}</span>
         <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 20 20" fill="currentColor">
@@ -124,7 +124,7 @@ function print() {
       <!-- {#if $_state?.active}
         <a use:link href="/sales/import" class="order-0 btn-secondary sm:order-1 sm:ml-3"> {$_('Import')} </a>
       {/if} -->
-      <button on:click={() => showform()} class="order-0 btn-default sm:order-1 ltr:sm:ml-3 rtl:sm:mr-3">
+      <button on:click={() => showform()} class="btn-default order-0 sm:order-1 ltr:sm:ml-3 rtl:sm:mr-3">
         {$_('Customize')}
       </button>
     </div>
@@ -134,12 +134,12 @@ function print() {
     {#if loading}
       <Loading height="h-96" />
     {:else}
-      <div class="align-middle inline-block min-w-full border-b border-dark-200 dark:border-dark-700">
+      <div class="border-dark-200 dark:border-dark-700 inline-block min-w-full border-b align-middle">
         <table class="min-w-full">
           <thead class="relative z-20">
             <tr class="">
               <th
-                class="w-80 px-6 py-3 border-b border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 print:dark:bg-white ltr:text-left rtl:text-right text-xs font-medium uppercase tracking-wider"
+                class="border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 w-80 border-b px-6 py-3 text-xs font-medium tracking-wider uppercase ltr:text-left rtl:text-right print:dark:bg-white"
               >
                 {$_('Sale')}
               </th>
@@ -152,17 +152,17 @@ function print() {
                 {$_('Status')}
               </th> -->
               <th
-                class="w-96 px-6 py-3 border-b border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 print:dark:bg-white ltr:text-left rtl:text-right text-xs font-medium uppercase tracking-wider"
+                class="border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 w-96 border-b px-6 py-3 text-xs font-medium tracking-wider uppercase ltr:text-left rtl:text-right print:dark:bg-white"
               >
                 {$_('Misc')}
               </th>
               <th
-                class="w-56 px-6 py-3 border-b border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 print:dark:bg-white text-center text-xs font-medium uppercase tracking-wider"
+                class="border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 w-56 border-b px-6 py-3 text-center text-xs font-medium tracking-wider uppercase print:dark:bg-white"
               >
                 {$_('Amount')}
               </th>
               <th
-                class="w-36 px-6 py-3 border-b border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 print:dark:bg-white text-center text-xs font-medium uppercase tracking-wider"
+                class="border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 w-36 border-b px-6 py-3 text-center text-xs font-medium tracking-wider uppercase print:dark:bg-white"
               >
                 {$_('Profit')}
               </th>
@@ -171,11 +171,11 @@ function print() {
               ></th> -->
             </tr>
           </thead>
-          <tbody class="bg-white dark:bg-dark-800 print:dark:bg-white divide-y divide-dark-100 dark:divide-dark-700">
+          <tbody class="dark:bg-dark-800 divide-dark-100 dark:divide-dark-700 divide-y bg-white print:dark:bg-white">
             {#if data.rows && data.rows.length}
               {#each data.rows as row}
                 <tr>
-                  <td class="px-6 py-3 max-w-xs whitespace-nowrap text-sm">
+                  <td class="max-w-xs px-6 py-3 text-sm whitespace-nowrap">
                     <div><span class="text-dark-500 dark:text-dark-400">{$_('Date')}:</span> {format_date(row.date) || ''}</div>
                     <div>
                       <span class="text-dark-500 dark:text-dark-400">{$_('Created at')}:</span>
@@ -198,12 +198,12 @@ function print() {
                   <!-- <td class="px-6 py-3 whitespace-nowrap text-sm ltr:text-left rtl:text-right ">
                   <div>{$_(row.status)}</div>
                 </td> -->
-                  <td class="px-6 py-3 whitespace-nowrap text-sm ltr:text-left rtl:text-right">
+                  <td class="px-6 py-3 text-sm whitespace-nowrap ltr:text-left rtl:text-right">
                     <div><span class="text-dark-500 dark:text-dark-400">{$_('Status')}:</span> {$_(row.status)}</div>
                     <div><span class="text-dark-500 dark:text-dark-400">{$_('Customer')}:</span> {row.customer?.name || ''}</div>
                     <div><span class="text-dark-500 dark:text-dark-400">{$_('Created by')}:</span> {row.user?.name || ''}</div>
                   </td>
-                  <td class="px-6 py-3 whitespace-nowrap text-sm text-right">
+                  <td class="px-6 py-3 text-right text-sm whitespace-nowrap">
                     {#if row.total_discount_amount}
                       <div>
                         <span class="text-dark-500 dark:text-dark-400">{$_('Discount')}:</span>
@@ -219,7 +219,7 @@ function print() {
                       <strong>{format_number(row.grand_total) || ''}</strong>
                     </div>
                   </td>
-                  <td class="px-6 py-3 whitespace-nowrap text-sm text-right">
+                  <td class="px-6 py-3 text-right text-sm whitespace-nowrap">
                     <div>
                       <div>
                         <span class="text-dark-500 dark:text-dark-400">{$_('PP')}:</span>
@@ -255,7 +255,7 @@ function print() {
               {/each}
             {:else}
               <tr>
-                <td colspan="100" class="px-6 py-3 whitespace-nowrap text-sm">
+                <td colspan="100" class="px-6 py-3 text-sm whitespace-nowrap">
                   {$_('No data to display')}
                 </td>
               </tr>
@@ -276,16 +276,16 @@ function print() {
 
 {#if form}
   <Modal on:close={() => (form = false)} closeable={false} maxWidth="max-w-3xl">
-    <div class="print:hidden flex items-start justify-between -mx-6 -mt-6 mb-4 px-4 py-5 sm:px-6 border-b dark:border-dark-700">
+    <div class="dark:border-dark-700 -mx-6 -mt-6 mb-4 flex items-start justify-between border-b px-4 py-5 sm:px-6 print:hidden">
       <div>
         <h3 class="text-lg leading-6 font-medium">{$_('Report Form')}</h3>
-        <p class="mt-1 max-w-2xl text-sm text-dark-500 dark:text-dark-400">{$_('Please fill the form to customize report.')}</p>
+        <p class="text-dark-500 dark:text-dark-400 mt-1 max-w-2xl text-sm">{$_('Please fill the form to customize report.')}</p>
       </div>
 
       <button
         type="button"
         on:click={() => (form = false)}
-        class="print:hidden bg-white dark:bg-dark-900 rounded-md text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-500"
+        class="dark:bg-dark-900 text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:ring-primary-500 rounded-md bg-white focus:ring-2 focus:ring-offset-0 focus:outline-hidden print:hidden"
       >
         <span class="sr-only">{$_('Close')}</span>
         <svg class="h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">

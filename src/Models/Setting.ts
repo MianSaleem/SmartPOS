@@ -1,5 +1,4 @@
-import { _ } from '@app/i18n';
-import { IsBoolean, IsDateString, Length, IsNumberString, IsOptional, IsNotEmpty, IsEmail, IsIn, isArray } from 'class-validator';
+import { IsBoolean, IsDateString, IsEmail, IsIn, IsNotEmpty, IsOptional, Length } from 'class-validator';
 
 export class Setting {
   id?: string;

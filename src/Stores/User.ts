@@ -1,12 +1,12 @@
-import { ulid } from 'ulid';
+import { error } from '@tauri-apps/plugin-log';
 import aes from 'crypto-js/aes';
+import Utf8 from 'crypto-js/enc-utf8';
 import sha1 from 'crypto-js/sha1';
 import sha256 from 'crypto-js/sha256';
-import Utf8 from 'crypto-js/enc-utf8';
-import { info, error } from '@tauri-apps/plugin-log';
+import { ulid } from 'ulid';
 
+import { _app_settings, get } from './AppData';
 import { _db, _rdb } from './Setup';
-import { get, _app_settings } from './AppData';
 
 const APPKEY = 'soMeSecretKey';
 

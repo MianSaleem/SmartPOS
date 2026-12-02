@@ -1,5 +1,5 @@
+import { IsArray, IsBoolean, IsDateString, IsNotEmpty, IsOptional, IsString, Length } from 'class-validator';
 import { SubCategory } from './SubCategory';
-import { IsBoolean, IsDateString, Length, IsString, IsArray, IsOptional, IsNotEmpty } from 'class-validator';
 
 export class Category {
   id?: string;

@@ -213,17 +213,17 @@ async function printNow() {
 </script>
 
 <div class="-m-6 flex-1 overflow-y-auto print:overflow-auto">
-  <div class="flex print:hidden items-center justify-between border-b border-dark-200 dark:border-dark-700 py-4 px-6">
-    <h1 class="text-lg font-medium leading-6 sm:truncate">
+  <div class="border-dark-200 dark:border-dark-700 flex items-center justify-between border-b px-6 py-4 print:hidden">
+    <h1 class="text-lg leading-6 font-medium sm:truncate">
       {$_('Print')}
       {$_(type)}
     </h1>
-    <div class="flex absolute top-0 ltr:right-0 rtl:left-0 pt-4 ltr:pr-4 rtl:pl-4 items-center gap-2">
+    <div class="absolute top-0 flex items-center gap-2 pt-4 ltr:right-0 ltr:pr-4 rtl:left-0 rtl:pl-4">
       {#if type == 'Receipt'}
         <button
           type="button"
           on:click={() => openCashDrawer()}
-          class="print:hidden bg-white dark:bg-dark-900 rounded-md text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-500"
+          class="dark:bg-dark-900 text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:ring-primary-500 rounded-md bg-white focus:ring-2 focus:ring-offset-0 focus:outline-hidden print:hidden"
         >
           <span class="sr-only">{$_('Open Cash Drawer')}</span>
           <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 20 20">
@@ -237,7 +237,7 @@ async function printNow() {
       <button
         type="button"
         on:click={() => printNow()}
-        class="print:hidden bg-white dark:bg-dark-900 rounded-md text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-500"
+        class="dark:bg-dark-900 text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:ring-primary-500 rounded-md bg-white focus:ring-2 focus:ring-offset-0 focus:outline-hidden print:hidden"
       >
         <span class="sr-only">{$_('Print')}</span>
         <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 20 20" fill="currentColor">
@@ -251,7 +251,7 @@ async function printNow() {
       <button
         type="button"
         on:click={() => close()}
-        class="print:hidden bg-white dark:bg-dark-900 rounded-md text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-500"
+        class="dark:bg-dark-900 text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:ring-primary-500 rounded-md bg-white focus:ring-2 focus:ring-offset-0 focus:outline-hidden print:hidden"
       >
         <span class="sr-only">{$_('Close')}</span>
         <svg class="h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
@@ -261,12 +261,12 @@ async function printNow() {
     </div>
   </div>
 
-  <div class="text-sm print:block print:w-full print:h-full print:overflow-auto max-w-sm mx-auto">
+  <div class="mx-auto max-w-sm text-sm print:block print:h-full print:w-full print:overflow-auto">
     {#if type != 'Order'}
-      <div class="px-6 mt-4 mb-2 max-w-xs mx-auto print:mt-0">
+      <div class="mx-auto mt-4 mb-2 max-w-xs px-6 print:mt-0">
         {#if $_app_settings.logo}
-          <div class="h-16 text-center mb-6" style="max-width: 300px;">
-            <img src={URL.createObjectURL($_app_settings.logo)} alt={$_app_settings.company} class="max-h-full mx-auto" />
+          <div class="mb-6 h-16 text-center" style="max-width: 300px;">
+            <img src={URL.createObjectURL($_app_settings.logo)} alt={$_app_settings.company} class="mx-auto max-h-full" />
           </div>
         {/if}
         <div class="text-center">
@@ -285,16 +285,16 @@ async function printNow() {
         </div>
       </div>
     {:else}
-      <div class="font-bold text-center mt-4 mb-2 print:mt-0">{$_app_settings.company}</div>
+      <div class="mt-4 mb-2 text-center font-bold print:mt-0">{$_app_settings.company}</div>
     {/if}
 
     {#if $_app_settings.receipt_header}
-      <div class="text-center mb-4">
+      <div class="mb-4 text-center">
         {$_app_settings.receipt_header}
       </div>
     {/if}
 
-    <div class="font-bold text-base uppercase text-center mb-4">
+    <div class="mb-4 text-center text-base font-bold uppercase">
       {$_(type)}
     </div>
 
@@ -320,10 +320,10 @@ async function printNow() {
       </ul>
     </div>
 
-    <div class="p-4 divide-y dark:divide-dark-600 print:divide-nautral-200">
+    <div class="dark:divide-dark-600 print:divide-nautral-200 divide-y p-4">
       {#if order.items && order.items.length}
-        <div class="flex gap-x-1 items-start {type != 'Order' ? 'justify-start' : 'justify-between'} py-1">
-          <div class="grow ltr:text-left rtl:text-right ltr:ml-3 rtl:mr-3">{$_('Description')}</div>
+        <div class="flex items-start gap-x-1 {type != 'Order' ? 'justify-start' : 'justify-between'} py-1">
+          <div class="grow ltr:ml-3 ltr:text-left rtl:mr-3 rtl:text-right">{$_('Description')}</div>
           <div class="w-12 text-center">{$_('Qty')}</div>
           {#if type != 'Order'}
             <div class="w-16 text-center">{$_('Price')}</div>
@@ -331,9 +331,9 @@ async function printNow() {
           {/if}
         </div>
         {#each order.items as item, index}
-          <div class="flex gap-x-1 items-start {type != 'Order' ? 'justify-start' : 'justify-between'} py-1">
+          <div class="flex items-start gap-x-1 {type != 'Order' ? 'justify-start' : 'justify-between'} py-1">
             <div class="grow ltr:text-left rtl:text-right">
-              <span class="text-xs ltr:text-right rtl:text-left w-5 inline-block">{index + 1}.</span>
+              <span class="inline-block w-5 text-xs ltr:text-right rtl:text-left">{index + 1}.</span>
               {item.name}
             </div>
             <div class="w-12 text-center">{format_quantity(item.quantity)}</div>
@@ -344,24 +344,24 @@ async function printNow() {
           </div>
         {/each}
         {#if type != 'Order'}
-          <div class="flex gap-x-1 items-start justify-between py-1 font-bold">
+          <div class="flex items-start justify-between gap-x-1 py-1 font-bold">
             <div class="grow">{$_('Total')}</div>
             <div class="w-16 ltr:text-right rtl:text-left">{format_number(order.total)}</div>
           </div>
-          <div class="flex gap-x-1 items-start justify-between py-1 font-bold">
+          <div class="flex items-start justify-between gap-x-1 py-1 font-bold">
             <div class="grow">{$_('Total Tax Amount')}</div>
             <div class="w-16 ltr:text-right rtl:text-left">{format_number(order.total_tax_amount)}</div>
           </div>
-          <div class="flex gap-x-1 items-start justify-between py-1 font-bold">
+          <div class="flex items-start justify-between gap-x-1 py-1 font-bold">
             <div class="grow">{$_('Grand Total')}</div>
             <div class="w-16 ltr:text-right rtl:text-left">{format_number(order.grand_total)}</div>
           </div>
           {#if type == 'Receipt'}
-            <div class="flex gap-x-1 items-start justify-between py-1 font-bold">
+            <div class="flex items-start justify-between gap-x-1 py-1 font-bold">
               <div class="grow">{$_('Paid')}</div>
               <div class="w-16 ltr:text-right rtl:text-left">{format_number(order.paid)}</div>
             </div>
-            <div class="flex gap-x-1 items-start justify-between py-1 font-bold">
+            <div class="flex items-start justify-between gap-x-1 py-1 font-bold">
               <div class="grow">{$_('Balance')}</div>
               <div class="w-16 ltr:text-right rtl:text-left">{format_number(order.grand_total - order.paid)}</div>
             </div>
@@ -371,21 +371,21 @@ async function printNow() {
     </div>
 
     {#if type == 'Receipt'}
-      <div class="flex items-center justify-center mb-6">
-        <div id="qr-container" class="h-[100px] w-[100px] rounded-sm overflow-hidden bg-white">
+      <div class="mb-6 flex items-center justify-center">
+        <div id="qr-container" class="h-[100px] w-[100px] overflow-hidden rounded-sm bg-white">
           <img src={qrcode_text} alt="" class="mx-w-full max-h-full" />
         </div>
       </div>
     {/if}
 
     {#if order.note}
-      <div class="text-center mb-4">
+      <div class="mb-4 text-center">
         {order.note}
       </div>
     {/if}
 
     {#if $_app_settings.receipt_footer}
-      <div class="text-center mb-4">
+      <div class="mb-4 text-center">
         {$_app_settings.receipt_footer}
       </div>
     {/if}

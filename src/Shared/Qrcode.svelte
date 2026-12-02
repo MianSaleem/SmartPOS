@@ -37,4 +37,4 @@ onMount(() => {
 });
 </script>
 
-<img src="{image}" alt="{value}" class="{className}" />
+<img src={image} alt={value} class={className} />

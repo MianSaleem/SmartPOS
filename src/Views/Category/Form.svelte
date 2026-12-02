@@ -118,15 +118,15 @@ async function handleSubmit() {
   <title>{category.id ? 'Edit Category' : 'Add New Category'} - {window.app_title}</title>
 </svelte:head> -->
 
-<div class="-m-6 relative z-40 flex-1 focus:outline-hidden">
-  <div class="flex items-center justify-between border-b border-dark-200 dark:border-dark-700 py-4 px-6">
-    <h1 class="text-lg font-medium leading-6 sm:truncate">
+<div class="relative z-40 -m-6 flex-1 focus:outline-hidden">
+  <div class="border-dark-200 dark:border-dark-700 flex items-center justify-between border-b px-6 py-4">
+    <h1 class="text-lg leading-6 font-medium sm:truncate">
       {category.id ? 'Edit Category' : 'Add New Category'}
     </h1>
     <button
       type="button"
       on:click={close}
-      class="bg-white dark:bg-dark-900 rounded-md text-dark-400 hover:text-dark-500 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-500"
+      class="dark:bg-dark-900 text-dark-400 hover:text-dark-500 focus:ring-primary-500 rounded-md bg-white focus:ring-2 focus:ring-offset-0 focus:outline-hidden"
     >
       <span class="sr-only">{$_('Close')}</span>
       <svg class="h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
@@ -135,13 +135,13 @@ async function handleSubmit() {
     </button>
   </div>
 
-  <div class="pt-4 px-4 sm:px-6">
-    <form on:submit|preventDefault={handleSubmit} autocomplete="off" class="divide-y divide-dark-200 dark:divide-dark-700">
-      <div class="pb-6 divide-y divide-dark-200 dark:divide-dark-700">
+  <div class="px-4 pt-4 sm:px-6">
+    <form on:submit|preventDefault={handleSubmit} autocomplete="off" class="divide-dark-200 dark:divide-dark-700 divide-y">
+      <div class="divide-dark-200 dark:divide-dark-700 divide-y pb-6">
         <div>
           <p class="mt-1 text-sm">{$_('Please fill the form to add new category.')}</p>
 
-          <div class="mt-6 grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-6">
+          <div class="mt-6 grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-6">
             <div class="sm:col-span-3">
               <label for="name" class="label"> {$_('Name')} </label>
               <div class="mt-1">
@@ -161,17 +161,18 @@ async function handleSubmit() {
 
           {#each category.subcategories as subcategory, index}
             <div class="mt-6">
-              <span class="ltr:ml-3 rtl:mr-3 mt-12 px-3 py-2 bg-dark-100 dark:bg-dark-800 print:dark:bg-white p-1 rounded-md">
+              <span class="bg-dark-100 dark:bg-dark-800 mt-12 rounded-md p-1 px-3 py-2 ltr:ml-3 rtl:mr-3 print:dark:bg-white">
                 <h3 class="inline-flex items-center">
                   <span class="ltr:mr-2 rtl:ml-2">{$_('Subcategory_x', { x: index + 1 })}</span>
-                  <button aria-label={$_('Remove')}
+                  <button
+                    aria-label={$_('Remove')}
                     type="button"
-                    class="focus:outline-hidden focus:ring-0"
+                    class="focus:ring-0 focus:outline-hidden"
                     on:click={() => {
                       removeSubcategory(index);
                     }}
                   >
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-5 -mr-1 pr-1" viewBox="0 0 20 20" fill="currentColor">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="-mr-1 h-4 w-5 pr-1" viewBox="0 0 20 20" fill="currentColor">
                       <path
                         fill-rule="evenodd"
                         d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
@@ -183,7 +184,7 @@ async function handleSubmit() {
               </span>
 
               <div
-                class="-mt-3 grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-6 border border-dark-200 dark:border-dark-800 rounded-lg px-4 pb-4 pt-8"
+                class="border-dark-200 dark:border-dark-800 -mt-3 grid grid-cols-1 gap-x-4 gap-y-6 rounded-lg border px-4 pt-8 pb-4 sm:grid-cols-6"
               >
                 <div class="sm:col-span-3">
                   <label for="name" class="label"> {$_('Name')} </label>
@@ -206,12 +207,12 @@ async function handleSubmit() {
         </div>
       </div>
 
-      <div class="-mx-6 py-4 px-6">
+      <div class="-mx-6 px-6 py-4">
         <div class="flex justify-between">
           <button type="button" class="btn-secondary" on:click={addSubcategory}> {$_('Add Subcategory')} </button>
           <div class="flex justify-end">
             <button type="button" class="btn-secondary" on:click={close}> {$_('Cancel')} </button>
-            <button type="submit" class="ltr:ml-3 rtl:mr-3 btn-default"> {$_('Save')} </button>
+            <button type="submit" class="btn-default ltr:ml-3 rtl:mr-3"> {$_('Save')} </button>
           </div>
         </div>
       </div>

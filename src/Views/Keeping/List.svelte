@@ -127,9 +127,9 @@ function print() {
   class={$_showingDropdown.showing ? 'page-height' : 'page'}
   id="page"
 >
-  <div class="border-b border-dark-200 dark:border-dark-700 px-4 py-2 flex items-center justify-between sm:px-6">
-    <div class="flex-1 min-w-0">
-      <h1 class="text-lg font-medium leading-6 sm:truncate">
+  <div class="border-dark-200 dark:border-dark-700 flex items-center justify-between border-b px-4 py-2 sm:px-6">
+    <div class="min-w-0 flex-1">
+      <h1 class="text-lg leading-6 font-medium sm:truncate">
         {$_('House Keepings')}
         {#if type}
           ({$_(type)})
@@ -140,7 +140,7 @@ function print() {
       <button
         type="button"
         on:click={() => print()}
-        class="rounded-md text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-500 px-2 py-1"
+        class="text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:ring-primary-500 rounded-md px-2 py-1 focus:ring-2 focus:ring-offset-0 focus:outline-hidden"
       >
         <span class="sr-only">{$_('Print')}</span>
         <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 20 20" fill="currentColor">
@@ -154,7 +154,7 @@ function print() {
       <!-- {#if $_state?.active}
         <a use:link href="/keepings/import" class="order-0 btn-secondary sm:order-1 sm:ml-3"> {$_('Import')} </a>
       {/if} -->
-      <a use:link href="/keepings/add" class="order-0 btn-default sm:order-1 ltr:sm:ml-3 rtl:sm:mr-3"> {$_('Create')} </a>
+      <a use:link href="/keepings/add" class="btn-default order-0 sm:order-1 ltr:sm:ml-3 rtl:sm:mr-3"> {$_('Create')} </a>
     </div>
   </div>
 
@@ -162,12 +162,12 @@ function print() {
     {#if loading}
       <Loading height="h-96" />
     {:else}
-      <div class="align-middle inline-block min-w-full border-b border-dark-200 dark:border-dark-700">
+      <div class="border-dark-200 dark:border-dark-700 inline-block min-w-full border-b align-middle">
         <table class="min-w-full">
           <thead class="relative z-20">
             <tr class="">
               <th
-                class="w-80 px-6 py-3 border-b border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 print:dark:bg-white ltr:text-left rtl:text-right text-xs font-medium uppercase tracking-wider"
+                class="border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 w-80 border-b px-6 py-3 text-xs font-medium tracking-wider uppercase ltr:text-left rtl:text-right print:dark:bg-white"
               >
                 {$_('Keeping')}
               </th>
@@ -180,12 +180,12 @@ function print() {
                 {$_('Status')}
               </th> -->
               <th
-                class="w-96 px-6 py-3 border-b border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 print:dark:bg-white ltr:text-left rtl:text-right text-xs font-medium uppercase tracking-wider"
+                class="border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 w-96 border-b px-6 py-3 text-xs font-medium tracking-wider uppercase ltr:text-left rtl:text-right print:dark:bg-white"
               >
                 {$_('Misc')}
               </th>
               <th
-                class="w-56 px-6 py-3 border-b border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 print:dark:bg-white text-center text-xs font-medium uppercase tracking-wider"
+                class="border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 w-56 border-b px-6 py-3 text-center text-xs font-medium tracking-wider uppercase print:dark:bg-white"
               >
                 {$_('Amount')}
               </th>
@@ -194,18 +194,18 @@ function print() {
                 {$_('Total')}
               </th> -->
               <th
-                class="pr-6 py-3 border-b border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 print:dark:bg-white ltr:text-right rtl:text-left text-xs font-medium uppercase tracking-wider w-16 print:hidden print:dark:hidden"
+                class="border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 w-16 border-b py-3 pr-6 text-xs font-medium tracking-wider uppercase ltr:text-right rtl:text-left print:hidden print:dark:hidden print:dark:bg-white"
               ></th>
             </tr>
           </thead>
-          <tbody class="bg-white dark:bg-dark-800 print:dark:bg-white divide-y divide-dark-100 dark:divide-dark-700">
+          <tbody class="dark:bg-dark-800 divide-dark-100 dark:divide-dark-700 divide-y bg-white print:dark:bg-white">
             {#if data.rows && data.rows.length}
               {#each data.rows as row}
                 <tr
                   use:rowClick={() => showKeeping(row)}
-                  class="cursor-pointer hover:bg-dark-50 dark:hover:bg-dark-700/50 focus:outline-hidden focus-visible:bg-dark-50 dark:focus-visible:bg-dark-700/50"
+                  class="hover:bg-dark-50 dark:hover:bg-dark-700/50 focus-visible:bg-dark-50 dark:focus-visible:bg-dark-700/50 cursor-pointer focus:outline-hidden"
                 >
-                  <td class="px-6 py-3 max-w-xs whitespace-nowrap text-sm">
+                  <td class="max-w-xs px-6 py-3 text-sm whitespace-nowrap">
                     <div><span class="text-dark-500 dark:text-dark-400">{$_('Date')}:</span> {format_date(row.date) || ''}</div>
                     <div>
                       <span class="text-dark-500 dark:text-dark-400">{$_('Created at')}:</span>
@@ -226,7 +226,7 @@ function print() {
                   <!-- <td class="px-6 py-3 whitespace-nowrap text-sm ltr:text-left rtl:text-right ">
                   <div>{$_(row.status)}</div>
                 </td> -->
-                  <td class="px-6 py-3 whitespace-nowrap text-sm ltr:text-left rtl:text-right">
+                  <td class="px-6 py-3 text-sm whitespace-nowrap ltr:text-left rtl:text-right">
                     <div><span class="text-dark-500 dark:text-dark-400">{$_('Type')}:</span> {$_(row.type)}</div>
                     {#if row.type == 'Return Sale'}
                       <div><span class="text-dark-500 dark:text-dark-400">{$_('Customer')}:</span> {row.customer?.name || ''}</div>
@@ -235,7 +235,7 @@ function print() {
                     {/if}
                     <div><span class="text-dark-500 dark:text-dark-400">{$_('Created by')}:</span> {row.user?.name || ''}</div>
                   </td>
-                  <td class="px-6 py-3 whitespace-nowrap text-sm text-right">
+                  <td class="px-6 py-3 text-right text-sm whitespace-nowrap">
                     <div>
                       <span class="text-dark-500 dark:text-dark-400">{$_('Tax')}:</span>
                       {format_number(row.total_tax_amount) || ''}
@@ -248,14 +248,14 @@ function print() {
                   <!-- <td class="px-6 py-3 whitespace-nowrap text-sm ltr:text-right rtl:text-left ">
                   {format_number(row.grand_total) || ''}
                 </td> -->
-                  <td data-no-row-click class="ltr:pr-6 rtl:pl-6 w-16 print:hidden print:dark:hidden">
+                  <td data-no-row-click class="w-16 ltr:pr-6 rtl:pl-6 print:hidden print:dark:hidden">
                     <ActionsDropdown data={row} showData={showKeeping} editData={editKeeping} deleteData={deleteKeeping} />
                   </td>
                 </tr>
               {/each}
             {:else}
               <tr>
-                <td colspan="100" class="px-6 py-3 whitespace-nowrap text-sm">
+                <td colspan="100" class="px-6 py-3 text-sm whitespace-nowrap">
                   {$_('No data to display')}
                 </td>
               </tr>

@@ -40,15 +40,15 @@ async function handleSubmit() {
 </svelte:head>
 
 <div in:fly|global={{ duration: 200, y: 25, delay: 100 }} out:fly|global={{ duration: 100, y: 25 }} class="page" id="page">
-  <div class="border-b border-dark-200 dark:border-dark-700 px-4 py-2 flex items-center justify-between sm:px-6">
-    <div class="flex-1 min-w-0">
-      <h1 class="text-lg font-medium leading-6 sm:truncate">{$_('Change Password')}</h1>
+  <div class="border-dark-200 dark:border-dark-700 flex items-center justify-between border-b px-4 py-2 sm:px-6">
+    <div class="min-w-0 flex-1">
+      <h1 class="text-lg leading-6 font-medium sm:truncate">{$_('Change Password')}</h1>
     </div>
     <div class="flex ltr:ml-4 rtl:mr-4 print:hidden print:dark:hidden">
       <a
         use:link
         href="/profile"
-        class="order-0 inline-flex items-center px-4 py-2 border border-transparent shadow-xs text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 sm:order-1 sm:ml-3"
+        class="bg-primary-600 hover:bg-primary-700 order-0 inline-flex items-center rounded-md border border-transparent px-4 py-2 text-sm font-medium text-white shadow-xs sm:order-1 sm:ml-3"
       >
         {$_('Profile')}
       </a>
@@ -58,8 +58,8 @@ async function handleSubmit() {
   <div class="w-full">
     <div class="px-4 sm:px-6">
       <form on:submit|preventDefault={handleSubmit} autocomplete="off">
-        <div class="pb-6 divide-y divide-dark-200 dark:divide-dark-700">
-          <div class="mt-4 max-w-lg flex flex-col gap-6">
+        <div class="divide-dark-200 dark:divide-dark-700 divide-y pb-6">
+          <div class="mt-4 flex max-w-lg flex-col gap-6">
             <div class="col-span-full">
               <p class="mt-1 text-sm">{$_('Please fill the form to change password.')}</p>
             </div>

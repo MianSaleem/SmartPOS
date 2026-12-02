@@ -1,7 +1,7 @@
 // import fs from 'fs';
-import { derived, writable } from 'svelte/store';
 import { isTauri } from '@tauri-apps/api/core';
 import { error } from '@tauri-apps/plugin-log';
+import { derived, writable } from 'svelte/store';
 import translations, { languages } from '../src-tauri/resources/Locale/translations';
 
 export const locales = languages;

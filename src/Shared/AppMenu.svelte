@@ -181,29 +181,29 @@ async function keyUpEvent(e) {
       type="button"
       on:click={() => (showMenu = !showMenu)}
       use:shortcut={{ alt: true, code: 'KeyM' }}
-      class="px-2 flex items-center text-black focus:outline-hidden focus:ring-0 select-none h-8"
+      class="flex h-8 items-center px-2 text-black select-none focus:ring-0 focus:outline-hidden"
     >
       <span class="sr-only">{$_('App Menu')}</span>
-      <img src="/icon.png" alt="POS" class="max-w-8 h-5 select-none focus:outline-hidden" />
+      <img src="/icon.png" alt="POS" class="h-5 max-w-8 select-none focus:outline-hidden" />
     </button>
   </div>
   {#if showMenu}
     <!-- transition:fly|global={{ y: 20, duration: 200 }} -->
     <div
       role="presentation"
-      class="w-full fixed top-8 bottom-0 left-0 right-0 bg-dark-500/0 transition-opacity z-40"
+      class="bg-dark-500/0 fixed top-8 right-0 bottom-0 left-0 z-40 w-full transition-opacity"
       on:click={() => (showMenu = false)}
     ></div>
     <div
       transition:scale|global={{ duration: 200, delay: 0, opacity: 0, start: 0 }}
-      class="z-50 absolute top-full mb-4 w-56 bg-white dark:bg-dark-900 focus:outline-hidden {$_win.is_mac
-        ? 'origin-top-right right-0 rounded-bl-lg'
-        : 'origin-top-left left-0 rounded-br-lg'}"
+      class="dark:bg-dark-900 absolute top-full z-50 mb-4 w-56 bg-white focus:outline-hidden {$_win.is_mac
+        ? 'right-0 origin-top-right rounded-bl-lg'
+        : 'left-0 origin-top-left rounded-br-lg'}"
     >
       <div
-        class="overflow-hidden dark:border-dark-700 {$_win.is_mac
-          ? 'origin-top-right right-0 left-auto rounded-bl-lg border-b border-l'
-          : 'origin-top-left left-0 right-auto rounded-br-lg border-b border-r'}"
+        class="dark:border-dark-700 overflow-hidden {$_win.is_mac
+          ? 'right-0 left-auto origin-top-right rounded-bl-lg border-b border-l'
+          : 'right-auto left-0 origin-top-left rounded-br-lg border-r border-b'}"
       >
         {#if $AppUser?.id}
           {#each items as item}
@@ -211,7 +211,7 @@ async function keyUpEvent(e) {
               type="button"
               use:shortcut={item.shortcut}
               on:click={() => goto(item.href)}
-              class="w-full text-left flex items-center justify-between px-4 py-1.5 text-sm {$location == item.href
+              class="flex w-full items-center justify-between px-4 py-1.5 text-left text-sm {$location == item.href
                 ? 'text-dark-700 dark:text-dark-300 bg-dark-100 dark:bg-dark-800 hover:bg-dark-100 dark:hover:bg-dark-800'
                 : 'text-dark-900 dark:text-dark-100 hover:bg-dark-100 dark:hover:bg-dark-800 hover:text-black'}"
             >
@@ -219,17 +219,17 @@ async function keyUpEvent(e) {
                 {@html item.icon}
                 {$_(item.name)}
               </span>
-              <span class="text-[11px] font-mono">{item.key}</span>
+              <span class="font-mono text-[11px]">{item.key}</span>
             </button>
           {/each}
-          <div class="border-t dark:border-dark-700"></div>
+          <div class="dark:border-dark-700 border-t"></div>
         {/if}
         {#if $AppUser?.admin}
           {#each actions as act}
             <button
               type="button"
               on:click={() => act.action()}
-              class="w-full text-left flex items-center justify-between px-4 py-1.5 text-sm text-dark-900 dark:text-dark-100 hover:bg-dark-100 dark:hover:bg-dark-800 hover:text-black"
+              class="text-dark-900 dark:text-dark-100 hover:bg-dark-100 dark:hover:bg-dark-800 flex w-full items-center justify-between px-4 py-1.5 text-left text-sm hover:text-black"
             >
               <span class="flex items-center justify-start">
                 {@html act.icon}
@@ -237,16 +237,16 @@ async function keyUpEvent(e) {
               </span>
             </button>
           {/each}
-          <div class="border-t dark:border-dark-700"></div>
+          <div class="dark:border-dark-700 border-t"></div>
         {/if}
         {#if $AppUser?.admin && showHidden}
           <Confirm confirmText="Yes, delete" cancelText="No" let:confirm={confirmThis}>
             <button
               type="button"
               on:click={() => confirmThis(resetData)}
-              class="w-full text-left text-dark-700 dark:text-dark-300 flex items-center justify-between px-4 py-1.5 text-sm hover:bg-dark-100 dark:hover:bg-dark-800 hover:text-black"
+              class="text-dark-700 dark:text-dark-300 hover:bg-dark-100 dark:hover:bg-dark-800 flex w-full items-center justify-between px-4 py-1.5 text-left text-sm hover:text-black"
             >
-              <span class="flex items-center text-error-500">
+              <span class="text-error-500 flex items-center">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   fill="none"
@@ -272,7 +272,7 @@ async function keyUpEvent(e) {
           type="button"
           on:click={() => openLogsNow()}
           use:shortcut={{ alt: true, code: 'KeyL' }}
-          class="w-full text-left text-dark-700 dark:text-dark-300 flex items-center justify-between px-4 py-1.5 text-sm hover:bg-dark-100 dark:hover:bg-dark-800 hover:text-black"
+          class="text-dark-700 dark:text-dark-300 hover:bg-dark-100 dark:hover:bg-dark-800 flex w-full items-center justify-between px-4 py-1.5 text-left text-sm hover:text-black"
         >
           <span class="flex items-center">
             <svg
@@ -291,14 +291,14 @@ async function keyUpEvent(e) {
             </svg>
             {$_('Open Logs')}
           </span>
-          <span class="text-[11px] font-mono">Alt+L</span>
+          <span class="font-mono text-[11px]">Alt+L</span>
         </button>
         {#if $AppUser?.admin}
           <button
             type="button"
             on:click={() => openBackupsNow()}
             use:shortcut={{ alt: true, code: 'KeyL' }}
-            class="w-full text-left text-dark-700 dark:text-dark-300 flex items-center justify-between px-4 py-1.5 text-sm hover:bg-dark-100 dark:hover:bg-dark-800 hover:text-black"
+            class="text-dark-700 dark:text-dark-300 hover:bg-dark-100 dark:hover:bg-dark-800 flex w-full items-center justify-between px-4 py-1.5 text-left text-sm hover:text-black"
           >
             <span class="flex items-center">
               <svg
@@ -322,7 +322,7 @@ async function keyUpEvent(e) {
         <button
           type="button"
           on:click={() => checkUpdateNow()}
-          class="w-full text-left text-dark-700 dark:text-dark-300 flex items-center px-4 py-1.5 text-sm hover:bg-dark-100 dark:hover:bg-dark-800 hover:text-black"
+          class="text-dark-700 dark:text-dark-300 hover:bg-dark-100 dark:hover:bg-dark-800 flex w-full items-center px-4 py-1.5 text-left text-sm hover:text-black"
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -343,7 +343,7 @@ async function keyUpEvent(e) {
         <button
           type="button"
           on:click={showAbout}
-          class="w-full text-left text-dark-700 dark:text-dark-300 flex items-center px-4 py-1.5 text-sm hover:bg-dark-100 dark:hover:bg-dark-800 hover:text-black"
+          class="text-dark-700 dark:text-dark-300 hover:bg-dark-100 dark:hover:bg-dark-800 flex w-full items-center px-4 py-1.5 text-left text-sm hover:text-black"
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -357,12 +357,12 @@ async function keyUpEvent(e) {
           </svg>
           {$_('About') + ' ' + window.app_title}
         </button>
-        <div class="border-t dark:border-dark-700"></div>
+        <div class="dark:border-dark-700 border-t"></div>
         <button
           type="button"
           on:click={() => close()}
           use:shortcut={{ alt: true, code: 'F4' }}
-          class="w-full text-left text-dark-700 dark:text-dark-300 flex items-center justify-between px-4 py-1.5 text-sm hover:bg-dark-100 dark:hover:bg-dark-800 hover:text-black"
+          class="text-dark-700 dark:text-dark-300 hover:bg-dark-100 dark:hover:bg-dark-800 flex w-full items-center justify-between px-4 py-1.5 text-left text-sm hover:text-black"
         >
           <span class="flex items-center">
             <svg
@@ -381,7 +381,7 @@ async function keyUpEvent(e) {
             </svg>
             {$_('Quit')}
           </span>
-          <span class="text-[11px] font-mono">Alt+F4</span>
+          <span class="font-mono text-[11px]">Alt+F4</span>
         </button>
       </div>
     </div>
@@ -391,25 +391,28 @@ async function keyUpEvent(e) {
 {#if confirmUpdate}
   <Modal on:close={() => (confirmUpdate = false)} maxWidth="max-w-xs" closeable={true} backdrop={true}>
     <div class="-mt-2 mb-4">
-      <h4 class="text-lg font-bold mb-2">{$_('Update available')}</h4>
-      <p class="text-sm mb-2">
-        {$_('You are using older version')} <code class="text-black dark:text-white text-xs font-bold">{updateData.current}</code>, {$_('a new version')}
-        <code class="text-black dark:text-white text-xs font-bold">{updateData.new.version}</code> {$_('is available.')}
+      <h4 class="mb-2 text-lg font-bold">{$_('Update available')}</h4>
+      <p class="mb-2 text-sm">
+        {$_('You are using older version')} <code class="text-xs font-bold text-black dark:text-white">{updateData.current}</code>, {$_(
+          'a new version'
+        )}
+        <code class="text-xs font-bold text-black dark:text-white">{updateData.new.version}</code>
+        {$_('is available.')}
       </p>
-      <p class="text-sm mb-2">{$_('Do you want to install update now?')}</p>
+      <p class="mb-2 text-sm">{$_('Do you want to install update now?')}</p>
     </div>
     <div slot="footer" class="flex flex-row-reverse">
       <button
         type="button"
         on:click={() => installUpdateNow()}
-        class="inline-flex justify-center rounded-md border border-transparent shadow-xs print:shadow-none px-4 py-2 bg-primary-600 font-bold text-white hover:bg-primary-700 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-300 ltr:ml-3 rtl:ltr:mr-3 rtl:ml-3 w-auto text-sm"
+        class="bg-primary-600 hover:bg-primary-700 focus:ring-primary-300 inline-flex w-auto justify-center rounded-md border border-transparent px-4 py-2 text-sm font-bold text-white shadow-xs focus:ring-2 focus:ring-offset-0 focus:outline-hidden ltr:ml-3 rtl:ml-3 rtl:ltr:mr-3 print:shadow-none"
       >
         {$_('Yes, install now')}
       </button>
       <button
         type="button"
         on:click={() => (confirmUpdate = false)}
-        class="inline-flex justify-center rounded-md border border-dark-300 shadow-xs print:shadow-none px-4 py-2 bg-white print:dark:bg-white font-bold text-dark-700 dark:text-dark-300 hover:text-dark-500 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-300 mt-0 w-auto text-sm"
+        class="border-dark-300 text-dark-700 dark:text-dark-300 hover:text-dark-500 focus:ring-primary-300 mt-0 inline-flex w-auto justify-center rounded-md border bg-white px-4 py-2 text-sm font-bold shadow-xs focus:ring-2 focus:ring-offset-0 focus:outline-hidden print:shadow-none print:dark:bg-white"
       >
         {$_('No')}
       </button>

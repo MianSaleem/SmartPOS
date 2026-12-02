@@ -1,4 +1,4 @@
-import { Length, IsString, IsNumberString, IsOptional, IsNotEmpty, IsIn } from 'class-validator';
+import { IsIn, IsNotEmpty, IsNumberString, IsOptional, IsString, Length } from 'class-validator';
 
 export class SubUnit {
   @IsNotEmpty()

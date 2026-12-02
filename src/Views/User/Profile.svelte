@@ -92,32 +92,32 @@ async function handleSubmit() {
   on:submit|preventDefault={handleSubmit}
   in:fly|global={{ duration: 200, y: 25, delay: 100 }}
 >
-  <div class="border-b border-dark-200 dark:border-dark-700 px-4 py-2 flex items-center justify-between sm:px-6">
-    <div class="flex-1 min-w-0 py-2">
-      <h1 class="text-lg font-medium leading-6 sm:truncate">{$_('Profile')}</h1>
+  <div class="border-dark-200 dark:border-dark-700 flex items-center justify-between border-b px-4 py-2 sm:px-6">
+    <div class="min-w-0 flex-1 py-2">
+      <h1 class="text-lg leading-6 font-medium sm:truncate">{$_('Profile')}</h1>
     </div>
     <div class="mt-4 flex sm:mt-0 sm:ml-4">
       <a
         use:link
         href="/change_password"
-        class="order-0 inline-flex items-center px-4 py-2 border border-transparent shadow-xs text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 sm:order-1 sm:ml-3"
+        class="bg-primary-600 hover:bg-primary-700 order-0 inline-flex items-center rounded-md border border-transparent px-4 py-2 text-sm font-medium text-white shadow-xs sm:order-1 sm:ml-3"
       >
         {$_('Change Password')}
       </a>
     </div>
   </div>
-  <div id="listings" class="flex-1 flex flex-col pb-4 items-stretch overflow-x-auto">
+  <div id="listings" class="flex flex-1 flex-col items-stretch overflow-x-auto pb-4">
     {#if loading}
       <Loading height="h-96" />
     {:else}
-      <div class="px-6 py-4 divide-y divide-dark-200 dark:divide-dark-700">
-        <div class="pb-6 divide-y divide-dark-200 dark:divide-dark-700">
+      <div class="divide-dark-200 dark:divide-dark-700 divide-y px-6 py-4">
+        <div class="divide-dark-200 dark:divide-dark-700 divide-y pb-6">
           <div>
             <p class="mt-1 text-sm">
               {$_('Please fill the form below to update profile.')}
             </p>
 
-            <div class="mt-6 grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-6">
+            <div class="mt-6 grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-6">
               <!-- <div class="sm:col-span-6">
               <label for="photo" class="label"> Photo </label>
               <div class="mt-1 flex items-center">
@@ -139,7 +139,7 @@ async function handleSubmit() {
               <div class="sm:col-span-3">
                 <label for="name" class="label"> {$_('Name')} </label>
                 <div class="mt-1">
-                  <input type="text" value={user.name} name="name" readonly id="name" class="input focus:ring-0 focus:border-transparent" />
+                  <input type="text" value={user.name} name="name" readonly id="name" class="input focus:border-transparent focus:ring-0" />
                 </div>
               </div>
 
@@ -186,11 +186,11 @@ async function handleSubmit() {
                 <p class="mt-1 text-sm">{$_('Please set security questions for you account.')}</p>
               </div>
               {#if error_msg}
-                <div class="my-6 rounded-md bg-error-600 p-4 text-sm font-medium text-error-50">
+                <div class="bg-error-600 text-error-50 my-6 rounded-md p-4 text-sm font-medium">
                   {error_msg}
                 </div>
               {/if}
-              <div class="mt-6 grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-6">
+              <div class="mt-6 grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-6">
                 <div class="sm:col-span-3">
                   <label for="q1" class="label"> {$_('Question 1')} </label>
                   <div class="mt-1">
@@ -226,10 +226,10 @@ async function handleSubmit() {
     {/if}
   </div>
   {#if !loading}
-    <div class="self-end w-full border-t border-dark-200 dark:border-dark-700 pt-2 pb-2.5 px-6 bg-dark-50 dark:bg-dark-900">
+    <div class="border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 w-full self-end border-t px-6 pt-2 pb-2.5">
       <div class="flex justify-end">
         <!-- <a use:link href="/products" class="btn-secondary"> {$_('Cancel')} </a> -->
-        <button type="submit" class="ltr:ml-3 rtl:mr-3 btn-default"> {$_('Save')} </button>
+        <button type="submit" class="btn-default ltr:ml-3 rtl:mr-3"> {$_('Save')} </button>
       </div>
     </div>
   {/if}

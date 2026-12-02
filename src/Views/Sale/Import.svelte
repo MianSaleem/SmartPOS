@@ -161,15 +161,15 @@ function print() {
 </svelte:head>
 
 <div in:fly|global={{ duration: 200, y: 25, delay: 100 }} out:fly|global={{ duration: 100, y: 25 }} class="page" id="page">
-  <div class="border-b border-dark-200 dark:border-dark-700 px-4 py-2 flex items-center justify-between sm:px-6">
-    <div class="flex-1 min-w-0 py-2">
-      <h1 class="text-lg font-medium leading-6 sm:truncate">{$_('Import Products')}</h1>
+  <div class="border-dark-200 dark:border-dark-700 flex items-center justify-between border-b px-4 py-2 sm:px-6">
+    <div class="min-w-0 flex-1 py-2">
+      <h1 class="text-lg leading-6 font-medium sm:truncate">{$_('Import Products')}</h1>
     </div>
     <div class="flex ltr:ml-4 rtl:mr-4 print:hidden print:dark:hidden">
       <button
         type="button"
         on:click={() => print()}
-        class="rounded-md text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-500 px-2 py-1"
+        class="text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:ring-primary-500 rounded-md px-2 py-1 focus:ring-2 focus:ring-offset-0 focus:outline-hidden"
       >
         <span class="sr-only">{$_('Print')}</span>
         <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 20 20" fill="currentColor">
@@ -180,21 +180,21 @@ function print() {
           ></path>
         </svg>
       </button>
-      <a use:link href="/products" class="order-0 btn-secondary sm:order-1 sm:ml-3"> {$_('Products')} </a>
-      <a use:link href="/products/add" class="order-0 btn-default sm:order-1 ltr:sm:ml-3 rtl:sm:mr-3"> {$_('Create')} </a>
+      <a use:link href="/products" class="btn-secondary order-0 sm:order-1 sm:ml-3"> {$_('Products')} </a>
+      <a use:link href="/products/add" class="btn-default order-0 sm:order-1 ltr:sm:ml-3 rtl:sm:mr-3"> {$_('Create')} </a>
       <!-- <button on:click="{() => (showForm = true)}" type="button" class="order-0 btn-default sm:order-1 ltr:sm:ml-3 rtl:sm:mr-3"> {$_('Create')} </button> -->
     </div>
   </div>
-  <form on:submit|preventDefault={handleSubmit} autocomplete="off" class="divide-y divide-dark-200 dark:divide-dark-700">
-    <div class="py-4 px-6">
+  <form on:submit|preventDefault={handleSubmit} autocomplete="off" class="divide-dark-200 dark:divide-dark-700 divide-y">
+    <div class="px-6 py-4">
       <p class="mt-1 text-sm">
         {$_('Please select CSV file to import products.')}
       </p>
-      <div class="flex items-stretch gap-4 mt-6">
+      <div class="mt-6 flex items-stretch gap-4">
         <label
-          class="flex-1 flex items-center gap-2 px-6 py-3 bg-dark-100 dark:bg-dark-900 rounded-md hover:text-dark-700 dark:hover:text-white text-primary-6-primary-ition-all duration-150"
+          class="bg-dark-100 dark:bg-dark-900 hover:text-dark-700 text-primary-6-primary-ition-all flex flex-1 items-center gap-2 rounded-md px-6 py-3 duration-150 dark:hover:text-white"
         >
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 -ml-1" viewBox="0 0 20 20" fill="currentColor">
+          <svg xmlns="http://www.w3.org/2000/svg" class="-ml-1 h-6 w-6" viewBox="0 0 20 20" fill="currentColor">
             <path
               fill-rule="evenodd"
               d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4zm2 6a1 1 0 011-1h6a1 1 0 110 2H7a1 1 0 01-1-1zm1 3a1 1 0 100 2h6a1 1 0 100-2H7z"
@@ -225,40 +225,40 @@ function print() {
   {#if data && data.length}
     <div class="flex flex-col">
       <div class="-my-2 overflow-x-auto">
-        <div class="py-2 align-middle inline-block min-w-full sm:px-6">
-          <div class="overflow-hidden border border-dark-200 dark:border-dark-700 sm:rounded-lg">
+        <div class="inline-block min-w-full py-2 align-middle sm:px-6">
+          <div class="border-dark-200 dark:border-dark-700 overflow-hidden border sm:rounded-lg">
             <table class="min-w-full">
-              <thead class="bg-dark-50 dark:bg-dark-900 print:dark:bg-white border-b border-dark-200 dark:border-dark-700">
+              <thead class="bg-dark-50 dark:bg-dark-900 border-dark-200 dark:border-dark-700 border-b print:dark:bg-white">
                 <tr>
                   <th
                     scope="col"
-                    class="px-6 py-3 ltr:text-left rtl:text-right text-xs font-medium text-dark-500 dark:text-dark-400 uppercase tracking-wider"
+                    class="text-dark-500 dark:text-dark-400 px-6 py-3 text-xs font-medium tracking-wider uppercase ltr:text-left rtl:text-right"
                   >
                     {$_('Product')}
                   </th>
                   <th
                     scope="col"
-                    class="px-6 py-3 ltr:text-left rtl:text-right text-xs font-medium text-dark-500 dark:text-dark-400 uppercase tracking-wider"
+                    class="text-dark-500 dark:text-dark-400 px-6 py-3 text-xs font-medium tracking-wider uppercase ltr:text-left rtl:text-right"
                   >
                     {$_('Data')}
                   </th>
                   <th
                     scope="col"
-                    class="px-6 py-3 ltr:text-left rtl:text-right text-xs font-medium text-dark-500 dark:text-dark-400 uppercase tracking-wider"
+                    class="text-dark-500 dark:text-dark-400 px-6 py-3 text-xs font-medium tracking-wider uppercase ltr:text-left rtl:text-right"
                   >
                     {$_('Relations')}
                   </th>
                   <th
                     scope="col"
-                    class="w-8 px-6 py-3 ltr:text-left rtl:text-right text-xs font-medium text-dark-500 dark:text-dark-400 uppercase tracking-wider"
+                    class="text-dark-500 dark:text-dark-400 w-8 px-6 py-3 text-xs font-medium tracking-wider uppercase ltr:text-left rtl:text-right"
                   >
                   </th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-dark-200 dark:divide-dark-700">
+              <tbody class="divide-dark-200 dark:divide-dark-700 divide-y">
                 {#each data as row}
-                  <tr class={row.ok === false ? 'bg-error-100 dark:bg-error-900' : 'bg-white dark:bg-dark-800 print:dark:bg-white'}>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm">
+                  <tr class={row.ok === false ? 'bg-error-100 dark:bg-error-900' : 'dark:bg-dark-800 bg-white print:dark:bg-white'}>
+                    <td class="px-6 py-4 text-sm whitespace-nowrap">
                       <div class="flex gap-2">
                         {row.name || ''}
                         {@html row.type == 'Standard'
@@ -267,7 +267,7 @@ function print() {
                       </div>
                       <div>{row.code || ''} ({row.symbology || ''})</div>
                     </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm">
+                    <td class="px-6 py-4 text-sm whitespace-nowrap">
                       <div>
                         <span class="text-dark-500 dark:text-dark-400">{$_('Quantity')}:</span>
                         {format_quantity(row.quantity) || 0}
@@ -275,7 +275,7 @@ function print() {
                       <div><span class="text-dark-500 dark:text-dark-400">{$_('Cost')}:</span> {format_number(row.cost) || 0}</div>
                       <div><span class="text-dark-500 dark:text-dark-400">{$_('Price')}:</span> {format_number(row.price) || 0}</div>
                     </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm">
+                    <td class="px-6 py-4 text-sm whitespace-nowrap">
                       {#if row.category}
                         <div><span class="text-dark-500 dark:text-dark-400">{$_('Category')}:</span> {row.category?.name}</div>
                       {/if}
@@ -290,7 +290,7 @@ function print() {
                         </div>
                       {/if}
                     </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm">
+                    <td class="px-6 py-4 text-sm whitespace-nowrap">
                       {#if row.ok === true || row.ok === false}
                         <Boolean value={row.ok} />
                       {/if}

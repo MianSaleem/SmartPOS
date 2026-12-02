@@ -1,7 +1,7 @@
-import { ulid } from 'ulid';
-import { _db, _rdb } from './Setup';
-import { get, _app_settings } from './AppData';
 import { format_decimal } from '@helpers/helpers';
+import { ulid } from 'ulid';
+import { _app_settings, get } from './AppData';
+import { _db, _rdb } from './Setup';
 
 export const _payment = {
   $all: async function () {
@@ -175,10 +175,10 @@ export const _payment = {
       form.start_date && form.end_date
         ? { $gte: form.start_date, $lte: form.end_date }
         : form.start_date
-        ? { $gte: form.start_date }
-        : form.end_date
-        ? { $lte: form.end_date }
-        : { $exists: true };
+          ? { $gte: form.start_date }
+          : form.end_date
+            ? { $lte: form.end_date }
+            : { $exists: true };
     selector['data.table'] = 'payments';
     selector['data.method'] = form.method || { $exists: true };
     selector['data.user'] = form.user || { $exists: true };

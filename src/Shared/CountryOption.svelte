@@ -21,7 +21,7 @@ $: {
 }
 </script>
 
-<div class="flex items-center px-4 text-dark-700 dark:text-dark-300 h-10 leading-10 {itemClasses}">
-  <span class="text-2xl mr-3">{item.emoji}</span>
+<div class="text-dark-700 dark:text-dark-300 flex h-10 items-center px-4 leading-10 {itemClasses}">
+  <span class="mr-3 text-2xl">{item.emoji}</span>
   {item.name}
 </div>

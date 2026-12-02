@@ -122,7 +122,6 @@ AppUser.subscribe(async () => {
   await YearData();
 });
 
-
 async function WeekData() {
   let start_date = month.date(1).format('YYYY-MM-DD');
   let end_date = month.date(month.daysInMonth()).add(1, 'day').format('YYYY-MM-DD');
@@ -218,50 +217,54 @@ async function changeYear(y: any) {
   <title>{$_('Home')} - {window.app_title}</title>
 </svelte:head>
 
-<div id="page" class="page" out:fly|global="{{ duration: 100, y: 25 }}" in:fly|global="{{ duration: 200, y: 25, delay: 100 }}">
+<div id="page" class="page" out:fly|global={{ duration: 100, y: 25 }} in:fly|global={{ duration: 200, y: 25, delay: 100 }}>
   <!-- <div class="border-b border-dark-200 dark:border-dark-700 px-4 py-2 flex items-center justify-between sm:px-6">
     <div class="flex-1 min-w-0 py-2">
       <h1 class="text-lg font-medium leading-6 sm:truncate">{$_('Home')}</h1>
     </div>
   </div> -->
 
-  <div class="px-4 mt-6 sm:px-6">
+  <div class="mt-6 px-4 sm:px-6">
     {#if loading}
       <Loading height="h-page" size="w-10 h-10" />
     {:else}
-      <h2 class="flex items-center justify-between text-xs font-medium uppercase tracking-wide">
+      <h2 class="flex items-center justify-between text-xs font-medium tracking-wide uppercase">
         {month.format('MMMM YYYY')}
-        <button type="button" class="focus:outline-hidden focus:ring-0" on:click="{() => (selectMonth = true)}"> {$_('Change')} </button>
+        <button type="button" class="focus:ring-0 focus:outline-hidden" on:click={() => (selectMonth = true)}> {$_('Change')} </button>
       </h2>
-      <ul class="grid grid-cols-1 gap-4 sm:gap-6 sm:grid-cols-2 lg:grid-cols-4 my-3">
+      <ul class="my-3 grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-4">
         <li class="relative col-span-1 flex rounded-md">
           <!-- <LinkedChart week="{week?.sales}" /> -->
           <Tiles
             icon="sales"
-            main="{format_number(Object.keys(week.sales).reduce((a, k) => a + Number(week.sales[k]), 0))}"
-            sub="{$_('Sales')}"
-            bg="bg-primary-500" />
+            main={format_number(Object.keys(week.sales).reduce((a, k) => a + Number(week.sales[k]), 0))}
+            sub={$_('Sales')}
+            bg="bg-primary-500"
+          />
         </li>
         <li class="relative col-span-1 flex rounded-md">
           <Tiles
             icon="purchases"
-            main="{format_number(Object.keys(week.purchases).reduce((a, k) => a + Number(week.purchases[k]), 0))}"
-            sub="{$_('Purchases')}"
-            bg="bg-yellow-500" />
+            main={format_number(Object.keys(week.purchases).reduce((a, k) => a + Number(week.purchases[k]), 0))}
+            sub={$_('Purchases')}
+            bg="bg-yellow-500"
+          />
         </li>
         <li class="relative col-span-1 flex rounded-md">
           <Tiles
             icon="expenses"
-            main="{format_number(Object.keys(week.expenses).reduce((a, k) => a + Number(week.expenses[k]), 0))}"
-            sub="{$_('Expenses')}"
-            bg="bg-purple-500" />
+            main={format_number(Object.keys(week.expenses).reduce((a, k) => a + Number(week.expenses[k]), 0))}
+            sub={$_('Expenses')}
+            bg="bg-purple-500"
+          />
         </li>
         <li class="relative col-span-1 flex rounded-md">
           <Tiles
             icon="payments"
-            main="{format_number(Object.keys(week.payments).reduce((a, k) => a + Number(week.payments[k]), 0))}"
-            sub="{$_('Payments')}"
-            bg="bg-green-500" />
+            main={format_number(Object.keys(week.payments).reduce((a, k) => a + Number(week.payments[k]), 0))}
+            sub={$_('Payments')}
+            bg="bg-green-500"
+          />
         </li>
       </ul>
     {/if}
@@ -270,86 +273,92 @@ async function changeYear(y: any) {
     {:else if !loading}
       <!-- <h2 class="mt-6 text-xs font-medium uppercase tracking-wide">{$_('Year Overview')}</h2> -->
       <div class="mt-6">
-        <h2 class="text-xs font-medium uppercase tracking-wide">
+        <h2 class="text-xs font-medium tracking-wide uppercase">
           <div class="flex items-center justify-between">
             {year.format('YYYY')}
-            <button type="button" class="focus:outline-hidden focus:ring-0" on:click="{() => (selectYear = true)}"> {$_('Change')} </button>
+            <button type="button" class="focus:ring-0 focus:outline-hidden" on:click={() => (selectYear = true)}> {$_('Change')} </button>
           </div>
         </h2>
-        <ul class="grid grid-cols-1 gap-4 sm:gap-6 sm:grid-cols-2 lg:grid-cols-4 my-3">
+        <ul class="my-3 grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-4">
           <li class="relative col-span-1 flex rounded-md">
             <!-- <LinkedChart week="{week?.sales}" /> -->
             <Tiles
               icon="sales"
-              main="{format_number(data.sales.reduce((a, k) => a + Number(k.value), 0))}"
-              sub="{$_('Sales')}"
-              bg="bg-primary-600" />
+              main={format_number(data.sales.reduce((a, k) => a + Number(k.value), 0))}
+              sub={$_('Sales')}
+              bg="bg-primary-600"
+            />
           </li>
           <li class="relative col-span-1 flex rounded-md">
             <Tiles
               icon="purchases"
-              main="{format_number(data.purchases.reduce((a, k) => a + Number(k.value), 0))}"
-              sub="{$_('Purchases')}"
-              bg="bg-yellow-600" />
+              main={format_number(data.purchases.reduce((a, k) => a + Number(k.value), 0))}
+              sub={$_('Purchases')}
+              bg="bg-yellow-600"
+            />
           </li>
           <li class="relative col-span-1 flex rounded-md">
             <Tiles
               icon="expenses"
-              main="{format_number(data.expenses.reduce((a, k) => a + Number(k.value), 0))}"
-              sub="{$_('Expenses')}"
-              bg="bg-purple-600" />
+              main={format_number(data.expenses.reduce((a, k) => a + Number(k.value), 0))}
+              sub={$_('Expenses')}
+              bg="bg-purple-600"
+            />
           </li>
           <li class="relative col-span-1 flex rounded-md">
             <Tiles
               icon="payments"
-              main="{format_number(data.payments.reduce((a, k) => a + Number(k.value), 0))}"
-              sub="{$_('Payments')}"
-              bg="bg-green-600" />
+              main={format_number(data.payments.reduce((a, k) => a + Number(k.value), 0))}
+              sub={$_('Payments')}
+              bg="bg-green-600"
+            />
           </li>
         </ul>
-        <h2 class="mt-8 text-xs text-center font-medium uppercase tracking-wide">
-          {$_('Sales')} (<button type="button" class="focus:outline-hidden focus:ring-0" on:click="{() => (selectYear = true)}">
+        <h2 class="mt-8 text-center text-xs font-medium tracking-wide uppercase">
+          {$_('Sales')} (<button type="button" class="focus:ring-0 focus:outline-hidden" on:click={() => (selectYear = true)}>
             {year.format('YYYY')}
           </button>)
         </h2>
         <SvelteHeatmap
-          fontSize="{7}"
-          cellRadius="{2}"
-          view="{'weekly'}"
-          colors="{scolors}"
-          data="{data.sales}"
-          dayLabelWidth="{20}"
-          allowOverflow="{false}"
-          fontColor="{fontColor}"
-          monthLabelHeight="{10}"
-          emptyColor="{emptyColor}"
-          endDate="{year.endOf('year').toDate()}"
-          startDate="{year.startOf('year').toDate()}"
-          tooltipUnit="{{ single: $_('Sale'), plural: $_('Sales') }}" />
+          fontSize={7}
+          cellRadius={2}
+          view={'weekly'}
+          colors={scolors}
+          data={data.sales}
+          dayLabelWidth={20}
+          allowOverflow={false}
+          fontColor={fontColor}
+          monthLabelHeight={10}
+          emptyColor={emptyColor}
+          endDate={year.endOf('year').toDate()}
+          startDate={year.startOf('year').toDate()}
+          tooltipUnit={{ single: $_('Sale'), plural: $_('Sales') }}
+        />
         <!-- tooltipUnit="{{ single: 'sale', plural: 'sales' }}" -->
         <!-- emptyColor="{'#404040'}" -->
         <!-- colors="{['#eef2ff', '#e0e7ff', '#c7d2fe', '#a5b4fc', '#818cf8', '#6366f1', '#4f46e5', '#4338ca', '#3730a3', '#312e81']}" -->
 
         <div class="mt-6">
-          <h2 class="text-xs text-center font-medium uppercase tracking-wide">
-            {$_('Purchases')} (<button type="button" class="focus:outline-hidden focus:ring-0" on:click="{() => (selectYear = true)}">
+          <h2 class="text-center text-xs font-medium tracking-wide uppercase">
+            {$_('Purchases')} (<button type="button" class="focus:ring-0 focus:outline-hidden" on:click={() => (selectYear = true)}>
               {year.format('YYYY')}
             </button>)
           </h2>
           <SvelteHeatmap
-            fontSize="{7}"
-            cellRadius="{2}"
-            view="{'weekly'}"
-            colors="{pcolors}"
-            dayLabelWidth="{20}"
-            allowOverflow="{false}"
-            data="{data.purchases}"
-            fontColor="{fontColor}"
-            monthLabelHeight="{10}"
-            emptyColor="{emptyColor}"
-            endDate="{year.endOf('year').toDate()}"
-            startDate="{year.startOf('year').toDate()}"
-            tooltipUnit="{{ single: $_('Purchase'), plural: $_('Purchases') }}" />
+            fontSize={7}
+            cellRadius={2}
+            view={'weekly'}
+            colors={pcolors}
+            dayLabelWidth={20}
+            allowOverflow={false}
+            data={data.purchases}
+            fontColor={fontColor}
+            monthLabelHeight={10}
+            emptyColor={emptyColor}
+            endDate={year.endOf('year').toDate()}
+            startDate={year.startOf('year').toDate()}
+            tooltipUnit={{ single: $_('Purchase'), plural: $_('Purchases') }}
+          />
           <!-- <SvelteHeatmap
           allowOverflow="{true}"
           cellGap="{2}"
@@ -367,47 +376,49 @@ async function changeYear(y: any) {
         </div>
 
         <div class="mt-6">
-          <h2 class="text-xs text-center font-medium uppercase tracking-wide">
-            {$_('Expenses')} (<button type="button" class="focus:outline-hidden focus:ring-0" on:click="{() => (selectYear = true)}">
+          <h2 class="text-center text-xs font-medium tracking-wide uppercase">
+            {$_('Expenses')} (<button type="button" class="focus:ring-0 focus:outline-hidden" on:click={() => (selectYear = true)}>
               {year.format('YYYY')}
             </button>)
           </h2>
           <SvelteHeatmap
-            fontSize="{7}"
-            cellRadius="{2}"
-            view="{'weekly'}"
-            colors="{ecolors}"
-            dayLabelWidth="{20}"
-            data="{data.expenses}"
-            allowOverflow="{false}"
-            fontColor="{fontColor}"
-            monthLabelHeight="{10}"
-            emptyColor="{emptyColor}"
-            endDate="{year.endOf('year').toDate()}"
-            startDate="{year.startOf('year').toDate()}"
-            tooltipUnit="{{ single: $_('Expense'), plural: $_('Expenses') }}" />
+            fontSize={7}
+            cellRadius={2}
+            view={'weekly'}
+            colors={ecolors}
+            dayLabelWidth={20}
+            data={data.expenses}
+            allowOverflow={false}
+            fontColor={fontColor}
+            monthLabelHeight={10}
+            emptyColor={emptyColor}
+            endDate={year.endOf('year').toDate()}
+            startDate={year.startOf('year').toDate()}
+            tooltipUnit={{ single: $_('Expense'), plural: $_('Expenses') }}
+          />
         </div>
 
         <div class="mt-6">
-          <h2 class="text-xs text-center font-medium uppercase tracking-wide">
-            {$_('Payments')} (<button type="button" class="focus:outline-hidden focus:ring-0" on:click="{() => (selectYear = true)}">
+          <h2 class="text-center text-xs font-medium tracking-wide uppercase">
+            {$_('Payments')} (<button type="button" class="focus:ring-0 focus:outline-hidden" on:click={() => (selectYear = true)}>
               {year.format('YYYY')}
             </button>)
           </h2>
           <SvelteHeatmap
-            fontSize="{7}"
-            cellRadius="{2}"
-            view="{'weekly'}"
-            colors="{acolors}"
-            dayLabelWidth="{20}"
-            data="{data.payments}"
-            allowOverflow="{false}"
-            fontColor="{fontColor}"
-            monthLabelHeight="{10}"
-            emptyColor="{emptyColor}"
-            endDate="{year.endOf('year').toDate()}"
-            startDate="{year.startOf('year').toDate()}"
-            tooltipUnit="{{ single: $_('Payment'), plural: $_('Payments') }}" />
+            fontSize={7}
+            cellRadius={2}
+            view={'weekly'}
+            colors={acolors}
+            dayLabelWidth={20}
+            data={data.payments}
+            allowOverflow={false}
+            fontColor={fontColor}
+            monthLabelHeight={10}
+            emptyColor={emptyColor}
+            endDate={year.endOf('year').toDate()}
+            startDate={year.startOf('year').toDate()}
+            tooltipUnit={{ single: $_('Payment'), plural: $_('Payments') }}
+          />
         </div>
       </div>
     {/if}
@@ -531,34 +542,40 @@ async function changeYear(y: any) {
 </div>
 
 {#if selectMonth}
-  <Modal on:close="{() => (selectMonth = false)}">
+  <Modal on:close={() => (selectMonth = false)}>
     <h3 class="-mt-2 mb-6 text-lg leading-6 font-medium">{$_('Select Month')}</h3>
     <div class="flex flex-wrap justify-center gap-6">
       {#each months as m}
         <button
           type="button"
           style="min-width: 80px;"
-          on:click="{() => changeMonth(m)}"
-          class="px-5 py-3 rounded-md border {month.format('MMM') == m
-            ? 'bg-primary-600 border-primary-600 dark:border-primary-600 text-white cursor-default'
-            : 'dark:border-dark-700 hover:bg-dark-300 dark:hover:bg-dark-700'}">{m}</button>
+          on:click={() => changeMonth(m)}
+          class="rounded-md border px-5 py-3 {month.format('MMM') == m
+            ? 'bg-primary-600 border-primary-600 dark:border-primary-600 cursor-default text-white'
+            : 'dark:border-dark-700 hover:bg-dark-300 dark:hover:bg-dark-700'}"
+        >
+          {m}
+        </button>
       {/each}
     </div>
   </Modal>
 {/if}
 
 {#if selectYear}
-  <Modal on:close="{() => (selectYear = false)}">
+  <Modal on:close={() => (selectYear = false)}>
     <h3 class="-mt-2 mb-6 text-lg leading-6 font-medium">{$_('Select Year')}</h3>
     <div class="flex flex-wrap justify-center gap-6">
       {#each years as y}
         <button
           type="button"
           style="min-width: 80px;"
-          on:click="{() => changeYear(y)}"
-          class="px-5 py-3 rounded-md border {year.year() == y
+          on:click={() => changeYear(y)}
+          class="rounded-md border px-5 py-3 {year.year() == y
             ? 'bg-primary-600 border-primary-600 dark:border-primary-600 text-white'
-            : 'dark:border-dark-700 hover:bg-dark-300 dark:hover:bg-dark-700'}">{y}</button>
+            : 'dark:border-dark-700 hover:bg-dark-300 dark:hover:bg-dark-700'}"
+        >
+          {y}
+        </button>
       {/each}
     </div>
   </Modal>

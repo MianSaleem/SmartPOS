@@ -100,15 +100,15 @@ function print() {
 </svelte:head>
 
 <div in:fly|global={{ duration: 200, y: 25, delay: 100 }} out:fly|global={{ duration: 100, y: 25 }} class="page" id="page">
-  <div class="border-b border-dark-200 dark:border-dark-700 px-4 py-2 flex items-center justify-between sm:px-6">
-    <div class="flex-1 min-w-0">
-      <h1 class="text-lg font-medium leading-6 sm:truncate">{$_('Taxes')}</h1>
+  <div class="border-dark-200 dark:border-dark-700 flex items-center justify-between border-b px-4 py-2 sm:px-6">
+    <div class="min-w-0 flex-1">
+      <h1 class="text-lg leading-6 font-medium sm:truncate">{$_('Taxes')}</h1>
     </div>
     <div class="flex ltr:ml-4 rtl:mr-4 print:hidden print:dark:hidden">
       <button
         type="button"
         on:click={() => print()}
-        class="rounded-md text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-500 px-2 py-1"
+        class="text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:ring-primary-500 rounded-md px-2 py-1 focus:ring-2 focus:ring-offset-0 focus:outline-hidden"
       >
         <span class="sr-only">{$_('Print')}</span>
         <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 20 20" fill="currentColor">
@@ -119,7 +119,7 @@ function print() {
           ></path>
         </svg>
       </button>
-      <button on:click={() => (showModal = true)} type="button" class="order-0 btn-default sm:order-1 ltr:sm:ml-3 rtl:sm:mr-3">
+      <button on:click={() => (showModal = true)} type="button" class="btn-default order-0 sm:order-1 ltr:sm:ml-3 rtl:sm:mr-3">
         {$_('Create')}
       </button>
     </div>
@@ -129,42 +129,42 @@ function print() {
     {#if loading}
       <Loading height="h-96" />
     {:else}
-      <div class="align-middle inline-block min-w-full border-b border-dark-200 dark:border-dark-700">
+      <div class="border-dark-200 dark:border-dark-700 inline-block min-w-full border-b align-middle">
         <table class="min-w-full">
           <thead class="relative z-20">
             <tr class="">
               <th
-                class="px-6 py-3 border-b border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 print:dark:bg-white ltr:text-left rtl:text-right text-xs font-medium uppercase tracking-wider"
+                class="border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 border-b px-6 py-3 text-xs font-medium tracking-wider uppercase ltr:text-left rtl:text-right print:dark:bg-white"
               >
                 {$_('Name')}
               </th>
               <th
-                class="px-6 py-3 border-b border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 print:dark:bg-white text-center text-xs font-medium uppercase tracking-wider"
+                class="border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 border-b px-6 py-3 text-center text-xs font-medium tracking-wider uppercase print:dark:bg-white"
               >
                 {$_('Rate')}
               </th>
               <th
-                class="px-6 py-3 border-b border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 print:dark:bg-white ltr:text-left rtl:text-right text-xs font-medium uppercase tracking-wider"
+                class="border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 border-b px-6 py-3 text-xs font-medium tracking-wider uppercase ltr:text-left rtl:text-right print:dark:bg-white"
               >
                 {$_('Misc')}
               </th>
               <th
-                class="pr-6 py-3 border-b border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 print:dark:bg-white ltr:text-right rtl:text-left text-xs font-medium uppercase tracking-wider w-16"
+                class="border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 w-16 border-b py-3 pr-6 text-xs font-medium tracking-wider uppercase ltr:text-right rtl:text-left print:dark:bg-white"
               ></th>
             </tr>
           </thead>
-          <tbody class="bg-white dark:bg-dark-800 print:dark:bg-white divide-y divide-dark-100 dark:divide-dark-700">
+          <tbody class="dark:bg-dark-800 divide-dark-100 dark:divide-dark-700 divide-y bg-white print:dark:bg-white">
             {#if data.rows && data.rows.length}
               {#each data.rows as row}
                 <tr>
-                  <td class="px-6 py-3 whitespace-nowrap text-sm">
+                  <td class="px-6 py-3 text-sm whitespace-nowrap">
                     {row.name || ''}
                     {row.code ? ' (' + row.code + ')' : ''}
                   </td>
-                  <td class="px-6 py-3 whitespace-nowrap text-sm text-center">
+                  <td class="px-6 py-3 text-center text-sm whitespace-nowrap">
                     {row.rate || ''}{row.type == 'percentage' ? '%' : ''}
                   </td>
-                  <td class="px-6 py-3 whitespace-nowrap text-sm">
+                  <td class="px-6 py-3 text-sm whitespace-nowrap">
                     <div class="flex items-center justify-start gap-6">
                       <div class="flex items-center justify-start gap-1">
                         {$_('State Level')}:
@@ -180,7 +180,7 @@ function print() {
                       </div> -->
                     </div>
                   </td>
-                  <td class="ltr:pr-6 rtl:pl-6 w-16 print:hidden print:dark:hidden">
+                  <td class="w-16 ltr:pr-6 rtl:pl-6 print:hidden print:dark:hidden">
                     <Actions data={row} editData={editTax} deleteData={deleteTax} />
                     <!-- <div class="flex items-center">
                       <button
@@ -217,7 +217,7 @@ function print() {
               {/each}
             {:else}
               <tr>
-                <td colspan="100" class="px-6 py-3 whitespace-nowrap text-sm">
+                <td colspan="100" class="px-6 py-3 text-sm whitespace-nowrap">
                   {$_('No data to display')}
                 </td>
               </tr>

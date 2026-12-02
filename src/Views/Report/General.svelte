@@ -81,18 +81,18 @@ function print() {
 </svelte:head>
 
 <div in:fly|global={{ duration: 200, y: 25, delay: 100 }} out:fly|global={{ duration: 100, y: 25 }} class="page">
-  <div class="border-b border-dark-200 dark:border-dark-700 px-4 py-2 block sm:flex items-center justify-between sm:px-6">
-    <div class="flex-1 min-w-0">
-      <h1 class="text-lg font-medium leading-6 sm:truncate">
+  <div class="border-dark-200 dark:border-dark-700 block items-center justify-between border-b px-4 py-2 sm:flex sm:px-6">
+    <div class="min-w-0 flex-1">
+      <h1 class="text-lg leading-6 font-medium sm:truncate">
         {$_('Tax & Total')}
         <span class="text-base font-normal">({format_date(form_data.start_date)} - {format_date(form_data.end_date)})</span>
       </h1>
     </div>
-    <div class="flex justify-center ml-auto mt-2 sm:mt-0 sm:ml-4 print:hidden print:dark:hidden">
+    <div class="mt-2 ml-auto flex justify-center sm:mt-0 sm:ml-4 print:hidden print:dark:hidden">
       <button
         type="button"
         on:click={() => print()}
-        class="rounded-md text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-indigo-500 p-2"
+        class="text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 rounded-md p-2 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-0 focus:outline-hidden"
       >
         <span class="sr-only">{$_('Print')}</span>
         <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 20 20" fill="currentColor">
@@ -103,7 +103,7 @@ function print() {
           ></path>
         </svg>
       </button>
-      <button on:click={() => (form = true)} class="order-0 btn-default sm:order-1 ltr:sm:ml-3 rtl:sm:mr-3">
+      <button on:click={() => (form = true)} class="btn-default order-0 sm:order-1 ltr:sm:ml-3 rtl:sm:mr-3">
         {$_('Customize')}
       </button>
     </div>
@@ -113,20 +113,21 @@ function print() {
     {#if loading}
       <Loading height="h-96" />
     {:else}
-      <ul class="grid grid-cols-1 gap-6 print:grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 p-6">
-        <li class="col-span-1 flex flex-col text-center bg-dark-100 dark:bg-dark-900 rounded-lg shadow-sm divide-y divide-dark-200">
-          <div class="flex-1 flex flex-col p-4">
-            <a aria-label={$_('Sales')}
+      <ul class="grid grid-cols-1 gap-6 p-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 print:grid-cols-2">
+        <li class="bg-dark-100 dark:bg-dark-900 divide-dark-200 col-span-1 flex flex-col divide-y rounded-lg text-center shadow-sm">
+          <div class="flex flex-1 flex-col p-4">
+            <a
+              aria-label={$_('Sales')}
               use:link
               href="/reports/sales?start_date={sdate}&end_date={edate}"
-              class="w-28 h-28 flex items-center justify-center bg-indigo-500 shrink-0 mx-auto rounded-full"
+              class="mx-auto flex h-28 w-28 shrink-0 items-center justify-center rounded-full bg-indigo-500"
             >
               <svg
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
                 xmlns="http://www.w3.org/2000/svg"
-                class="w-16 h-16 shrink-0 mx-auto rounded-full text-white"
+                class="mx-auto h-16 w-16 shrink-0 rounded-full text-white"
               >
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
               </svg>
@@ -146,19 +147,20 @@ function print() {
             </dl>
           </div>
         </li>
-        <li class="col-span-1 flex flex-col text-center bg-dark-100 dark:bg-dark-900 rounded-lg shadow-sm divide-y divide-dark-200">
-          <div class="flex-1 flex flex-col p-4">
-            <a aria-label={$_('Purchases')}
+        <li class="bg-dark-100 dark:bg-dark-900 divide-dark-200 col-span-1 flex flex-col divide-y rounded-lg text-center shadow-sm">
+          <div class="flex flex-1 flex-col p-4">
+            <a
+              aria-label={$_('Purchases')}
               use:link
               href="/reports/purchases?start_date={sdate}&end_date={edate}"
-              class="w-28 h-28 flex items-center justify-center bg-yellow-500 shrink-0 mx-auto rounded-full"
+              class="mx-auto flex h-28 w-28 shrink-0 items-center justify-center rounded-full bg-yellow-500"
             >
               <svg
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
                 xmlns="http://www.w3.org/2000/svg"
-                class="w-16 h-16 shrink-0 mx-auto rounded-full text-white"
+                class="mx-auto h-16 w-16 shrink-0 rounded-full text-white"
               >
                 <path
                   stroke-linecap="round"
@@ -183,19 +185,20 @@ function print() {
             </dl>
           </div>
         </li>
-        <li class="col-span-1 flex flex-col text-center bg-dark-100 dark:bg-dark-900 rounded-lg shadow-sm divide-y divide-dark-200">
-          <div class="flex-1 flex flex-col p-4">
-            <a aria-label={$_('Expenses')}
+        <li class="bg-dark-100 dark:bg-dark-900 divide-dark-200 col-span-1 flex flex-col divide-y rounded-lg text-center shadow-sm">
+          <div class="flex flex-1 flex-col p-4">
+            <a
+              aria-label={$_('Expenses')}
               use:link
               href="/reports/expenses?start_date={sdate}&end_date={edate}"
-              class="w-28 h-28 flex items-center justify-center bg-purple-500 shrink-0 mx-auto rounded-full"
+              class="mx-auto flex h-28 w-28 shrink-0 items-center justify-center rounded-full bg-purple-500"
             >
               <svg
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
                 xmlns="http://www.w3.org/2000/svg"
-                class="w-16 h-16 shrink-0 mx-auto rounded-full text-white"
+                class="mx-auto h-16 w-16 shrink-0 rounded-full text-white"
               >
                 <path
                   stroke-linecap="round"
@@ -220,19 +223,20 @@ function print() {
             </dl>
           </div>
         </li>
-        <li class="col-span-1 flex flex-col text-center bg-dark-100 dark:bg-dark-900 rounded-lg shadow-sm divide-y divide-dark-200">
-          <div class="flex-1 flex flex-col p-4">
-            <a aria-label={$_('Payments')}
+        <li class="bg-dark-100 dark:bg-dark-900 divide-dark-200 col-span-1 flex flex-col divide-y rounded-lg text-center shadow-sm">
+          <div class="flex flex-1 flex-col p-4">
+            <a
+              aria-label={$_('Payments')}
               use:link
               href="/reports/payments?start_date={sdate}&end_date={edate}"
-              class="w-28 h-28 flex items-center justify-center bg-green-500 shrink-0 mx-auto rounded-full"
+              class="mx-auto flex h-28 w-28 shrink-0 items-center justify-center rounded-full bg-green-500"
             >
               <svg
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
                 xmlns="http://www.w3.org/2000/svg"
-                class="w-16 h-16 shrink-0 mx-auto rounded-full text-white"
+                class="mx-auto h-16 w-16 shrink-0 rounded-full text-white"
               >
                 <path
                   stroke-linecap="round"
@@ -257,18 +261,19 @@ function print() {
             </dl>
           </div>
         </li>
-        <li class="col-span-1 flex flex-col text-center bg-dark-100 dark:bg-dark-900 rounded-lg shadow-sm divide-y divide-dark-200">
-          <div class="flex-1 flex flex-col p-4">
-            <a aria-label={$_('Return Sale')}
+        <li class="bg-dark-100 dark:bg-dark-900 divide-dark-200 col-span-1 flex flex-col divide-y rounded-lg text-center shadow-sm">
+          <div class="flex flex-1 flex-col p-4">
+            <a
+              aria-label={$_('Return Sale')}
               use:link
               href="/reports/keepings?start_date={sdate}&end_date={edate}&type=Return Sale"
-              class="w-28 h-28 flex items-center justify-center bg-pink-500 shrink-0 mx-auto rounded-full"
+              class="mx-auto flex h-28 w-28 shrink-0 items-center justify-center rounded-full bg-pink-500"
             >
               <svg
                 fill="currentColor"
                 viewBox="0 0 20 20"
                 xmlns="http://www.w3.org/2000/svg"
-                class="w-16 h-16 shrink-0 mx-auto rounded-full text-white"
+                class="mx-auto h-16 w-16 shrink-0 rounded-full text-white"
               >
                 <path
                   fill-rule="evenodd"
@@ -292,18 +297,19 @@ function print() {
             </dl>
           </div>
         </li>
-        <li class="col-span-1 flex flex-col text-center bg-dark-100 dark:bg-dark-900 rounded-lg shadow-sm divide-y divide-dark-200">
-          <div class="flex-1 flex flex-col p-4">
-            <a aria-label={$_('Return Purchase')}
+        <li class="bg-dark-100 dark:bg-dark-900 divide-dark-200 col-span-1 flex flex-col divide-y rounded-lg text-center shadow-sm">
+          <div class="flex flex-1 flex-col p-4">
+            <a
+              aria-label={$_('Return Purchase')}
               use:link
               href="/reports/keepings?start_date={sdate}&end_date={edate}&type=Return Purchase"
-              class="w-28 h-28 flex items-center justify-center bg-pink-500 shrink-0 mx-auto rounded-full"
+              class="mx-auto flex h-28 w-28 shrink-0 items-center justify-center rounded-full bg-pink-500"
             >
               <svg
                 fill="currentColor"
                 viewBox="0 0 20 20"
                 xmlns="http://www.w3.org/2000/svg"
-                class="w-16 h-16 shrink-0 mx-auto rounded-full text-white"
+                class="mx-auto h-16 w-16 shrink-0 rounded-full text-white"
               >
                 <path
                   fill-rule="evenodd"
@@ -327,18 +333,19 @@ function print() {
             </dl>
           </div>
         </li>
-        <li class="col-span-1 flex flex-col text-center bg-dark-100 dark:bg-dark-900 rounded-lg shadow-sm divide-y divide-dark-200">
-          <div class="flex-1 flex flex-col p-4">
-            <a aria-label={$_('Damage Stock')}
+        <li class="bg-dark-100 dark:bg-dark-900 divide-dark-200 col-span-1 flex flex-col divide-y rounded-lg text-center shadow-sm">
+          <div class="flex flex-1 flex-col p-4">
+            <a
+              aria-label={$_('Damage Stock')}
               use:link
               href="/reports/keepings?start_date={sdate}&end_date={edate}&type=Damage Stock"
-              class="w-28 h-28 flex items-center justify-center bg-red-500 shrink-0 mx-auto rounded-full"
+              class="mx-auto flex h-28 w-28 shrink-0 items-center justify-center rounded-full bg-red-500"
             >
               <svg
                 fill="currentColor"
                 viewBox="0 0 20 20"
                 xmlns="http://www.w3.org/2000/svg"
-                class="w-16 h-16 shrink-0 mx-auto rounded-full text-white"
+                class="mx-auto h-16 w-16 shrink-0 rounded-full text-white"
               >
                 <path
                   fill-rule="evenodd"
@@ -362,18 +369,19 @@ function print() {
             </dl>
           </div>
         </li>
-        <li class="col-span-1 flex flex-col text-center bg-dark-100 dark:bg-dark-900 rounded-lg shadow-sm divide-y divide-dark-200">
-          <div class="flex-1 flex flex-col p-4">
-            <a aria-label={$_('Expired Stock')}
+        <li class="bg-dark-100 dark:bg-dark-900 divide-dark-200 col-span-1 flex flex-col divide-y rounded-lg text-center shadow-sm">
+          <div class="flex flex-1 flex-col p-4">
+            <a
+              aria-label={$_('Expired Stock')}
               use:link
               href="/reports/keepings?start_date={sdate}&end_date={edate}&type=Expired Stock"
-              class="w-28 h-28 flex items-center justify-center bg-red-500 shrink-0 mx-auto rounded-full"
+              class="mx-auto flex h-28 w-28 shrink-0 items-center justify-center rounded-full bg-red-500"
             >
               <svg
                 fill="currentColor"
                 viewBox="0 0 20 20"
                 xmlns="http://www.w3.org/2000/svg"
-                class="w-16 h-16 shrink-0 mx-auto rounded-full text-white"
+                class="mx-auto h-16 w-16 shrink-0 rounded-full text-white"
               >
                 <path
                   fill-rule="evenodd"
@@ -397,18 +405,19 @@ function print() {
             </dl>
           </div>
         </li>
-        <li class="col-span-1 flex flex-col text-center bg-dark-100 dark:bg-dark-900 rounded-lg shadow-sm divide-y divide-dark-200">
-          <div class="flex-1 flex flex-col p-4">
-            <a aria-label={$_('Found Unknown')}
+        <li class="bg-dark-100 dark:bg-dark-900 divide-dark-200 col-span-1 flex flex-col divide-y rounded-lg text-center shadow-sm">
+          <div class="flex flex-1 flex-col p-4">
+            <a
+              aria-label={$_('Found Unknown')}
               use:link
               href="/reports/keepings?start_date={sdate}&end_date={edate}&type=Found Unknown"
-              class="w-28 h-28 flex items-center justify-center bg-teal-500 shrink-0 mx-auto rounded-full"
+              class="mx-auto flex h-28 w-28 shrink-0 items-center justify-center rounded-full bg-teal-500"
             >
               <svg
                 fill="currentColor"
                 viewBox="0 0 20 20"
                 xmlns="http://www.w3.org/2000/svg"
-                class="w-16 h-16 shrink-0 mx-auto rounded-full text-white"
+                class="mx-auto h-16 w-16 shrink-0 rounded-full text-white"
               >
                 <path
                   fill-rule="evenodd"
@@ -439,16 +448,16 @@ function print() {
 
 {#if form}
   <Modal on:close={() => (form = false)} closeable={false} maxWidth="max-w-xl">
-    <div class="print:hidden flex items-start justify-between -mx-6 -mt-6 mb-4 px-4 py-5 sm:px-6 border-b dark:border-dark-700">
+    <div class="dark:border-dark-700 -mx-6 -mt-6 mb-4 flex items-start justify-between border-b px-4 py-5 sm:px-6 print:hidden">
       <div>
         <h3 class="text-lg leading-6 font-medium">{$_('Report Form')}</h3>
-        <p class="mt-1 max-w-2xl text-sm text-dark-500 dark:text-dark-400">{$_('Please fill the form to customize report.')}</p>
+        <p class="text-dark-500 dark:text-dark-400 mt-1 max-w-2xl text-sm">{$_('Please fill the form to customize report.')}</p>
       </div>
 
       <button
         type="button"
         on:click={() => (form = false)}
-        class="print:hidden bg-white dark:bg-dark-900 rounded-md text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-indigo-500"
+        class="dark:bg-dark-900 text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 rounded-md bg-white focus:ring-2 focus:ring-indigo-500 focus:ring-offset-0 focus:outline-hidden print:hidden"
       >
         <span class="sr-only">{$_('Close')}</span>
         <svg class="h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
@@ -457,7 +466,7 @@ function print() {
       </button>
     </div>
     <div class="relative z-30">
-      <div class="mt-6 grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-6">
+      <div class="mt-6 grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-6">
         <div class="col-span-full">
           <Select id="user" label="User" labelKey="name" valueKey="id" searchable={true} suggestions={users} bind:value={form_data.user} />
           <FormError errors={form_errors} key="user" />

@@ -338,42 +338,42 @@ async function handleSubmit() {
   on:submit|preventDefault={handleSubmit}
   in:fly|global={{ duration: 200, y: 25, delay: 100 }}
 >
-  <div class="border-b border-dark-200 dark:border-dark-700 px-4 py-2 flex items-center justify-between sm:px-6">
-    <div class="flex-1 min-w-0 py-2">
-      <h1 class="text-lg font-medium leading-6 sm:truncate">
+  <div class="border-dark-200 dark:border-dark-700 flex items-center justify-between border-b px-4 py-2 sm:px-6">
+    <div class="min-w-0 flex-1 py-2">
+      <h1 class="text-lg leading-6 font-medium sm:truncate">
         {product.id ? $_('Edit Product') : $_('Create Product')}
       </h1>
     </div>
-    <a use:link href="/products" class="order-0 btn-default sm:order-1 ltr:sm:ml-3 rtl:sm:mr-3"> {$_('Products')} </a>
+    <a use:link href="/products" class="btn-default order-0 sm:order-1 ltr:sm:ml-3 rtl:sm:mr-3"> {$_('Products')} </a>
   </div>
-  <div id="listings" class="flex-1 flex flex-col pb-4 items-stretch overflow-x-auto">
+  <div id="listings" class="flex flex-1 flex-col items-stretch overflow-x-auto pb-4">
     {#if loading}
       <Loading height="h-96" />
     {:else}
-      <div class="px-6 py-4 divide-y divide-dark-200 dark:divide-dark-700">
-        <div class="pb-6 divide-y divide-dark-200 dark:divide-dark-700">
+      <div class="divide-dark-200 dark:divide-dark-700 divide-y px-6 py-4">
+        <div class="divide-dark-200 dark:divide-dark-700 divide-y pb-6">
           <div>
             <p class="mt-1 text-sm">
               {$_(params.id ? 'Please fill the form to update product.' : 'Please fill the form to add new product.')}
             </p>
 
-            <div class="mt-6 grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-6">
+            <div class="mt-6 grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-6">
               <div class="col-span-full">
                 <label for="photo" class="label mb-4"> {$_('Photo')} </label>
                 <div class="mt-1 flex items-center">
                   {#if photo}
-                    <span class="h-20 w-24 rounded-md overflow-hidden flex items-center">
+                    <span class="flex h-20 w-24 items-center overflow-hidden rounded-md">
                       <img id="photoImg" src="#" alt="product" class="rounded-md" />
                     </span>
                     <!-- <span class="h-20 w-24 rounded-md overflow-hidden flex items-center">
                       <img id="outputImg" src="#" alt="Photo" class="rounded-md" />
                     </span> -->
                   {:else if product.photo}
-                    <span class="h-20 w-24 rounded-md overflow-hidden flex items-center">
+                    <span class="flex h-20 w-24 items-center overflow-hidden rounded-md">
                       <img src={URL.createObjectURL(product.photo)} alt={product.code} class="rounded-md" />
                     </span>
                   {:else}
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12l text-dark-300" viewBox="0 0 20 20" fill="currentColor">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-12l text-dark-300 h-12" viewBox="0 0 20 20" fill="currentColor">
                       <path
                         fill-rule="evenodd"
                         d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z"
@@ -385,13 +385,13 @@ async function handleSubmit() {
                   <button
                     type="button"
                     on:click={() => document.getElementById('photo').click()}
-                    class="ml-5 bg-white dark:bg-dark-700 py-2 px-3 border border-dark-300 dark:border-transparent rounded-md shadow-xs text-sm leading-4 font-medium text-dark-700 dark:text-dark-300 hover:bg-dark-50 dark:hover:bg-dark-600 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-500"
+                    class="dark:bg-dark-700 border-dark-300 text-dark-700 dark:text-dark-300 hover:bg-dark-50 dark:hover:bg-dark-600 focus:ring-primary-500 ml-5 rounded-md border bg-white px-3 py-2 text-sm leading-4 font-medium shadow-xs focus:ring-2 focus:ring-offset-0 focus:outline-hidden dark:border-transparent"
                   >
                     {$_('Select')}
                   </button>
                 </div>
                 {#if photo_warning}
-                  <div class="text-yellow-500 text-sm">
+                  <div class="text-sm text-yellow-500">
                     {photo_warning}
                   </div>
                 {/if}
@@ -416,12 +416,13 @@ async function handleSubmit() {
 
               <div class="sm:col-span-3">
                 <label for="code" class="label"> {$_('Code')} </label>
-                <div class="mt-1 relative rounded-md shadow-xs">
+                <div class="relative mt-1 rounded-md shadow-xs">
                   <input type="text" bind:value={product.code} name="code" id="code" class="input" />
-                  <button aria-label={$_('Generate')}
+                  <button
+                    aria-label={$_('Generate')}
                     type="button"
                     on:click={generateCode}
-                    class="absolute inset-y-0 ltr:right-0 rtl:left-0 px-3 flex items-center text-dark-500 dark:text-dark-400 hover:text-dark-700 dark:hover:text-dark-300 hover:bg-dark-200 dark:hover:bg-dark-900 rounded-r-md"
+                    class="text-dark-500 dark:text-dark-400 hover:text-dark-700 dark:hover:text-dark-300 hover:bg-dark-200 dark:hover:bg-dark-900 absolute inset-y-0 flex items-center rounded-r-md px-3 ltr:right-0 rtl:left-0"
                   >
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
                       <path
@@ -446,7 +447,7 @@ async function handleSubmit() {
               {#if product.type == 'Combo'}
                 <div
                   transition:fly|global={{ duration: 200, y: -25 }}
-                  class="sm:col-span-6 p-6 rounded-md border border-dark-200 dark:border-dark-700"
+                  class="border-dark-200 dark:border-dark-700 rounded-md border p-6 sm:col-span-6"
                 >
                   <AutoComplete
                     labelKey="name"
@@ -460,15 +461,15 @@ async function handleSubmit() {
 
                   {#if items && items.length}
                     <div class="mt-6">
-                      <ol class="divide-y divide-dark-200 dark:divide-dark-700">
+                      <ol class="divide-dark-200 dark:divide-dark-700 divide-y">
                         {#each items as item, index}
                           <li transition:fly|global={{ duration: 200, y: -25 }}>
-                            <div class="px-4 py-3 sm:px-6 min-w-0 flex-1 sm:flex sm:items-center sm:justify-between">
-                              <div class="-ml-4 mr-4 flex items-center">
-                                <p class="-ml-4 mr-4 w-8 text-right">{index + 1}.</p>
+                            <div class="min-w-0 flex-1 px-4 py-3 sm:flex sm:items-center sm:justify-between sm:px-6">
+                              <div class="mr-4 -ml-4 flex items-center">
+                                <p class="mr-4 -ml-4 w-8 text-right">{index + 1}.</p>
                                 <p class="font-medium">{item.name} ({item.code})</p>
                               </div>
-                              <p class="ml-1 -mr-4 shrink-0 font-normal">
+                              <p class="-mr-4 ml-1 shrink-0 font-normal">
                                 <input
                                   id="quantity"
                                   type="number"
@@ -554,7 +555,7 @@ async function handleSubmit() {
               <div class="sm:col-span-3">
                 <label for="category" class="label"> {$_('Category')} </label>
                 <div class="mt-1 flex">
-                  <div class="relative flex items-stretch grow focus-within:z-10">
+                  <div class="relative flex grow items-stretch focus-within:z-10">
                     <Select
                       id="category"
                       valueKey="id"
@@ -573,7 +574,7 @@ async function handleSubmit() {
                     type="button"
                     title={$_('Add Category')}
                     on:click={openAddCategory}
-                    class="-ml-px relative inline-flex items-center justify-center px-2.5 border border-dark-200 dark:border-dark-700 bg-white dark:bg-dark-700 text-dark-500 dark:text-dark-400 hover:bg-dark-100 dark:hover:bg-dark-800 focus:outline-hidden focus:z-10 focus:ring-2 focus:ring-offset-0 focus:ring-primary-300 ltr:rounded-r-md rtl:rounded-l-md"
+                    class="border-dark-200 dark:border-dark-700 dark:bg-dark-700 text-dark-500 dark:text-dark-400 hover:bg-dark-100 dark:hover:bg-dark-800 focus:ring-primary-300 relative -ml-px inline-flex items-center justify-center border bg-white px-2.5 focus:z-10 focus:ring-2 focus:ring-offset-0 focus:outline-hidden ltr:rounded-r-md rtl:rounded-l-md"
                   >
                     <span class="sr-only">{$_('Add Category')}</span>
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
@@ -606,7 +607,7 @@ async function handleSubmit() {
               <div class="sm:col-span-3">
                 <label for="unit" class="label"> {$_('Unit')} </label>
                 <div class="mt-1 flex">
-                  <div class="relative flex items-stretch grow focus-within:z-10">
+                  <div class="relative flex grow items-stretch focus-within:z-10">
                     <Select
                       id="unit"
                       valueKey="id"
@@ -621,7 +622,7 @@ async function handleSubmit() {
                     type="button"
                     title={$_('Add Unit')}
                     on:click={openAddUnit}
-                    class="-ml-px relative inline-flex items-center justify-center px-2.5 border border-dark-200 dark:border-dark-700 bg-white dark:bg-dark-700 text-dark-500 dark:text-dark-400 hover:bg-dark-100 dark:hover:bg-dark-800 focus:outline-hidden focus:z-10 focus:ring-2 focus:ring-offset-0 focus:ring-primary-300 ltr:rounded-r-md rtl:rounded-l-md"
+                    class="border-dark-200 dark:border-dark-700 dark:bg-dark-700 text-dark-500 dark:text-dark-400 hover:bg-dark-100 dark:hover:bg-dark-800 focus:ring-primary-300 relative -ml-px inline-flex items-center justify-center border bg-white px-2.5 focus:z-10 focus:ring-2 focus:ring-offset-0 focus:outline-hidden ltr:rounded-r-md rtl:rounded-l-md"
                   >
                     <span class="sr-only">{$_('Add Unit')}</span>
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
@@ -681,10 +682,10 @@ async function handleSubmit() {
     {/if}
   </div>
   {#if !loading}
-    <div class="self-end w-full border-t border-dark-200 dark:border-dark-700 pt-2 pb-2.5 px-6 bg-dark-50 dark:bg-dark-900">
+    <div class="border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 w-full self-end border-t px-6 pt-2 pb-2.5">
       <div class="flex justify-end">
         <a use:link href="/products" class="btn-secondary"> {$_('Cancel')} </a>
-        <button type="submit" class="ltr:ml-3 rtl:mr-3 btn-default"> {$_('Save')} </button>
+        <button type="submit" class="btn-default ltr:ml-3 rtl:mr-3"> {$_('Save')} </button>
       </div>
     </div>
   {/if}

@@ -5,7 +5,7 @@ export let sub = '12 Sales';
 export let bg = 'bg-indigo-600';
 </script>
 
-<div class="shrink-0 flex items-center justify-center w-16 {bg} text-white text-sm font-medium ltr:rounded-l-md rtl:rounded-r-md">
+<div class="flex w-16 shrink-0 items-center justify-center {bg} text-sm font-medium text-white ltr:rounded-l-md rtl:rounded-r-md">
   {#if icon == 'sales'}
     <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
@@ -40,9 +40,10 @@ export let bg = 'bg-indigo-600';
   {/if}
 </div>
 <div
-  class="flex-1 flex items-center justify-between border-t ltr:border-r rtl:border-l border-b border-dark-200 bg-white dark:bg-dark-900 dark:border-transparent ltr:rounded-r-md rtl:rounded-l-md truncate">
-  <div class="flex-1 px-4 py-2 text-sm truncate">
-    <span class="text-dark-900 dark:text-dark-100 font-medium hover:text-dark-600">{main}</span>
+  class="border-dark-200 dark:bg-dark-900 flex flex-1 items-center justify-between truncate border-t border-b bg-white ltr:rounded-r-md ltr:border-r rtl:rounded-l-md rtl:border-l dark:border-transparent"
+>
+  <div class="flex-1 truncate px-4 py-2 text-sm">
+    <span class="text-dark-900 dark:text-dark-100 hover:text-dark-600 font-medium">{main}</span>
     <p class="text-dark-500 dark:text-dark-400">{sub}</p>
   </div>
 </div>

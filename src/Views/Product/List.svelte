@@ -118,12 +118,12 @@ function print() {
 </svelte:head>
 
 <div in:fly|global={{ duration: 200, y: 25, delay: 100 }} out:fly|global={{ duration: 100, y: 25 }} class="page" id="page">
-  <div class="border-b border-dark-200 dark:border-dark-700 px-4 py-2 flex items-center justify-between sm:px-6">
-    <div class="flex-1 min-w-0">
-      <h1 class="text-lg font-medium leading-6 sm:truncate flex items-center">
+  <div class="border-dark-200 dark:border-dark-700 flex items-center justify-between border-b px-4 py-2 sm:px-6">
+    <div class="min-w-0 flex-1">
+      <h1 class="flex items-center text-lg leading-6 font-medium sm:truncate">
         {$_('Products')}
         {#if alerts}
-          <span class="flex items-center ml-2">
+          <span class="ml-2 flex items-center">
             ({$_('Low Stock')})
           </span>
         {/if}
@@ -133,7 +133,7 @@ function print() {
       <button
         type="button"
         on:click={() => print()}
-        class="rounded-md text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-500 px-2 py-1"
+        class="text-dark-400 hover:text-dark-500 dark:hover:text-dark-300 focus:ring-primary-500 rounded-md px-2 py-1 focus:ring-2 focus:ring-offset-0 focus:outline-hidden"
       >
         <span class="sr-only">{$_('Print')}</span>
         <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 20 20" fill="currentColor">
@@ -146,9 +146,9 @@ function print() {
       </button>
       {#if $AppUser.admin || $AppUser.manager}
         {#if $_state.db_mode == 'local'}
-          <a use:link href="/products/import" class="order-0 btn-secondary sm:order-1 ltr:sm:ml-3 rtl:sm:mr-3"> {$_('Import')} </a>
+          <a use:link href="/products/import" class="btn-secondary order-0 sm:order-1 ltr:sm:ml-3 rtl:sm:mr-3"> {$_('Import')} </a>
         {/if}
-        <a use:link href="/products/add" class="order-0 btn-default sm:order-1 ltr:sm:ml-3 rtl:sm:mr-3"> {$_('Create')} </a>
+        <a use:link href="/products/add" class="btn-default order-0 sm:order-1 ltr:sm:ml-3 rtl:sm:mr-3"> {$_('Create')} </a>
         <!-- <button on:click="{() => (showForm = true)}" type="button" class="order-0 btn-default sm:order-1 ltr:sm:ml-3 rtl:sm:mr-3"> {$_('Create')} </button> -->
       {/if}
     </div>
@@ -158,60 +158,60 @@ function print() {
     {#if loading}
       <Loading height="h-96" />
     {:else}
-      <div class="align-middle inline-block min-w-full border-b border-dark-200 dark:border-dark-700">
+      <div class="border-dark-200 dark:border-dark-700 inline-block min-w-full border-b align-middle">
         <table class="min-w-full">
           <thead class="relative z-20">
             <tr class="">
               <th
-                class="w-56 px-6 py-3 border-b border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 print:dark:bg-white ltr:text-left rtl:text-right text-xs font-medium uppercase tracking-wider"
+                class="border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 w-56 border-b px-6 py-3 text-xs font-medium tracking-wider uppercase ltr:text-left rtl:text-right print:dark:bg-white"
               >
                 {$_('Name')}
               </th>
               <th
-                class="w-36 px-6 py-3 border-b border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 print:dark:bg-white text-center text-xs font-medium uppercase tracking-wider"
+                class="border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 w-36 border-b px-6 py-3 text-center text-xs font-medium tracking-wider uppercase print:dark:bg-white"
               >
                 {$_('Quantity')}
               </th>
               {#if $AppUser.admin || $AppUser.manager}
                 <th
-                  class="w-36 px-6 py-3 border-b border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 print:dark:bg-white text-center text-xs font-medium uppercase tracking-wider"
+                  class="border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 w-36 border-b px-6 py-3 text-center text-xs font-medium tracking-wider uppercase print:dark:bg-white"
                 >
                   {$_('Cost')}
                 </th>
               {/if}
               <th
-                class="w-36 px-6 py-3 border-b border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 print:dark:bg-white text-center text-xs font-medium uppercase tracking-wider"
+                class="border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 w-36 border-b px-6 py-3 text-center text-xs font-medium tracking-wider uppercase print:dark:bg-white"
               >
                 {$_('Price')}
               </th>
               <th
-                class="px-6 py-3 border-b border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 print:dark:bg-white ltr:text-left rtl:text-right text-xs font-medium uppercase tracking-wider min-w-[250px]"
+                class="border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 min-w-[250px] border-b px-6 py-3 text-xs font-medium tracking-wider uppercase ltr:text-left rtl:text-right print:dark:bg-white"
               >
                 {$_('Relations')}
               </th>
               <th
-                class="pr-6 py-3 border-b border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 print:dark:bg-white ltr:text-right rtl:text-left text-xs font-medium uppercase tracking-wider w-16"
+                class="border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 w-16 border-b py-3 pr-6 text-xs font-medium tracking-wider uppercase ltr:text-right rtl:text-left print:dark:bg-white"
               ></th>
             </tr>
           </thead>
-          <tbody class="bg-white dark:bg-dark-800 print:dark:bg-white divide-y divide-dark-100 dark:divide-dark-700">
+          <tbody class="dark:bg-dark-800 divide-dark-100 dark:divide-dark-700 divide-y bg-white print:dark:bg-white">
             {#if data.rows && data.rows.length}
               {#each data.rows as row}
                 <tr
                   use:rowClick={() => showProduct(row)}
-                  class="cursor-pointer hover:bg-dark-50 dark:hover:bg-dark-700/50 focus:outline-hidden focus-visible:bg-dark-50 dark:focus-visible:bg-dark-700/50"
+                  class="hover:bg-dark-50 dark:hover:bg-dark-700/50 focus-visible:bg-dark-50 dark:focus-visible:bg-dark-700/50 cursor-pointer focus:outline-hidden"
                 >
-                  <td class="px-6 py-3 max-w-xs whitespace-nowrap text-sm">
+                  <td class="max-w-xs px-6 py-3 text-sm whitespace-nowrap">
                     <div class="flex items-center gap-2">
                       {#if row?.photo}
-                        <div class="h-16 w-16 rounded-md overflow-hidden flex items-center justify-start">
+                        <div class="flex h-16 w-16 items-center justify-start overflow-hidden rounded-md">
                           <img src={URL.createObjectURL(row.photo)} alt={row.code} class="rounded-md" />
                         </div>
                       {/if}
                       <div>
                         {row.name || ''}
                         <span
-                          class="inline-flex items-center uppercase px-2 py-px ltr:ml-1 rtl:mr-1 rounded-full text-xs font-medium bg-primary-100 text-primary-800"
+                          class="bg-primary-100 text-primary-800 inline-flex items-center rounded-full px-2 py-px text-xs font-medium uppercase ltr:ml-1 rtl:mr-1"
                         >
                           {row.type.substr(0, 2)}
                         </span>
@@ -220,7 +220,7 @@ function print() {
                       </div>
                     </div>
                   </td>
-                  <td class="px-6 py-3 text-sm text-right">
+                  <td class="px-6 py-3 text-right text-sm">
                     <!-- <strong>{format_quantity(row.quantity) || ''}</strong> -->
                     <strong>{format_quantity(row.trail.balance) || ''}</strong>
                     {#if row.alert_quantity}
@@ -231,11 +231,11 @@ function print() {
                     {/if}
                   </td>
                   {#if $AppUser.admin || $AppUser.manager}
-                    <td class="px-6 py-3 text-sm text-right">
+                    <td class="px-6 py-3 text-right text-sm">
                       {format_number(row.cost) || ''}
                     </td>
                   {/if}
-                  <td class="px-6 py-3 text-sm text-right">
+                  <td class="px-6 py-3 text-right text-sm">
                     {format_number(row.price) || ''}
                     {#if row.min_price}
                       <div><span class="text-dark-500 dark:text-dark-400">{$_('Min.')}:</span> {format_number(row.min_price) || ''}</div>
@@ -263,7 +263,7 @@ function print() {
                       </div>
                     {/if}
                   </td>
-                  <td data-no-row-click class="ltr:pr-6 rtl:pl-6 w-16 print:hidden print:dark:hidden">
+                  <td data-no-row-click class="w-16 ltr:pr-6 rtl:pl-6 print:hidden print:dark:hidden">
                     <!-- showData="{showProduct}" -->
                     <Actions data={row} editData={editProduct} trail={viewTrailProduct} deleteData={deleteProduct} />
                   </td>
@@ -271,7 +271,7 @@ function print() {
               {/each}
             {:else}
               <tr>
-                <td colspan="100" class="px-6 py-3 whitespace-nowrap text-sm">
+                <td colspan="100" class="px-6 py-3 text-sm whitespace-nowrap">
                   {$_('No data to display')}
                 </td>
               </tr>

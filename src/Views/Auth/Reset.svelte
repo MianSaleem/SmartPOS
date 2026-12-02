@@ -151,29 +151,29 @@ async function recover() {
   <title>{$_('Reset Password')} - {window.app_title}</title>
 </svelte:head>
 
-<section class="relative z-30 w-full h-full min-h-screen">
+<section class="relative z-30 h-full min-h-screen w-full">
   <div
-    class="fixed inset-0 w-full h-full py-8 min-h-screen bg-dark-100 dark:bg-dark-800 print:dark:bg-white flex items-center justify-center overflow-auto border-t dark:border-dark-700"
+    class="bg-dark-100 dark:bg-dark-800 dark:border-dark-700 fixed inset-0 flex h-full min-h-screen w-full items-center justify-center overflow-auto border-t py-8 print:dark:bg-white"
   >
     <!-- <div class="absolute top-0 w-full h-full bg-dark-800 bg-no-repeat bg-cover" style="background-image: url(&quot;/images/bg_2.png&quot;);">
     </div> -->
     <div class="container m-auto px-4">
       <Brand />
-      <div class="flex content-center items-center justify-center h-full">
+      <div class="flex h-full content-center items-center justify-center">
         <div class="w-full max-w-sm px-4">
-          <div class="relative flex flex-col min-w-0 wrap-break-word w-full mb-6 shadow-sm rounded-lg bg-white dark:bg-dark-900 border-0">
+          <div class="dark:bg-dark-900 relative mb-6 flex w-full min-w-0 flex-col rounded-lg border-0 bg-white wrap-break-word shadow-sm">
             <div class="flex-auto p-6">
               {#if error}
-                <div class="mb-6 rounded-md bg-error-600 p-4 text-sm font-medium text-error-50">
+                <div class="bg-error-600 text-error-50 mb-6 rounded-md p-4 text-sm font-medium">
                   {error}
                 </div>
               {/if}
               <div class="text-dark-700 dark:text-dark-300 mb-6 font-bold">{$_('Reset your password')}</div>
               <form autocomplete="off">
-                <div class="relative w-full mb-6">
-                  <label class="block text-dark-600 dark:text-dark-400 text-xs font-bold mb-2" for="username">{$_('Username')}</label>
+                <div class="relative mb-6 w-full">
+                  <label class="text-dark-600 dark:text-dark-400 mb-2 block text-xs font-bold" for="username">{$_('Username')}</label>
                   <div class="my-1 flex rounded-md shadow-xs">
-                    <div class="relative flex items-stretch grow focus-within:z-10">
+                    <div class="relative flex grow items-stretch focus-within:z-10">
                       <input
                         type="text"
                         id="username"
@@ -198,7 +198,7 @@ async function recover() {
                   {#if user && user.active && ((user.questions && user.questions.length) || recovery)}
                     <div transition:fade|global>
                       {#if recovery}
-                        <div class="relative w-full mb-6 text-sm text-dark-700 dark:text-dark-300 space-y-3">
+                        <div class="text-dark-700 dark:text-dark-300 relative mb-6 w-full space-y-3 text-sm">
                           <p>
                             {user.questions && user.questions.length
                               ? $_('To show you have access to this computer, create a plain text file at this path:')
@@ -207,7 +207,7 @@ async function recover() {
                                 )}
                           </p>
                           <div class="flex items-start gap-2">
-                            <code class="flex-1 break-all select-all rounded-sm bg-dark-100 dark:bg-dark-800 px-2 py-1 text-xs">
+                            <code class="bg-dark-100 dark:bg-dark-800 flex-1 rounded-sm px-2 py-1 text-xs break-all select-all">
                               {recovery.path}
                             </code>
                             <button type="button" class="btn-secondary text-xs" on:click={() => copy(recovery.path)}>
@@ -216,12 +216,12 @@ async function recover() {
                           </div>
                           <p>{$_('Put only this code in the file and save it, then set a new password below:')}</p>
                           <div class="flex items-center gap-2">
-                            <code class="flex-1 select-all text-center text-2xl font-bold tracking-widest">{recovery.code}</code>
+                            <code class="flex-1 text-center text-2xl font-bold tracking-widest select-all">{recovery.code}</code>
                             <button type="button" class="btn-secondary text-xs" on:click={() => copy(recovery.code)}>
                               {copied == recovery.code ? $_('Copied') : $_('Copy')}
                             </button>
                           </div>
-                          <p class="text-xs text-dark-500 dark:text-dark-400">
+                          <p class="text-dark-500 dark:text-dark-400 text-xs">
                             {$_('The file is deleted after use, and the code changes each time you search again.')}
                           </p>
                           <FormError errors={form_errors} key="recovery" />
@@ -229,33 +229,33 @@ async function recover() {
                             <button
                               type="button"
                               on:click={() => ((form_errors = {}), (recovery = null))}
-                              class="text-xs text-dark-600 dark:text-dark-400 hover:underline focus:outline-hidden focus:ring-2 focus:ring-indigo-500 rounded-sm"
+                              class="text-dark-600 dark:text-dark-400 rounded-sm text-xs hover:underline focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
                             >
                               {$_('Answer the security questions instead')}
                             </button>
                           {/if}
                         </div>
                       {:else}
-                        <div class="relative w-full mb-6">
-                          <label class="block text-dark-600 dark:text-dark-400 text-xs font-bold mb-2" for="answer1">
+                        <div class="relative mb-6 w-full">
+                          <label class="text-dark-600 dark:text-dark-400 mb-2 block text-xs font-bold" for="answer1">
                             {user.questions[0].question}
                           </label>
                           <input id="answer1" type="password" bind:value={answer1} class="input" placeholder={$_('Answer')} />
                           <FormError errors={form_errors} key="answer1" />
                         </div>
-                        <div class="relative w-full mb-6">
-                          <label class="block text-dark-600 dark:text-dark-400 text-xs font-bold mb-2" for="answer2">
+                        <div class="relative mb-6 w-full">
+                          <label class="text-dark-600 dark:text-dark-400 mb-2 block text-xs font-bold" for="answer2">
                             {user.questions[1].question}
                           </label>
                           <input id="answer2" type="password" bind:value={answer2} class="input" placeholder={$_('Answer')} />
                           <FormError errors={form_errors} key="answer2" />
                         </div>
                         {#if user.admin}
-                          <div class="relative w-full -mt-3 mb-6 text-right">
+                          <div class="relative -mt-3 mb-6 w-full text-right">
                             <button
                               type="button"
                               on:click={() => ((form_errors = {}), startRecovery())}
-                              class="text-xs text-dark-600 dark:text-dark-400 hover:underline focus:outline-hidden focus:ring-2 focus:ring-indigo-500 rounded-sm"
+                              class="text-dark-600 dark:text-dark-400 rounded-sm text-xs hover:underline focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
                             >
                               {$_('Forgot the answers? Recover with a file')}
                             </button>
@@ -263,13 +263,13 @@ async function recover() {
                         {/if}
                       {/if}
 
-                      <div class="relative w-full mb-6">
-                        <label class="block text-dark-600 dark:text-dark-400 text-xs font-bold mb-2" for="password">{$_('Password')}</label>
+                      <div class="relative mb-6 w-full">
+                        <label class="text-dark-600 dark:text-dark-400 mb-2 block text-xs font-bold" for="password">{$_('Password')}</label>
                         <input id="password" type="password" bind:value={password} class="input" placeholder={$_('Password')} />
                         <FormError errors={form_errors} key="password" />
                       </div>
 
-                      <div class="relative w-full mb-6">
+                      <div class="relative mb-6 w-full">
                         <label for="confirm" class="label"> {$_('Confirm Password')} </label>
                         <div class="mt-1">
                           <input
@@ -284,11 +284,11 @@ async function recover() {
                         <FormError errors={form_errors} key="confirm" />
                       </div>
 
-                      <div class="relative text-center mt-6">
+                      <div class="relative mt-6 text-center">
                         <button
                           on:click={recovery ? recover : handleSubmit}
                           disabled={saving}
-                          class="btn-default w-full relative"
+                          class="btn-default relative w-full"
                           type="button"
                         >
                           {$_('Reset')}
@@ -303,14 +303,14 @@ async function recover() {
               </form>
             </div>
           </div>
-          <div class="flex flex-col justify-center mt-6 relative">
+          <div class="relative mt-6 flex flex-col justify-center">
             <div class="text-dark-700 dark:text-dark-300">
               <small>
                 {$_('Remember password?')}
                 <a
                   use:link
                   href="/login"
-                  class="text-dark-700 dark:text-dark-300 rounded-sm p-1 hover:underline focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
+                  class="text-dark-700 dark:text-dark-300 rounded-sm p-1 hover:underline focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
                 >
                   {$_('Login Now')}
                 </a>

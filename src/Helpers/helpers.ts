@@ -1,18 +1,17 @@
-import dayjs from 'dayjs';
-import ansiRegex from 'ansi-regex';
-import { get } from 'svelte/store';
-import { _db } from '@stores/Setup';
 import { Setting } from '@models/Setting';
-import { _product } from '@stores/Product';
-import { openPath, openUrl } from '@tauri-apps/plugin-opener';
-import { save } from '@tauri-apps/plugin-dialog';
-import { writeTextFile } from '@tauri-apps/plugin-fs';
-import { invoke } from '@tauri-apps/api/core';
-import { info, error } from '@tauri-apps/plugin-log';
-import { notifications } from '@stores/Notifications';
 import { _app_settings, _settings } from '@stores/AppData';
-import { mkdir, exists, readDir, remove } from '@tauri-apps/plugin-fs';
+import { notifications } from '@stores/Notifications';
+import { _product } from '@stores/Product';
+import { _db } from '@stores/Setup';
+import { invoke } from '@tauri-apps/api/core';
 import { appDataDir, appLogDir, downloadDir, join } from '@tauri-apps/api/path';
+import { save } from '@tauri-apps/plugin-dialog';
+import { exists, mkdir, readDir, remove, writeTextFile } from '@tauri-apps/plugin-fs';
+import { error } from '@tauri-apps/plugin-log';
+import { openPath, openUrl } from '@tauri-apps/plugin-opener';
+import ansiRegex from 'ansi-regex';
+import dayjs from 'dayjs';
+import { get } from 'svelte/store';
 
 import wcwidth from 'wcwidth';
 

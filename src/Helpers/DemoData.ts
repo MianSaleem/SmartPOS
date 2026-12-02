@@ -1,26 +1,26 @@
 import dayjs from 'dayjs';
 import { ulid } from 'ulid';
 
-import { _tax } from '@stores/Tax';
-import { _unit } from '@stores/Unit';
-import { _sale } from '@stores/Sale';
-import { _expense } from '@stores/Expense';
-import { _payment } from '@stores/Payment';
-import { _product } from '@stores/Product';
-import { _category } from '@stores/Category';
-import { _customer } from '@stores/Customer';
-import { _purchase } from '@stores/Purchase';
-import { _supplier } from '@stores/Supplier';
-import { _db, _rdb } from '@stores/Setup';
-import { get, _app_settings, _settings } from '@stores/AppData';
-import { Sale } from '@models/Sale';
+import { updateProductsTrail } from '@helpers/helpers';
+import { calculateOrder, syncProductQuantity } from '@helpers/Order';
 import { Payment } from '@models/Payment';
 import { Product } from '@models/Product';
 import { Purchase } from '@models/Purchase';
-import { SaleItem } from '@models/SaleItem';
 import { PurchaseItem } from '@models/PurchaseItem';
-import { updateProductsTrail } from '@helpers/helpers';
-import { calculateOrder, syncProductQuantity } from '@helpers/Order';
+import { Sale } from '@models/Sale';
+import { SaleItem } from '@models/SaleItem';
+import { _app_settings, _settings, get } from '@stores/AppData';
+import { _category } from '@stores/Category';
+import { _customer } from '@stores/Customer';
+import { _expense } from '@stores/Expense';
+import { _payment } from '@stores/Payment';
+import { _product } from '@stores/Product';
+import { _purchase } from '@stores/Purchase';
+import { _sale } from '@stores/Sale';
+import { _db, _rdb } from '@stores/Setup';
+import { _supplier } from '@stores/Supplier';
+import { _tax } from '@stores/Tax';
+import { _unit } from '@stores/Unit';
 
 /**
  * Sample records for trying the app: a small café & mini-mart with ~30 days of history.
@@ -99,28 +99,137 @@ const PRODUCTS: ProductRow[] = [
 // [name, company, phone, email, address, state code, state name, due_limit]
 const CUSTOMERS: [string, string | null, string, string, string, string, string, number][] = [
   ['Olivia Bennett', null, '+14155550142', 'olivia.bennett@example.com', '214 Market St, San Francisco 94103', 'CA', 'California', 500],
-  ['Liam Carter', 'Carter Design Studio', '+12125550187', 'liam@carterdesign.example.com', '88 Hudson St, New York 10013', 'NY', 'New York', 1500],
+  [
+    'Liam Carter',
+    'Carter Design Studio',
+    '+12125550187',
+    'liam@carterdesign.example.com',
+    '88 Hudson St, New York 10013',
+    'NY',
+    'New York',
+    1500,
+  ],
   ['Sophia Nguyen', null, '+15125550119', 'sophia.nguyen@example.com', '1701 Lavaca St, Austin 78701', 'TX', 'Texas', 500],
-  ['Noah Patel', 'Patel & Co. Accountants', '+13125550163', 'noah@patelco.example.com', '330 N Wabash Ave, Chicago 60611', 'IL', 'Illinois', 2000],
+  [
+    'Noah Patel',
+    'Patel & Co. Accountants',
+    '+13125550163',
+    'noah@patelco.example.com',
+    '330 N Wabash Ave, Chicago 60611',
+    'IL',
+    'Illinois',
+    2000,
+  ],
   ['Emma Rossi', null, '+12065550134', 'emma.rossi@example.com', '1200 Pine St, Seattle 98101', 'WA', 'Washington', 500],
-  ['Lucas Kim', 'Brightside Coworking', '+16175550176', 'lucas@brightside.example.com', '50 Milk St, Boston 02109', 'MA', 'Massachusetts', 2500],
+  [
+    'Lucas Kim',
+    'Brightside Coworking',
+    '+16175550176',
+    'lucas@brightside.example.com',
+    '50 Milk St, Boston 02109',
+    'MA',
+    'Massachusetts',
+    2500,
+  ],
 ];
 
 // [name, company, phone, email, address, state code, state name]
 const SUPPLIERS: [string, string, string, string, string, string, string][] = [
-  ['Daniel Brooks', 'Mountain Peak Coffee Roasters', '+13035550110', 'orders@mountainpeak.example.com', '1550 Wewatta St, Denver 80202', 'CO', 'Colorado'],
-  ['Grace Miller', 'Golden Crust Bakery Supply', '+15035550128', 'sales@goldencrust.example.com', '900 SW 5th Ave, Portland 97204', 'OR', 'Oregon'],
-  ['Henry Wilson', 'FreshWay Wholesale Foods', '+14045550191', 'accounts@freshway.example.com', '191 Peachtree St, Atlanta 30303', 'GA', 'Georgia'],
-  ['Ava Thompson', 'CleanHome Distributors', '+16025550153', 'ava@cleanhome.example.com', '2 N Central Ave, Phoenix 85004', 'AZ', 'Arizona'],
+  [
+    'Daniel Brooks',
+    'Mountain Peak Coffee Roasters',
+    '+13035550110',
+    'orders@mountainpeak.example.com',
+    '1550 Wewatta St, Denver 80202',
+    'CO',
+    'Colorado',
+  ],
+  [
+    'Grace Miller',
+    'Golden Crust Bakery Supply',
+    '+15035550128',
+    'sales@goldencrust.example.com',
+    '900 SW 5th Ave, Portland 97204',
+    'OR',
+    'Oregon',
+  ],
+  [
+    'Henry Wilson',
+    'FreshWay Wholesale Foods',
+    '+14045550191',
+    'accounts@freshway.example.com',
+    '191 Peachtree St, Atlanta 30303',
+    'GA',
+    'Georgia',
+  ],
+  [
+    'Ava Thompson',
+    'CleanHome Distributors',
+    '+16025550153',
+    'ava@cleanhome.example.com',
+    '2 N Central Ave, Phoenix 85004',
+    'AZ',
+    'Arizona',
+  ],
 ];
 
 // [days ago, supplier index, [[product code, quantity]], paid ratio]
 const PURCHASES: [number, number, [string, number][], number][] = [
-  [28, 0, [['GR001', 10], ['HD001', 100], ['HD002', 100], ['HD003', 100]], 1],
-  [24, 2, [['GR002', 48], ['GR003', 24], ['CD002', 36], ['CD003', 48], ['CD004', 48]], 1],
-  [17, 1, [['BK001', 30], ['BK002', 30], ['BK003', 60], ['BK004', 48]], 0.5],
-  [9, 3, [['HH001', 30], ['SN001', 48], ['SN002', 36], ['SN004', 24]], 0],
-  [4, 0, [['GR001', 6], ['HD004', 60], ['HD005', 60]], 1],
+  [
+    28,
+    0,
+    [
+      ['GR001', 10],
+      ['HD001', 100],
+      ['HD002', 100],
+      ['HD003', 100],
+    ],
+    1,
+  ],
+  [
+    24,
+    2,
+    [
+      ['GR002', 48],
+      ['GR003', 24],
+      ['CD002', 36],
+      ['CD003', 48],
+      ['CD004', 48],
+    ],
+    1,
+  ],
+  [
+    17,
+    1,
+    [
+      ['BK001', 30],
+      ['BK002', 30],
+      ['BK003', 60],
+      ['BK004', 48],
+    ],
+    0.5,
+  ],
+  [
+    9,
+    3,
+    [
+      ['HH001', 30],
+      ['SN001', 48],
+      ['SN002', 36],
+      ['SN004', 24],
+    ],
+    0,
+  ],
+  [
+    4,
+    0,
+    [
+      ['GR001', 6],
+      ['HD004', 60],
+      ['HD005', 60],
+    ],
+    1,
+  ],
 ];
 
 // [days ago, description, amount]

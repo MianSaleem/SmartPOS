@@ -1,6 +1,6 @@
 import dayjs from 'dayjs';
 
-import { IsDateString, Length, IsString, IsOptional, IsNotEmpty, IsNumber, IsIn } from 'class-validator';
+import { IsDateString, IsIn, IsNotEmpty, IsNumber, IsOptional, Length } from 'class-validator';
 
 export class Register {
   id?: string;

@@ -588,13 +588,13 @@ function setCssVariables(node, variables) {
   {#if $_win.is_tauri && !$location.includes('/customer_view')}
     <div
       id="titlebar"
-      class="w-full bg-white select-none fixed top-0 z-50 print:hidden h-8 transition-transform duration-300 ease-in-out {$_win.is_mac &&
+      class="fixed top-0 z-50 h-8 w-full bg-white transition-transform duration-300 ease-in-out select-none print:hidden {$_win.is_mac &&
       $_win.is_fullscreen
-        ? '-translate-y-full pointer-events-none'
+        ? 'pointer-events-none -translate-y-full'
         : 'translate-y-0'}"
     >
       <div
-        class="flex items-center justify-between border-b border-dark-200 dark:border-dark-700 {$_win.is_focused
+        class="border-dark-200 dark:border-dark-700 flex items-center justify-between border-b {$_win.is_focused
           ? 'bg-dark-100 dark:bg-dark-800'
           : 'bg-dark-100 dark:bg-dark-700'} text-dark-900 dark:text-dark-100"
       >
@@ -608,7 +608,7 @@ function setCssVariables(node, variables) {
           style="-webkit-app-region: drag"
           class="{$_win.is_mac
             ? 'justify-around'
-            : 'pl-12'} h-8 flex items-center cursor-default text-sm font-bold antialiased tracking-wide text-dark-900 dark:text-dark-100 grow text-center"
+            : 'pl-12'} text-dark-900 dark:text-dark-100 flex h-8 grow cursor-default items-center text-center text-sm font-bold tracking-wide antialiased"
         >
           <!-- • -->
           {window.app_title}
@@ -617,9 +617,10 @@ function setCssVariables(node, variables) {
           <AppMenu />
         {:else}
           <div class="flex items-center">
-            <button aria-label={$_('Minimize')}
+            <button
+              aria-label={$_('Minimize')}
               on:click={() => minimize()}
-              class="w-12 h-8 flex items-center justify-center text-dark-900 dark:text-dark-300 hover:text-black dark:hover:text-white hover:bg-dark-200 dark:hover:bg-black focus:outline-hidden focus:ring-0"
+              class="text-dark-900 dark:text-dark-300 hover:bg-dark-200 flex h-8 w-12 items-center justify-center hover:text-black focus:ring-0 focus:outline-hidden dark:hover:bg-black dark:hover:text-white"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -632,9 +633,10 @@ function setCssVariables(node, variables) {
                 <path stroke-linecap="round" stroke-linejoin="round" d="M18 12H6"></path>
               </svg>
             </button>
-            <button aria-label={$_('Maximize')}
+            <button
+              aria-label={$_('Maximize')}
               on:click={() => maximize()}
-              class="w-12 h-8 flex items-center justify-center text-dark-900 dark:text-dark-300 hover:text-black dark:hover:text-white hover:bg-dark-200 dark:hover:bg-black focus:outline-hidden focus:ring-0"
+              class="text-dark-900 dark:text-dark-300 hover:bg-dark-200 flex h-8 w-12 items-center justify-center hover:text-black focus:ring-0 focus:outline-hidden dark:hover:bg-black dark:hover:text-white"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -651,9 +653,10 @@ function setCssVariables(node, variables) {
                 ></path>
               </svg>
             </button>
-            <button aria-label={$_('Close')}
+            <button
+              aria-label={$_('Close')}
               on:click={() => close()}
-              class="w-12 h-8 flex items-center justify-center text-dark-900 dark:text-dark-300 hover:text-white hover:bg-error-600 focus:outline-hidden focus:ring-0"
+              class="text-dark-900 dark:text-dark-300 hover:bg-error-600 flex h-8 w-12 items-center justify-center hover:text-white focus:ring-0 focus:outline-hidden"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -673,20 +676,20 @@ function setCssVariables(node, variables) {
   {/if}
 
   {#if $location.includes('customer_view')}
-    <div class="relative h-full flex overflow-hidden print:overflow-auto">
+    <div class="relative flex h-full overflow-hidden print:overflow-auto">
       <!-- <Router routes="{routes}" /> -->
       <CustomerView />
     </div>
   {:else}
     <div
-      class="absolute w-full flex flex-col items-stretch overflow-hidden top-(--titlebar-height)"
+      class="absolute top-(--titlebar-height) flex w-full flex-col items-stretch overflow-hidden"
       style="height: calc(100vh - var(--titlebar-height));"
     >
       <main
         scroll-region
-        class="min-w-app grow flex-1 w-full flex flex-col items-stretch {$_win.is_tauri
-          ? 'ring-1 ring-dark-200 dark:ring-dark-700'
-          : ''} print:border-0 overflow-auto"
+        class="min-w-app flex w-full flex-1 grow flex-col items-stretch {$_win.is_tauri
+          ? 'ring-dark-200 dark:ring-dark-700 ring-1'
+          : ''} overflow-auto print:border-0"
         style="height: calc(100vh - var(--titlebar-height));"
       >
         {#if !isLoggedIn && ($location == '/login' || $location == '/register' || $location == '/reset')}
@@ -695,17 +698,17 @@ function setCssVariables(node, variables) {
           </div>
         {:else if isLoggedIn}
           <div
-            class="relative flex overflow-hidden bg-white dark:bg-dark-800 print:dark:bg-white print:h-full print:overflow-auto"
+            class="dark:bg-dark-800 relative flex overflow-hidden bg-white print:h-full print:overflow-auto print:dark:bg-white"
             style="height: calc(100vh - var(--titlebar-height));"
           >
             <Sidebar />
-            <div class="flex flex-col w-full flex-1 overflow-hidden print:h-full print:overflow-auto">
+            <div class="flex w-full flex-1 flex-col overflow-hidden print:h-full print:overflow-auto">
               <Topbar />
               {#if loggedUser && (!loggedUser.questions || loggedUser.questions.length < 1) && !$location.includes('/pos')}
                 <a
                   use:link
                   href="/profile"
-                  class="print:hidden py-2 px-4 text-sm flex justify-center border-b border-dark-200 dark:border-dark-700 print:dark:border-dark-200 bg-yellow-100 dark:bg-yellow-700 focus:outline-hidden focus:ring-0 focus:border-transparent"
+                  class="border-dark-200 dark:border-dark-700 print:dark:border-dark-200 flex justify-center border-b bg-yellow-100 px-4 py-2 text-sm focus:border-transparent focus:ring-0 focus:outline-hidden dark:bg-yellow-700 print:hidden"
                 >
                   {$_('Please set your security questions.')}
                 </a>
@@ -714,7 +717,7 @@ function setCssVariables(node, variables) {
                 <a
                   use:link
                   href="/users?add=yes"
-                  class="print:hidden py-2 px-4 text-sm flex justify-center border-b border-dark-200 dark:border-dark-700 print:dark:border-dark-200 bg-yellow-100 dark:bg-yellow-700 focus:outline-hidden focus:ring-0 focus:border-transparent"
+                  class="border-dark-200 dark:border-dark-700 print:dark:border-dark-200 flex justify-center border-b bg-yellow-100 px-4 py-2 text-sm focus:border-transparent focus:ring-0 focus:outline-hidden dark:bg-yellow-700 print:hidden"
                 >
                   {@html $_('You are logged in as default <code class="ml-1">_admin</code>, please add new admin user.')}
                 </a>
@@ -731,13 +734,13 @@ function setCssVariables(node, variables) {
 {#if $_state.restore && loggedUser?.admin}
   <div
     transition:fade|global={{ duration: 100 }}
-    class="modal fixed z-50 top-(--titlebar-height) left-0 right-0 bottom-0 flex items-center justify-center p-6 bg-dark-100 dark:bg-dark-800 overflow-y-auto border-t dark:border-dark-700"
+    class="modal bg-dark-100 dark:bg-dark-800 dark:border-dark-700 fixed top-(--titlebar-height) right-0 bottom-0 left-0 z-50 flex items-center justify-center overflow-y-auto border-t p-6"
   >
-    <div class="block absolute top-0 right-0 pt-4 pr-4">
+    <div class="absolute top-0 right-0 block pt-4 pr-4">
       <button
         type="button"
         on:click={() => _state.update(s => ({ ...s, restore: false }))}
-        class="print:hidden bg-white dark:bg-dark-900 print:dark:bg-white p-2 rounded-full text-dark-400 hover:text-dark-500 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-indigo-500"
+        class="dark:bg-dark-900 text-dark-400 hover:text-dark-500 rounded-full bg-white p-2 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-0 focus:outline-hidden print:hidden print:dark:bg-white"
       >
         <span class="sr-only">{$_('Close')}</span>
         <svg class="h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
@@ -746,12 +749,12 @@ function setCssVariables(node, variables) {
       </button>
     </div>
 
-    <div in:zoom|global={{ duration: 300, delay: 200 }} out:fade|global class="w-full max-w-lg p-6 my-auto">
-      <img class="block dark:hidden h-12 w-auto mx-auto mb-6" src={window.app_logo.light} alt={window.app_title} />
-      <img class="hidden dark:block h-12 w-auto mx-auto mb-6" src={window.app_logo.dark} alt={window.app_title} />
-      <div class="w-full max-w-lg p-6 rounded-md bg-white dark:bg-dark-900">
-        <h2 class="text-lg font-light tracking-wide text-center">{$_('Restore Backup')}</h2>
-        <h2 class="text-sm text-bold text-center text-error-500">
+    <div in:zoom|global={{ duration: 300, delay: 200 }} out:fade|global class="my-auto w-full max-w-lg p-6">
+      <img class="mx-auto mb-6 block h-12 w-auto dark:hidden" src={window.app_logo.light} alt={window.app_title} />
+      <img class="mx-auto mb-6 hidden h-12 w-auto dark:block" src={window.app_logo.dark} alt={window.app_title} />
+      <div class="dark:bg-dark-900 w-full max-w-lg rounded-md bg-white p-6">
+        <h2 class="text-center text-lg font-light tracking-wide">{$_('Restore Backup')}</h2>
+        <h2 class="text-bold text-error-500 text-center text-sm">
           {$_('Restoring wrong file will destroy your database.')}<br />
           {$_('Please backup first to avoid any mishap.')}
         </h2>
@@ -764,7 +767,7 @@ function setCssVariables(node, variables) {
               <span class="h-10 w-10 overflow-hidden">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
-                  class="h-full w-full text-dark-300 dark:text-dark-700"
+                  class="text-dark-300 dark:text-dark-700 h-full w-full"
                   viewBox="0 0 20 20"
                   fill="currentColor"
                 >
@@ -778,7 +781,7 @@ function setCssVariables(node, variables) {
             <button
               type="button"
               on:click={() => document.getElementById('restore_file').click()}
-              class="ml-5 bg-white dark:bg-dark-700 py-2 px-3 border border-dark-300 dark:border-transparent rounded-md shadow-xs text-sm leading-4 font-medium text-dark-700 dark:text-dark-300 hover:bg-dark-50 dark:hover:bg-dark-600 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-indigo-500"
+              class="dark:bg-dark-700 border-dark-300 text-dark-700 dark:text-dark-300 hover:bg-dark-50 dark:hover:bg-dark-600 ml-5 rounded-md border bg-white px-3 py-2 text-sm leading-4 font-medium shadow-xs focus:ring-2 focus:ring-indigo-500 focus:ring-offset-0 focus:outline-hidden dark:border-transparent"
             >
               {$_('Browse')}
             </button>
@@ -787,7 +790,7 @@ function setCssVariables(node, variables) {
         </div>
         {#if restore_file}
           <div class="mt-6">
-            <button type="button" on:click={() => restoreBackup()} disabled={saving} class="btn-default w-full relative">
+            <button type="button" on:click={() => restoreBackup()} disabled={saving} class="btn-default relative w-full">
               {$_('Restore')}
               {#if saving}
                 <Loading imageOnly size="absolute top-0 my-2 right-2 ml-4 w-5 h-5" />
@@ -803,15 +806,15 @@ function setCssVariables(node, variables) {
 {#if show && status}
   <div
     class="fixed {$_win.is_mac
-      ? 'right-10 w-7 h-7'
-      : 'left-10 w-8 h-8'} top-0 z-50 flex items-stretch justify-stretch pointer-events-none transition-transform duration-300 ease-in-out {$_win.is_mac &&
+      ? 'right-10 h-7 w-7'
+      : 'left-10 h-8 w-8'} pointer-events-none top-0 z-50 flex items-stretch justify-stretch transition-transform duration-300 ease-in-out {$_win.is_mac &&
     $_win.is_fullscreen
       ? '-translate-y-full'
       : 'translate-y-0'}"
   >
     {#if status}
       <div
-        class="group relative transition-all flex items-center justify-center opacity-50 hover:opacity-100 w-full h-full pointer-events-auto print:hidden print:dark:hidden"
+        class="group pointer-events-auto relative flex h-full w-full items-center justify-center opacity-50 transition-all hover:opacity-100 print:hidden print:dark:hidden"
       >
         {#if status == 'active'}
           <svg
@@ -837,7 +840,7 @@ function setCssVariables(node, variables) {
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
           </svg>
         {:else if status == 'error'}
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-error-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <svg xmlns="http://www.w3.org/2000/svg" class="text-error-600 h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path
               stroke-width="2"
               stroke-linecap="round"
@@ -846,7 +849,7 @@ function setCssVariables(node, variables) {
             ></path>
           </svg>
         {:else if status == 'denied'}
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-error-600" viewBox="0 0 20 20" fill="currentColor">
+          <svg xmlns="http://www.w3.org/2000/svg" class="text-error-600 h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
             <path
               fill-rule="evenodd"
               d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
@@ -855,12 +858,12 @@ function setCssVariables(node, variables) {
           </svg>
         {/if}
         <div
-          class="absolute top-0 hidden group-hover:flex items-center w-32 {$_win.is_mac
-            ? 'right-full justify-end h-7'
-            : 'left-full justify-start h-8'}"
+          class="absolute top-0 hidden w-32 items-center group-hover:flex {$_win.is_mac
+            ? 'right-full h-7 justify-end'
+            : 'left-full h-8 justify-start'}"
         >
           <div
-            class="rounded-sm capitalize select-none cursor-default text-xs bg-dark-200 dark:bg-dark-800 text-dark-700 dark:text-dark-300 py-1 px-2"
+            class="bg-dark-200 dark:bg-dark-800 text-dark-700 dark:text-dark-300 cursor-default rounded-sm px-2 py-1 text-xs capitalize select-none"
           >
             {status ? status : 'Inactive'}
           </div>
@@ -873,26 +876,26 @@ function setCssVariables(node, variables) {
 {#if confirmUpdate}
   <Modal on:close={() => (confirmUpdate = false)} maxWidth="max-w-xs" closeable={true} backdrop={true}>
     <div class="-mt-2 mb-4">
-      <h4 class="text-lg font-bold mb-2">{$_('Update available')}</h4>
-      <p class="text-sm mb-2">
-        {$_('You are using older version')} <code class="text-black text-xs font-bold">{updateData.current}</code>, {$_('a new version')}
-        <code class="text-black text-xs font-bold">{updateData.new.version}</code>
+      <h4 class="mb-2 text-lg font-bold">{$_('Update available')}</h4>
+      <p class="mb-2 text-sm">
+        {$_('You are using older version')} <code class="text-xs font-bold text-black">{updateData.current}</code>, {$_('a new version')}
+        <code class="text-xs font-bold text-black">{updateData.new.version}</code>
         {$_('is available.')}
       </p>
-      <p class="text-sm mb-2">{$_('Do you want to install update now?')}</p>
+      <p class="mb-2 text-sm">{$_('Do you want to install update now?')}</p>
     </div>
     <div slot="footer" class="flex flex-row-reverse">
       <button
         type="button"
         on:click={() => installUpdateNow()}
-        class="inline-flex justify-center rounded-md border border-transparent shadow-xs print:shadow-none px-4 py-2 bg-primary-600 font-bold text-white hover:bg-primary-700 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-300 ml-3 w-auto text-sm"
+        class="bg-primary-600 hover:bg-primary-700 focus:ring-primary-300 ml-3 inline-flex w-auto justify-center rounded-md border border-transparent px-4 py-2 text-sm font-bold text-white shadow-xs focus:ring-2 focus:ring-offset-0 focus:outline-hidden print:shadow-none"
       >
         {$_('Yes, install now')}
       </button>
       <button
         type="button"
         on:click={() => (confirmUpdate = false)}
-        class="inline-flex justify-center rounded-md border border-dark-300 shadow-xs print:shadow-none px-4 py-2 bg-white print:dark:bg-white font-bold text-dark-700 hover:text-dark-500 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-300 mt-0 w-auto text-sm"
+        class="border-dark-300 text-dark-700 hover:text-dark-500 focus:ring-primary-300 mt-0 inline-flex w-auto justify-center rounded-md border bg-white px-4 py-2 text-sm font-bold shadow-xs focus:ring-2 focus:ring-offset-0 focus:outline-hidden print:shadow-none print:dark:bg-white"
       >
         {$_('No')}
       </button>
@@ -903,22 +906,22 @@ function setCssVariables(node, variables) {
 {#if $_state.about}
   <Modal on:close={() => _state.update(s => ({ ...s, about: false }))} maxWidth="max-w-xs" closeable={true} backdrop={true}>
     <div class="my-3">
-      <div class="text-sm mb-4 text-center">
-        <img src="/icon.png" alt="POS" class="w-20 max-h-20 mb-4 mx-auto select-none focus:outline-hidden" />
+      <div class="mb-4 text-center text-sm">
+        <img src="/icon.png" alt="POS" class="mx-auto mb-4 max-h-20 w-20 select-none focus:outline-hidden" />
         <h3 class="text-lg font-bold">{window.app_title}</h3>
-        <button type="button" class="text-sm mb-2 hover:text-primary-700" on:click={() => openNative(APP_WEBSITE)}>
+        <button type="button" class="hover:text-primary-700 mb-2 text-sm" on:click={() => openNative(APP_WEBSITE)}>
           {APP_WEBSITE.replace('https://', '')}
         </button>
       </div>
-      <pre class="text-sm text-center"><span class="bg-dark-200 dark:bg-dark-800 px-4 py-2 rounded-md"
+      <pre class="text-center text-sm"><span class="bg-dark-200 dark:bg-dark-800 rounded-md px-4 py-2"
           >{$_('Version')}: <span class="font-bold">{version}</span></span
         ></pre>
       <!-- GPL-3.0 §5(d): interactive UIs should show copyright, no-warranty and licence notices -->
-      <div class="mt-6 text-xs text-center text-dark-500 dark:text-dark-400 space-y-0.5">
+      <div class="text-dark-500 dark:text-dark-400 mt-6 space-y-0.5 text-center text-xs">
         <p>&copy; 2026 SmartPOS.co & contributors</p>
         <p>
           {$_('Licensed under')}
-          <button type="button" class="underline hover:text-primary-700" on:click={() => openNative(APP_LICENSE_URL)}>GPL-3.0</button>
+          <button type="button" class="hover:text-primary-700 underline" on:click={() => openNative(APP_LICENSE_URL)}>GPL-3.0</button>
           &middot; {$_('No warranty')}
         </p>
       </div>

@@ -17,18 +17,18 @@ $effect(() => {
 
 <div class="mb-6 flex flex-col items-center gap-4 select-none">
   <!-- Dark-ink assets on the light theme, light-ink assets on the dark theme (same as the sidebar) -->
-  <img src="/icon-dark.png" alt="" class="block dark:hidden h-16 w-16" draggable="false" />
-  <img src="/icon.png" alt="" class="hidden dark:block h-16 w-16" draggable="false" />
-  <img src={window.app_logo.light} alt={window.app_title} class="block dark:hidden h-8 w-auto" draggable="false" />
-  <img src={window.app_logo.dark} alt={window.app_title} class="hidden dark:block h-8 w-auto" draggable="false" />
+  <img src="/icon-dark.png" alt="" class="block h-16 w-16 dark:hidden" draggable="false" />
+  <img src="/icon.png" alt="" class="hidden h-16 w-16 dark:block" draggable="false" />
+  <img src={window.app_logo.light} alt={window.app_title} class="block h-8 w-auto dark:hidden" draggable="false" />
+  <img src={window.app_logo.dark} alt={window.app_title} class="hidden h-8 w-auto dark:block" draggable="false" />
 
   {#if $_app_settings?.company}
     {#if companyLogo}
-      <div class="logo mx-auto rounded-md overflow-hidden">
-        <img src={companyLogo} alt={$_app_settings.company} class="w-full max-h-full max-w-full" />
+      <div class="logo mx-auto overflow-hidden rounded-md">
+        <img src={companyLogo} alt={$_app_settings.company} class="max-h-full w-full max-w-full" />
       </div>
     {:else}
-      <span class="text-xl font-bold text-dark-800 dark:text-dark-100">{$_app_settings.company}</span>
+      <span class="text-dark-800 dark:text-dark-100 text-xl font-bold">{$_app_settings.company}</span>
     {/if}
   {/if}
 </div>

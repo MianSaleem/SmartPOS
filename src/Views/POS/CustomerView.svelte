@@ -64,7 +64,7 @@ async function close() {
 }
 </script>
 
-<div class="group/main w-full fixed inset-0 z-99 h-screen bg-white dark:bg-dark-800 overflow-hidden">
+<div class="group/main dark:bg-dark-800 fixed inset-0 z-99 h-screen w-full overflow-hidden bg-white">
   <!-- <div class="group/main w-full fixed inset-0 z-99 h-screen bg-white dark:bg-dark-800 overflow-hidden pt-8"> -->
   <!-- <div class="group w-full bg-white select-none fixed top-0 z-50 print:hidden h-8">
     <div class="flex items-center justify-between bg-white dark:bg-black text-dark-900 dark:text-dark-200 h-8">
@@ -85,50 +85,50 @@ async function close() {
   </div> -->
 
   {#if !loading && order}
-    <div id="topView" class="relative z-20 text-sm bg-dark-100 dark:bg-dark-900">
+    <div id="topView" class="bg-dark-100 dark:bg-dark-900 relative z-20 text-sm">
       <div class="flex items-start justify-between gap-6">
-        <div class="px-2 pt-2 pb-1 flex rounded-md">{$_('Date')}: {format_date(order.date)}</div>
-        <div class="px-2 pt-2 pb-1 flex rounded-md">{$_('Reference')}: {order.order_ref}</div>
+        <div class="flex rounded-md px-2 pt-2 pb-1">{$_('Date')}: {format_date(order.date)}</div>
+        <div class="flex rounded-md px-2 pt-2 pb-1">{$_('Reference')}: {order.order_ref}</div>
       </div>
 
-      <div class="px-2 py-1 flex flex-wrap gap-x-1 rounded-md">
+      <div class="flex flex-wrap gap-x-1 rounded-md px-2 py-1">
         {$_('Customer')}: <span class="font-medium">{customer?.name || ''}</span>
         {#if customer?.company}<span class="text-dark-500 dark:text-dark-400">({customer.company})</span>{/if}
       </div>
-      <div class="px-2 pt-1 pb-2 flex rounded-md">{$_('Serving by')}: {user ? user.name : ''}</div>
+      <div class="flex rounded-md px-2 pt-1 pb-2">{$_('Serving by')}: {user ? user.name : ''}</div>
     </div>
-    <div bind:this={itemDiv} class="overflow-y-auto bg-white dark:bg-dark-800">
-      <div class="relative w-full border-t border-b dark:border-dark-700">
+    <div bind:this={itemDiv} class="dark:bg-dark-800 overflow-y-auto bg-white">
+      <div class="dark:border-dark-700 relative w-full border-t border-b">
         <div
-          class="sticky z-10 top-0 p-2 border-t border-b dark:border-dark-700 bg-dark-100 dark:bg-dark-700 w-full flex items-stretch gap-x-2"
+          class="dark:border-dark-700 bg-dark-100 dark:bg-dark-700 sticky top-0 z-10 flex w-full items-stretch gap-x-2 border-t border-b p-2"
         >
-          <div class="w-full flex items-center">{$_('Description')}</div>
-          <div class="flex-none w-16 flex items-center justify-centertext-center">
+          <div class="flex w-full items-center">{$_('Description')}</div>
+          <div class="justify-centertext-center flex w-16 flex-none items-center">
             {$_('Price')}
           </div>
-          <div class="flex-none w-20 text-center">
+          <div class="w-20 flex-none text-center">
             {$_('Qty')}
           </div>
-          <div class="flex-none w-16 text-center">{$_('Subtotal')}</div>
+          <div class="w-16 flex-none text-center">{$_('Subtotal')}</div>
         </div>
 
-        <div class="w-full divide-y divide-dark-200 dark:divide-dark-700">
+        <div class="divide-dark-200 dark:divide-dark-700 w-full divide-y">
           {#if order.items && order.items.length}
             {#each order.items as item, i}
-              <div transition:fly|global={{ duration: 200, y: -25 }} class="p-2 w-full flex items-stretch gap-x-2">
-                <div class="w-full flex items-center pl-px">
+              <div transition:fly|global={{ duration: 200, y: -25 }} class="flex w-full items-stretch gap-x-2 p-2">
+                <div class="flex w-full items-center pl-px">
                   {item.name}
                 </div>
-                <div class="flex-none w-16 h-8 flex items-center justify-end text-right">
+                <div class="flex h-8 w-16 flex-none items-center justify-end text-right">
                   {format_number(item.unit_price)}
                 </div>
-                <div class="flex-none w-16 h-8 flex items-center justify-end text-right">{format_quantity(item.quantity)}</div>
-                <div class="flex-none w-16 h-8 flex items-center justify-end text-right">{format_number(item.total)}</div>
+                <div class="flex h-8 w-16 flex-none items-center justify-end text-right">{format_quantity(item.quantity)}</div>
+                <div class="flex h-8 w-16 flex-none items-center justify-end text-right">{format_number(item.total)}</div>
               </div>
             {/each}
           {:else}
             <h1
-              class="w-full bg-white dark:bg-dark-800 text-center px-4 py-8 -mb-px text-lg font-extralight text-dark-500 dark:text-dark-400"
+              class="dark:bg-dark-800 text-dark-500 dark:text-dark-400 -mb-px w-full bg-white px-4 py-8 text-center text-lg font-extralight"
             >
               {$_('Order is empty!')}<br />
               {$_('Please add at least one item.')}
@@ -137,29 +137,29 @@ async function close() {
         </div>
       </div>
     </div>
-    <div id="bottomView" class="absolute bottom-0 w-full flex flex-col bg-dark-100 dark:bg-dark-900">
-      <div class="w-full px-2 py-1 flex items-center justify-between border-t dark:border-dark-700">
+    <div id="bottomView" class="bg-dark-100 dark:bg-dark-900 absolute bottom-0 flex w-full flex-col">
+      <div class="dark:border-dark-700 flex w-full items-center justify-between border-t px-2 py-1">
         <span>{$_('Total')}</span>
         <span class="ltr:text-right rtl:text-left">{format_number(order?.grand_total)}</span>
       </div>
       {#if order?.total_discount_amount}
-        <div class="w-full px-2 py-1 flex items-center justify-between border-t dark:border-dark-700">
+        <div class="dark:border-dark-700 flex w-full items-center justify-between border-t px-2 py-1">
           <span>{$_('Discount')}</span>
           <span class="ltr:text-right rtl:text-left">{format_number(order?.total_discount_amount)}</span>
         </div>
       {/if}
-      <div class="w-full px-2 py-1 flex items-center justify-between border-t dark:border-dark-700">
+      <div class="dark:border-dark-700 flex w-full items-center justify-between border-t px-2 py-1">
         <span>{$_('Tax')}</span>
         <span class="ltr:text-right rtl:text-left">{format_number(order?.total_tax_amount)}</span>
       </div>
-      <div class="w-full px-2 py-1.5 flex items-center justify-between border-t dark:border-dark-700">
+      <div class="dark:border-dark-700 flex w-full items-center justify-between border-t px-2 py-1.5">
         <span>{$_('Total')}</span>
         <span class="ltr:text-right rtl:text-left">{format_number(order?.grand_total)}</span>
       </div>
     </div>
   {:else}
-    <div class="w-full h-full flex flex-col items-center justify-center">
-      <h1 class="text-xl font-extralight text-dark-500 dark:text-dark-400">{$_('Waiting')}...</h1>
+    <div class="flex h-full w-full flex-col items-center justify-center">
+      <h1 class="text-dark-500 dark:text-dark-400 text-xl font-extralight">{$_('Waiting')}...</h1>
     </div>
   {/if}
 </div>

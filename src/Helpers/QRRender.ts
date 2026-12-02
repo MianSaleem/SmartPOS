@@ -139,8 +139,8 @@ export const QRRender = (qrData, customOptions, cb) => {
 	`;
   const logoSvgMask = `
 	  <use fill="none" fill-rule="evenodd" transform="translate(${((size - 7 * 3) / 2 + 7) * moduleSize}, ${
-    ((size - 7 * 3) / 2 + 7) * moduleSize
-  })" xlink:href="#fillstuff_logo"/>
+      ((size - 7 * 3) / 2 + 7) * moduleSize
+    })" xlink:href="#fillstuff_logo"/>
 	`;
 
   const imageSvg = `
@@ -151,14 +151,14 @@ export const QRRender = (qrData, customOptions, cb) => {
         </pattern>
       </defs>
       <rect fill="url(#image)" x="0" y="0" width="${moduleSize * 7}" height="${
-    moduleSize * 7
-  }" rx="50%" stroke="rgba(0, 0, 0, 0.1)" stroke-width="0" />
+        moduleSize * 7
+      }" rx="50%" stroke="rgba(0, 0, 0, 0.1)" stroke-width="0" />
     </g>
 	`;
   const imageSvgMask = `
 	  <use fill="none" fill-rule="evenodd" transform="translate(${((size - 7 * 3) / 2 + 7) * moduleSize}, ${
-    ((size - 7 * 3) / 2 + 7) * moduleSize
-  })" xlink:href="#image_center"/>
+      ((size - 7 * 3) / 2 + 7) * moduleSize
+    })" xlink:href="#image_center"/>
 	`;
 
   const qrSvg = `

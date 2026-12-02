@@ -14,11 +14,14 @@ async function copyText() {
 }
 </script>
 
-<button on:click="{() => copyText()}" class="focus:ring-0 relative flex items-center">
+<button on:click={() => copyText()} class="relative flex items-center focus:ring-0">
   <slot />
   {#if copied}
     <span
-      transition:fly|global="{{ duration: 200, x: -25, delay: 50 }}"
-      class="absolute left-full text-xs ltr:ml-2 rtl:mr-2 py-px px-1 bg-white dark:bg-dark-700 rounded-sm">{$_('Copied')}</span>
+      transition:fly|global={{ duration: 200, x: -25, delay: 50 }}
+      class="dark:bg-dark-700 absolute left-full rounded-sm bg-white px-1 py-px text-xs ltr:ml-2 rtl:mr-2"
+    >
+      {$_('Copied')}
+    </span>
   {/if}
 </button>

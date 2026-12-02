@@ -338,27 +338,27 @@ async function handleSubmit() {
   on:submit|preventDefault={handleSubmit}
   in:fly|global={{ duration: 200, y: 25, delay: 100 }}
 >
-  <div class="border-b border-dark-200 dark:border-dark-700 px-4 py-2 flex items-center justify-between sm:px-6">
-    <div class="flex-1 min-w-0 py-2">
-      <h1 class="text-lg font-medium leading-6 sm:truncate">
+  <div class="border-dark-200 dark:border-dark-700 flex items-center justify-between border-b px-4 py-2 sm:px-6">
+    <div class="min-w-0 flex-1 py-2">
+      <h1 class="text-lg leading-6 font-medium sm:truncate">
         {sale.id ? $_('Edit Sale') : $_('Create Sale')}
       </h1>
     </div>
-    <a use:link href="/sales" class="order-0 btn-default sm:order-1 ltr:sm:ml-3 rtl:sm:mr-3"> {$_('Sales')} </a>
+    <a use:link href="/sales" class="btn-default order-0 sm:order-1 ltr:sm:ml-3 rtl:sm:mr-3"> {$_('Sales')} </a>
   </div>
 
-  <div id="listings" class="flex-1 flex flex-col pb-4 items-stretch overflow-x-auto">
+  <div id="listings" class="flex flex-1 flex-col items-stretch overflow-x-auto pb-4">
     {#if loading}
       <Loading height="h-96" />
     {:else}
-      <div class="flex-1 px-6 py-4 divide-y divide-dark-200 dark:divide-dark-700">
-        <div class="pb-6 divide-y divide-dark-200 dark:divide-dark-700">
+      <div class="divide-dark-200 dark:divide-dark-700 flex-1 divide-y px-6 py-4">
+        <div class="divide-dark-200 dark:divide-dark-700 divide-y pb-6">
           <div>
             <p class="mt-1 text-sm">
               {$_(params.id ? 'Please fill the form to update sale.' : 'Please fill the form to add new sale.')}
             </p>
 
-            <div class="mt-6 grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-6">
+            <div class="mt-6 grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-6">
               <div class="sm:col-span-3">
                 <label for="date" class="label"> {$_('Date')} </label>
                 <div class="mt-1">
@@ -370,12 +370,13 @@ async function handleSubmit() {
 
               <div class="sm:col-span-3">
                 <label for="reference" class="label"> {$_('Reference')} </label>
-                <div class="mt-1 relative rounded-md shadow-xs">
+                <div class="relative mt-1 rounded-md shadow-xs">
                   <input type="text" bind:value={sale.reference} name="reference" id="reference" class="input" />
-                  <button aria-label="{$_('Generate')}"
+                  <button
+                    aria-label={$_('Generate')}
                     type="button"
                     on:click={generateReference}
-                    class="absolute inset-y-0 ltr:right-0 rtl:left-0 px-3 flex items-center text-dark-500 dark:text-dark-400 hover:text-dark-700 dark:hover:text-dark-300 hover:bg-dark-200 dark:hover:bg-dark-900 rounded-r-md"
+                    class="text-dark-500 dark:text-dark-400 hover:text-dark-700 dark:hover:text-dark-300 hover:bg-dark-200 dark:hover:bg-dark-900 absolute inset-y-0 flex items-center rounded-r-md px-3 ltr:right-0 rtl:left-0"
                   >
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
                       <path
@@ -392,7 +393,7 @@ async function handleSubmit() {
               <div class="sm:col-span-3">
                 <label for="customer" class="label"> {$_('Customer')} </label>
                 <div class="mt-1 flex">
-                  <div class="relative flex items-stretch grow focus-within:z-10">
+                  <div class="relative flex grow items-stretch focus-within:z-10">
                     <Select
                       id="customer"
                       valueKey="id"
@@ -407,7 +408,7 @@ async function handleSubmit() {
                     type="button"
                     title={$_('Add Customer')}
                     on:click={openAddCustomer}
-                    class="-ml-px relative inline-flex items-center justify-center px-2.5 border border-dark-200 dark:border-dark-700 bg-white dark:bg-dark-700 text-dark-500 dark:text-dark-400 hover:bg-dark-100 dark:hover:bg-dark-800 focus:outline-hidden focus:z-10 focus:ring-2 focus:ring-offset-0 focus:ring-primary-300 ltr:rounded-r-md rtl:rounded-l-md"
+                    class="border-dark-200 dark:border-dark-700 dark:bg-dark-700 text-dark-500 dark:text-dark-400 hover:bg-dark-100 dark:hover:bg-dark-800 focus:ring-primary-300 relative -ml-px inline-flex items-center justify-center border bg-white px-2.5 focus:z-10 focus:ring-2 focus:ring-offset-0 focus:outline-hidden ltr:rounded-r-md rtl:rounded-l-md"
                   >
                     <span class="sr-only">{$_('Add Customer')}</span>
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
@@ -430,7 +431,7 @@ async function handleSubmit() {
                 <FormError errors={form_errors} key="status" />
               </div>
 
-              <div class="sm:col-span-6 p-3 lg:p-4 rounded-md border border-dark-200 dark:border-dark-700">
+              <div class="border-dark-200 dark:border-dark-700 rounded-md border p-3 sm:col-span-6 lg:p-4">
                 <AutoComplete
                   labelKey="name"
                   id="product-search"
@@ -447,41 +448,41 @@ async function handleSubmit() {
 
                 {#if sale.items && sale.items.length}
                   <div class="mt-6">
-                    <ol class="divide-y divide-dark-200 dark:divide-dark-700">
+                    <ol class="divide-dark-200 dark:divide-dark-700 divide-y">
                       <li class="hidden lg:block">
-                        <div class="px-4 py-3 sm:px-6 min-w-0 w-full flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-                          <div class="-ml-3 mr-4 flex-1 w-full flex items-center">
+                        <div class="flex w-full min-w-0 flex-col gap-4 px-4 py-3 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
+                          <div class="mr-4 -ml-3 flex w-full flex-1 items-center">
                             {$_('Product')}
                           </div>
-                          <div class="flex flex-col sm:flex-row sm:justify-end items-center gap-4 -mr-4 lg:max-w-2xl">
-                            <div class="w-full flex items-center justify-end gap-4">
-                              <p class="font-normal w-24">{$_('Price')}</p>
-                              <p class="font-normal text-center w-24">{$_('Qty')}</p>
+                          <div class="-mr-4 flex flex-col items-center gap-4 sm:flex-row sm:justify-end lg:max-w-2xl">
+                            <div class="flex w-full items-center justify-end gap-4">
+                              <p class="w-24 font-normal">{$_('Price')}</p>
+                              <p class="w-24 text-center font-normal">{$_('Qty')}</p>
                             </div>
-                            <div class="w-full flex items-center justify-end gap-4">
-                              <div class="ltr:text-right rtl:text-left font-bold w-20">{$_('Discount')}</div>
-                              <div class="ltr:text-right rtl:text-left font-bold w-20">{$_('Tax')}</div>
-                              <div class="ltr:text-right rtl:text-left font-bold w-20">{$_('Subtotal')}</div>
+                            <div class="flex w-full items-center justify-end gap-4">
+                              <div class="w-20 font-bold ltr:text-right rtl:text-left">{$_('Discount')}</div>
+                              <div class="w-20 font-bold ltr:text-right rtl:text-left">{$_('Tax')}</div>
+                              <div class="w-20 font-bold ltr:text-right rtl:text-left">{$_('Subtotal')}</div>
                             </div>
                           </div>
                         </div>
                       </li>
                       {#each sale.items as item, index}
                         <li transition:fly|global={{ duration: 200, y: -25 }}>
-                          <div class="px-4 py-3 sm:px-6 min-w-0 w-full flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-                            <div class="ltr:-ml-4 ltr:mr-4 rtl:-mr-4 rtl:ml-4 flex-1 w-full flex items-center">
-                              <p class="ltr:-ml-4 ltr:mr-4 rtl:-mr-4 rtl:ml-4 w-8 ltr:text-right rtl:text-left">{index + 1}.</p>
+                          <div class="flex w-full min-w-0 flex-col gap-4 px-4 py-3 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
+                            <div class="flex w-full flex-1 items-center ltr:mr-4 ltr:-ml-4 rtl:-mr-4 rtl:ml-4">
+                              <p class="w-8 ltr:mr-4 ltr:-ml-4 ltr:text-right rtl:-mr-4 rtl:ml-4 rtl:text-left">{index + 1}.</p>
                               <button
                                 type="button"
                                 on:click={() => showItemModal(item)}
-                                class="transition-all -ml-2 hover:-my-1 px-2 rounded-md hover:py-1 hover:bg-dark-100 dark:hover:bg-dark-900 focus:outline-hidden focus:border-transparent focus:ring-0"
+                                class="hover:bg-dark-100 dark:hover:bg-dark-900 -ml-2 rounded-md px-2 transition-all hover:-my-1 hover:py-1 focus:border-transparent focus:ring-0 focus:outline-hidden"
                               >
                                 {item.name} ({item.code})
                               </button>
                             </div>
-                            <div class="flex flex-col sm:flex-row sm:justify-end items-center gap-4 -mr-4 lg:max-w-2xl">
-                              <div class="w-full sm:w-auto flex items-center justify-end gap-4">
-                                <p class="font-normal w-1/2 sm:w-24">
+                            <div class="-mr-4 flex flex-col items-center gap-4 sm:flex-row sm:justify-end lg:max-w-2xl">
+                              <div class="flex w-full items-center justify-end gap-4 sm:w-auto">
+                                <p class="w-1/2 font-normal sm:w-24">
                                   <input
                                     id="price"
                                     step="0.01"
@@ -492,59 +493,59 @@ async function handleSubmit() {
                                     placeholder={$_('Price')}
                                   />
                                 </p>
-                                <p class="font-normal w-1/2 sm:w-24">
+                                <p class="w-1/2 font-normal sm:w-24">
                                   <InputNumber bind:value={item.quantity} />
                                 </p>
                               </div>
-                              <div class="w-full sm:w-auto flex items-center justify-end gap-4">
-                                <div class="ltr:text-right rtl:text-left w-20">{format_number(item.discount_amount)}</div>
-                                <div class="ltr:text-right rtl:text-left w-20">{format_number(item.tax_amount)}</div>
-                                <div class="ltr:text-right rtl:text-left font-bold w-20">{format_number(item.total)}</div>
+                              <div class="flex w-full items-center justify-end gap-4 sm:w-auto">
+                                <div class="w-20 ltr:text-right rtl:text-left">{format_number(item.discount_amount)}</div>
+                                <div class="w-20 ltr:text-right rtl:text-left">{format_number(item.tax_amount)}</div>
+                                <div class="w-20 font-bold ltr:text-right rtl:text-left">{format_number(item.total)}</div>
                               </div>
                             </div>
                           </div>
                           {#if !$_app_settings.overselling && item.out_of_stock}
-                            <div class="-mt-3 ltr:ml-4 rtl:mr-4 mb-2 text-error-500">
+                            <div class="text-error-500 -mt-3 mb-2 ltr:ml-4 rtl:mr-4">
                               {item.available <= 0 ? $_('Item is out of stock.') : $_('Item does not have the ordered quantity.')}
                             </div>
                           {/if}
                           {#if form_errors && form_errors.items && form_errors.items.errors && form_errors.items.errors[item.code]}
-                            <div class="-mt-3 ltr:ml-4 rtl:mr-4 mb-2 text-error-500">
+                            <div class="text-error-500 -mt-3 mb-2 ltr:ml-4 rtl:mr-4">
                               {form_errors.items.errors[item.code]}
                             </div>
                           {/if}
                         </li>
                       {/each}
                       <li>
-                        <div class="px-4 py-3 sm:px-6 min-w-0 w-full flex flex-col sm:flex-row lg:items-end lg:justify-between gap-4">
-                          <div class="hidden sm:flex -ml-3 mr-4 flex-1 w-full items-center">
+                        <div class="flex w-full min-w-0 flex-col gap-4 px-4 py-3 sm:flex-row sm:px-6 lg:items-end lg:justify-between">
+                          <div class="mr-4 -ml-3 hidden w-full flex-1 items-center sm:flex">
                             {$_('Total')}
                           </div>
-                          <div class="flex flex-col sm:flex-row justify-end items-center gap-4 -mr-4 lg:max-w-2xl">
+                          <div class="-mr-4 flex flex-col items-center justify-end gap-4 sm:flex-row lg:max-w-2xl">
                             <div></div>
-                            <div class="w-full flex items-end justify-end gap-4">
-                              <div class="ltr:text-right rtl:text-left w-20">
+                            <div class="flex w-full items-end justify-end gap-4">
+                              <div class="w-20 ltr:text-right rtl:text-left">
                                 {#if sale.order_discount_amount && sale.product_discount_amount != sale.total_discount_amount}
                                   <div>{format_number(sale.product_discount_amount)}</div>
-                                  <div class=" border-b dark:border-dark-700">
+                                  <div class=" dark:border-dark-700 border-b">
                                     + {format_number(sale.order_discount_amount)}
                                   </div>
                                 {/if}
                                 <div class="font-bold">{format_number(sale.total_discount_amount)}</div>
                               </div>
-                              <div class="ltr:text-right rtl:text-left w-20">
+                              <div class="w-20 ltr:text-right rtl:text-left">
                                 {#if sale.order_tax_amount && sale.product_tax_amount != sale.total_tax_amount}
                                   <div>{format_number(sale.product_tax_amount)}</div>
-                                  <div class=" border-b dark:border-dark-700">
+                                  <div class=" dark:border-dark-700 border-b">
                                     + {format_number(sale.order_tax_amount)}
                                   </div>
                                 {/if}
                                 <div class="font-bold">{format_number(sale.total_tax_amount)}</div>
                               </div>
-                              <div class="ltr:text-right rtl:text-left w-20">
+                              <div class="w-20 ltr:text-right rtl:text-left">
                                 {#if sale.total != sale.grand_total}
                                   <div>{format_number(sale.total)}</div>
-                                  <div class=" border-b dark:border-dark-700">&nbsp;</div>
+                                  <div class=" dark:border-dark-700 border-b">&nbsp;</div>
                                 {/if}
                                 <div class="font-bold">{format_number(sale.grand_total)}</div>
                               </div>
@@ -614,10 +615,10 @@ async function handleSubmit() {
     {/if}
   </div>
   {#if !loading}
-    <div class="self-end w-full border-t border-dark-200 dark:border-dark-700 pt-2 pb-2.5 px-6 bg-dark-50 dark:bg-dark-900">
+    <div class="border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 w-full self-end border-t px-6 pt-2 pb-2.5">
       <div class="flex justify-end">
         <a use:link href="/sales" class="btn-secondary"> {$_('Cancel')} </a>
-        <button type="submit" class="ltr:ml-3 rtl:mr-3 btn-default"> {$_('Save')} </button>
+        <button type="submit" class="btn-default ltr:ml-3 rtl:mr-3"> {$_('Save')} </button>
       </div>
     </div>
   {/if}
@@ -627,14 +628,14 @@ async function handleSubmit() {
   <Modal on:close={() => hideItemModal()} closeable={false} maxWidth="max-w-lg">
     {#if selected}
       <div class="-m-6 flex-1 overflow-y-auto focus:outline-hidden">
-        <div class="flex items-center justify-between border-b border-dark-200 dark:border-dark-700 py-4 px-6">
-          <h1 class="text-lg font-medium leading-6 sm:truncate">
+        <div class="border-dark-200 dark:border-dark-700 flex items-center justify-between border-b px-6 py-4">
+          <h1 class="text-lg leading-6 font-medium sm:truncate">
             {selected.name}
           </h1>
           <button
             type="button"
             on:click={hideItemModal}
-            class="bg-white dark:bg-dark-900 rounded-md text-dark-400 hover:text-dark-500 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-500"
+            class="dark:bg-dark-900 text-dark-400 hover:text-dark-500 focus:ring-primary-500 rounded-md bg-white focus:ring-2 focus:ring-offset-0 focus:outline-hidden"
           >
             <span class="sr-only">{$_('Close')}</span>
             <svg
@@ -650,8 +651,8 @@ async function handleSubmit() {
           </button>
         </div>
 
-        <div class="pt-4 px-4 sm:px-6">
-          <div class="gap-y-6 grid grid-cols-2 gap-x-4">
+        <div class="px-4 pt-4 sm:px-6">
+          <div class="grid grid-cols-2 gap-x-4 gap-y-6">
             <div>
               <label for="quantity" class="label"> {$_('Quantity')} </label>
               <div class="mt-1">
@@ -725,10 +726,10 @@ async function handleSubmit() {
               {/if}
             {/if}
 
-            <div class="col-span-2 border-t dark:border-dark-700 -mx-6 py-4 px-6">
+            <div class="dark:border-dark-700 col-span-2 -mx-6 border-t px-6 py-4">
               <div class="flex justify-end">
                 <!-- <button type="button" class="btn-secondary" on:click="{() => hideItemModal()}"> {$_('Cancel')} </button> -->
-                <button type="button" on:click={() => updateItem()} class="ltr:ml-3 rtl:mr-3 btn-default"> {$_('Update')} </button>
+                <button type="button" on:click={() => updateItem()} class="btn-default ltr:ml-3 rtl:mr-3"> {$_('Update')} </button>
               </div>
             </div>
           </div>

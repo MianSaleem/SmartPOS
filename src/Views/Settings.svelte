@@ -404,9 +404,9 @@ async function handleSubmit() {
   on:submit|preventDefault={handleSubmit}
   in:fly|global={{ duration: 200, y: 25, delay: 100 }}
 >
-  <div class="border-b border-dark-200 dark:border-dark-700 px-4 py-2 flex items-center justify-between sm:px-6">
-    <div class="flex-1 min-w-0 py-2">
-      <h1 class="text-lg font-medium leading-6 sm:truncate">
+  <div class="border-dark-200 dark:border-dark-700 flex items-center justify-between border-b px-4 py-2 sm:px-6">
+    <div class="min-w-0 flex-1 py-2">
+      <h1 class="text-lg leading-6 font-medium sm:truncate">
         {$_('Settings')}
       </h1>
     </div>
@@ -415,7 +415,7 @@ async function handleSubmit() {
         <button
           type="button"
           on:click={authDriveApp}
-          class="flex items-center gap-2 rounded-md text-dark-400 hover:text-dark-500 hover:bg-dark-100 dark:hover:bg-dark-700 dark:hover:text-dark-300 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-indigo-500 px-2 md:px-4 py-2"
+          class="text-dark-400 hover:text-dark-500 hover:bg-dark-100 dark:hover:bg-dark-700 dark:hover:text-dark-300 flex items-center gap-2 rounded-md px-2 py-2 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-0 focus:outline-hidden md:px-4"
         >
           <span class="sr-only">{$_('Enable Google Drive')}</span>
 
@@ -445,13 +445,13 @@ async function handleSubmit() {
               fill="#FFBA00"
             ></path>
           </svg>
-          <span class="hidden md:block text-sm font-bold">{$_('Enable Google Drive Backups')}</span>
+          <span class="hidden text-sm font-bold md:block">{$_('Enable Google Drive Backups')}</span>
         </button>
       {:else}
         <button
           type="button"
           on:click={authDriveApp}
-          class="flex items-center gap-2 rounded-md text-dark-400 hover:text-dark-500 hover:bg-dark-100 dark:hover:bg-dark-700 dark:hover:text-dark-300 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-indigo-500 px-2 md:px-4 py-2"
+          class="text-dark-400 hover:text-dark-500 hover:bg-dark-100 dark:hover:bg-dark-700 dark:hover:text-dark-300 flex items-center gap-2 rounded-md px-2 py-2 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-0 focus:outline-hidden md:px-4"
         >
           <span class="sr-only">{$_('Enable Google Drive')}</span>
 
@@ -481,7 +481,7 @@ async function handleSubmit() {
               fill="#FFBA00"
             ></path>
           </svg>
-          <span class="hidden md:block text-sm font-bold">{$_('Connected')}</span>
+          <span class="hidden text-sm font-bold md:block">{$_('Connected')}</span>
         </button>
       {/if}
       <div class="relative inline-block text-left" use:clickOutside on:click_outside={() => (showModeMenu = false)}>
@@ -489,16 +489,16 @@ async function handleSubmit() {
           <button
             type="button"
             on:click={() => (showModeMenu = !showModeMenu)}
-            class="text-dark-500 dark:text-dark-400 hover:bg-dark-100 dark:hover:bg-dark-700 focus:outline-hidden dark:focus:ring-dark-700 rounded-lg text-sm p-2.5 {showModeMenu
+            class="text-dark-500 dark:text-dark-400 hover:bg-dark-100 dark:hover:bg-dark-700 dark:focus:ring-dark-700 rounded-lg p-2.5 text-sm focus:outline-hidden {showModeMenu
               ? 'bg-dark-100 dark:bg-dark-700'
               : ''}"
           >
             {#if dark}
-              <svg id="theme-toggle-dark-icon" class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+              <svg id="theme-toggle-dark-icon" class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
                 <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path>
               </svg>
             {:else}
-              <svg id="theme-toggle-light-icon" class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+              <svg id="theme-toggle-light-icon" class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
                 <path
                   d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z"
                   fill-rule="evenodd"
@@ -511,7 +511,7 @@ async function handleSubmit() {
         {#if showModeMenu}
           <div
             transition:fly|global={{ y: 20, duration: 200 }}
-            class="ltr:origin-top-right rtl:origin-top-left absolute ltr:right-0 rtl:left-0 mt-2 w-40 rounded-md shadow-lg ring-1 ring-dark-200 dark:ring-dark-800 bg-white dark:bg-dark-700 focus:outline-hidden"
+            class="ring-dark-200 dark:ring-dark-800 dark:bg-dark-700 absolute mt-2 w-40 rounded-md bg-white shadow-lg ring-1 focus:outline-hidden ltr:right-0 ltr:origin-top-right rtl:left-0 rtl:origin-top-left"
             role="menu"
             aria-orientation="vertical"
             aria-labelledby="menu-button"
@@ -521,7 +521,7 @@ async function handleSubmit() {
               <button
                 type="button"
                 on:click={() => toggleMode('light')}
-                class="focus:outline-hidden focus:ring-0 text-dark-700 px-4 py-2 w-full text-sm flex items-center gap-3 hover:bg-dark-100 dark:text-dark-200 dark:hover:bg-dark-800 {theme ==
+                class="text-dark-700 hover:bg-dark-100 dark:text-dark-200 dark:hover:bg-dark-800 flex w-full items-center gap-3 px-4 py-2 text-sm focus:ring-0 focus:outline-hidden {theme ==
                 'light'
                   ? 'bg-dark-100 dark:bg-dark-800'
                   : ''}"
@@ -531,7 +531,7 @@ async function handleSubmit() {
               >
                 <svg
                   id="theme-toggle-light-icon"
-                  class="w-5 h-5"
+                  class="h-5 w-5"
                   fill="currentColor"
                   viewBox="0 0 20 20"
                   xmlns="http://www.w3.org/2000/svg"
@@ -541,12 +541,13 @@ async function handleSubmit() {
                     fill-rule="evenodd"
                     clip-rule="evenodd"
                   ></path>
-                </svg> {$_('Light')}
+                </svg>
+                {$_('Light')}
               </button>
               <button
                 type="button"
                 on:click={() => toggleMode('dark')}
-                class="focus:outline-hidden focus:ring-0 text-dark-700 px-4 py-2 w-full text-sm flex items-center gap-3 hover:bg-dark-100 dark:text-dark-200 dark:hover:bg-dark-800 {theme ==
+                class="text-dark-700 hover:bg-dark-100 dark:text-dark-200 dark:hover:bg-dark-800 flex w-full items-center gap-3 px-4 py-2 text-sm focus:ring-0 focus:outline-hidden {theme ==
                 'dark'
                   ? 'bg-dark-100 dark:bg-dark-800'
                   : ''}"
@@ -554,14 +555,15 @@ async function handleSubmit() {
                 tabindex="-1"
                 id="menu-item-1"
               >
-                <svg id="theme-toggle-dark-icon" class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                <svg id="theme-toggle-dark-icon" class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
                   <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path>
-                </svg> {$_('Dark')}
+                </svg>
+                {$_('Dark')}
               </button>
               <button
                 type="button"
                 on:click={() => toggleMode('system')}
-                class="focus:outline-hidden focus:ring-0 text-dark-700 px-4 py-2 w-full text-sm flex items-center gap-3 hover:bg-dark-100 dark:text-dark-200 dark:hover:bg-dark-800 {theme ==
+                class="text-dark-700 hover:bg-dark-100 dark:text-dark-200 dark:hover:bg-dark-800 flex w-full items-center gap-3 px-4 py-2 text-sm focus:ring-0 focus:outline-hidden {theme ==
                 'system'
                   ? 'bg-dark-100 dark:bg-dark-800'
                   : ''}"
@@ -575,7 +577,8 @@ async function handleSubmit() {
                     d="M3 5a2 2 0 012-2h10a2 2 0 012 2v8a2 2 0 01-2 2h-2.22l.123.489.804.804A1 1 0 0113 18H7a1 1 0 01-.707-1.707l.804-.804L7.22 15H5a2 2 0 01-2-2V5zm5.771 7H5V5h10v7H8.771z"
                     clip-rule="evenodd"
                   ></path>
-                </svg> {$_('System')}
+                </svg>
+                {$_('System')}
               </button>
             </div>
           </div>
@@ -586,19 +589,19 @@ async function handleSubmit() {
         <button
           type="button"
           on:click|preventDefault={() => askNotificationPermission()}
-          class="order-0 inline-flex items-center px-4 py-2 border border-transparent shadow-xs text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 sm:order-1 sm:ml-3"
+          class="order-0 inline-flex items-center rounded-md border border-transparent bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-xs hover:bg-indigo-700 sm:order-1 sm:ml-3"
         >
           {$_('Enable Notifications')}
         </button>
       {/if}
     </div>
   </div>
-  <div id="listings" class="flex-1 flex flex-col pb-4 items-stretch overflow-x-auto">
+  <div id="listings" class="flex flex-1 flex-col items-stretch overflow-x-auto pb-4">
     {#if loading}
       <Loading height="h-96" />
     {:else}
-      <div class="px-6 py-4 divide-y divide-dark-200 dark:divide-dark-700">
-        <div class="pb-6 divide-y divide-dark-200 dark:divide-dark-700">
+      <div class="divide-dark-200 dark:divide-dark-700 divide-y px-6 py-4">
+        <div class="divide-dark-200 dark:divide-dark-700 divide-y pb-6">
           <div>
             <p class="mt-1 text-sm">
               {$_('Please fill the form below to update settings.')}
@@ -624,27 +627,27 @@ async function handleSubmit() {
               {$_('Please fill the form below to update settings.')}
             </p> -->
 
-            <div class="mt-6 grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-12">
+            <div class="mt-6 grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-12">
               <div class="col-span-full">
                 <label for="photo" class="label mb-4"> {$_('Logo')} </label>
                 <div class="mt-1 flex items-center">
                   {#if logo}
-                    <span class="logo rounded-md overflow-hidden flex items-center">
+                    <span class="logo flex items-center overflow-hidden rounded-md">
                       <img id="logoImg" src="#" alt="Logo" />
                     </span>
                   {:else if settings.logo}
-                    <span class="logo rounded-md overflow-hidden flex items-center">
+                    <span class="logo flex items-center overflow-hidden rounded-md">
                       <img src={URL.createObjectURL(settings.logo)} alt="logo" />
                     </span>
                   {:else}
-                    <span class="h-12 w-14 rounded-md overflow-hidden bg-dark-100 dark:bg-dark-900">
+                    <span class="bg-dark-100 dark:bg-dark-900 h-12 w-14 overflow-hidden rounded-md">
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
                         fill="none"
                         viewBox="0 0 24 24"
                         stroke-width="1.5"
                         stroke="currentColor"
-                        class="h-full w-full text-dark-300 dark:text-dark-600"
+                        class="text-dark-300 dark:text-dark-600 h-full w-full"
                       >
                         <path
                           stroke-linecap="round"
@@ -658,7 +661,7 @@ async function handleSubmit() {
                   <button
                     type="button"
                     on:click={() => document.getElementById('photo').click()}
-                    class="ltr:ml-5 rtl:mr-5 bg-white dark:bg-dark-700 py-2 px-3 border border-dark-300 dark:border-transparent rounded-md shadow-xs text-sm leading-4 font-medium text-dark-700 dark:text-dark-300 hover:bg-dark-50 dark:hover:bg-dark-600 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-indigo-500"
+                    class="dark:bg-dark-700 border-dark-300 text-dark-700 dark:text-dark-300 hover:bg-dark-50 dark:hover:bg-dark-600 rounded-md border bg-white px-3 py-2 text-sm leading-4 font-medium shadow-xs focus:ring-2 focus:ring-indigo-500 focus:ring-offset-0 focus:outline-hidden ltr:ml-5 rtl:mr-5 dark:border-transparent"
                   >
                     {$_('Change')}
                   </button>
@@ -758,7 +761,7 @@ async function handleSubmit() {
                 </div>
               {/if}
 
-              <div class="mt-2 pt-6 border-t border-dark-200 dark:border-dark-700 col-span-full">
+              <div class="border-dark-200 dark:border-dark-700 col-span-full mt-2 border-t pt-6">
                 <h3 class="text-lg leading-6 font-medium">
                   {$_('App Settings')}
                 </h3>
@@ -954,7 +957,7 @@ async function handleSubmit() {
                 <FormError errors={form_errors} key="pin_code" />
               </div>
 
-              <div class="mt-2 pt-6 border-t border-dark-200 dark:border-dark-700 col-span-full flex items-center justify-between">
+              <div class="border-dark-200 dark:border-dark-700 col-span-full mt-2 flex items-center justify-between border-t pt-6">
                 <div class="w-full">
                   <h3 class="text-lg leading-6 font-medium">
                     {$_('Payment methods')}
@@ -968,7 +971,7 @@ async function handleSubmit() {
                   on:click={() => addPaymentMethod()}
                   class="inline-flex justify-center rounded-md p-2 text-sm font-medium"
                 >
-                  <svg xmlns="http://www.w3.org/2000/svg" class="-ml-1 mr-2 h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="mr-2 -ml-1 h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
                   </svg>
                   {$_('Add')}
@@ -988,7 +991,7 @@ async function handleSubmit() {
                 </div>
               {/each}
 
-              <div class="mt-2 pt-6 border-t border-dark-200 dark:border-dark-700 col-span-full">
+              <div class="border-dark-200 dark:border-dark-700 col-span-full mt-2 border-t pt-6">
                 <h3 class="text-lg leading-6 font-medium">
                   {$_('Scale Barcode Settings')}
                 </h3>
@@ -1151,7 +1154,7 @@ async function handleSubmit() {
                 </div>
               {/if}
 
-              <div class="mt-2 pt-6 border-t border-dark-200 dark:border-dark-700 col-span-full">
+              <div class="border-dark-200 dark:border-dark-700 col-span-full mt-2 border-t pt-6">
                 <h3 class="text-lg leading-6 font-medium">
                   {$_('Currency & Number Format')}
                 </h3>
@@ -1223,7 +1226,7 @@ async function handleSubmit() {
               </div>
             </div>
 
-            <div class="mt-8 pt-6 border-t border-dark-200 dark:border-dark-700 col-span-full">
+            <div class="border-dark-200 dark:border-dark-700 col-span-full mt-8 border-t pt-6">
               <div>
                 <h3 class="text-lg leading-6 font-medium">{$_('Receipt')}</h3>
                 <p class="mt-1 text-sm">
@@ -1231,7 +1234,7 @@ async function handleSubmit() {
                 </p>
               </div>
 
-              <div class="mt-6 grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-12">
+              <div class="mt-6 grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-12">
                 <div class="sm:col-span-6 xl:col-span-3">
                   <label for="default_receipt" class="label">
                     {$_('Default POS Receipt')}
@@ -1261,21 +1264,21 @@ async function handleSubmit() {
               <div class="col-span-full mt-6">
                 <label for="header_image" class="label mb-4"> {$_('Header Image for Desktop Printer (A4)')} </label>
                 {#if header_image}
-                  <span class="header_image rounded-md overflow-hidden flex items-center">
+                  <span class="header_image flex items-center overflow-hidden rounded-md">
                     <img
                       src="#"
                       alt="A4 Header"
                       id="header_image_src"
                       style="width: 756px; height: 151px;"
-                      class="rounded-sm border dark:border-dark-700"
+                      class="dark:border-dark-700 rounded-sm border"
                     />
                   </span>
                 {:else if settings.header_image}
-                  <span class="header_image rounded-md overflow-hidden flex items-center">
+                  <span class="header_image flex items-center overflow-hidden rounded-md">
                     <img
                       alt="A4 Header"
                       style="width: 756px; height: 151px;"
-                      class="rounded-sm border dark:border-dark-700"
+                      class="dark:border-dark-700 rounded-sm border"
                       src={URL.createObjectURL(settings.header_image)}
                     />
                   </span>
@@ -1283,14 +1286,14 @@ async function handleSubmit() {
                 <FormError errors={form_errors} key="header_image" />
                 <div class="mt-1 flex items-center">
                   {#if !header_image && !settings.header_image}
-                    <span class="h-12 w-14 rounded-md overflow-hidden bg-dark-100 dark:bg-dark-900">
+                    <span class="bg-dark-100 dark:bg-dark-900 h-12 w-14 overflow-hidden rounded-md">
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
                         fill="none"
                         viewBox="0 0 24 24"
                         stroke-width="1.5"
                         stroke="currentColor"
-                        class="h-full w-full text-dark-300 dark:text-dark-600"
+                        class="text-dark-300 dark:text-dark-600 h-full w-full"
                       >
                         <path
                           stroke-linecap="round"
@@ -1304,7 +1307,7 @@ async function handleSubmit() {
                   <button
                     type="button"
                     on:click={() => document.getElementById('header_image').click()}
-                    class="bg-white dark:bg-dark-700 py-2 px-3 border border-dark-300 dark:border-transparent rounded-md shadow-xs text-sm leading-4 font-medium text-dark-700 dark:text-dark-300 hover:bg-dark-50 dark:hover:bg-dark-600 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-indigo-500 {!header_image &&
+                    class="dark:bg-dark-700 border-dark-300 text-dark-700 dark:text-dark-300 hover:bg-dark-50 dark:hover:bg-dark-600 rounded-md border bg-white px-3 py-2 text-sm leading-4 font-medium shadow-xs focus:ring-2 focus:ring-indigo-500 focus:ring-offset-0 focus:outline-hidden dark:border-transparent {!header_image &&
                     !settings.header_image
                       ? 'ltr:ml-5 rtl:mr-5'
                       : 'mt-4'}"
@@ -1316,7 +1319,7 @@ async function handleSubmit() {
                       <button
                         type="button"
                         on:click={() => confirmThis(() => removeAttachment('header_image'))}
-                        class="bg-error-600 py-2 px-3 border border-transparent rounded-md shadow-xs text-sm leading-4 font-medium text-error-50 hover:bg-error-550 dark:hover:bg-error-600 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-indigo-500 ltr:ml-5 rtl:mr-5 {!header_image &&
+                        class="bg-error-600 text-error-50 hover:bg-error-550 dark:hover:bg-error-600 rounded-md border border-transparent px-3 py-2 text-sm leading-4 font-medium shadow-xs focus:ring-2 focus:ring-indigo-500 focus:ring-offset-0 focus:outline-hidden ltr:ml-5 rtl:mr-5 {!header_image &&
                         !settings.header_image
                           ? ''
                           : 'mt-4'}"
@@ -1332,7 +1335,7 @@ async function handleSubmit() {
                 </div>
               </div>
 
-              <div class="sm:col-span-12 mt-6">
+              <div class="mt-6 sm:col-span-12">
                 <label for="receipt_header" class="label">
                   {$_('Receipt Header')}
                 </label>
@@ -1346,7 +1349,7 @@ async function handleSubmit() {
                 </div>
                 <FormError errors={form_errors} key="receipt_header" />
               </div>
-              <div class="sm:col-span-12 mt-6">
+              <div class="mt-6 sm:col-span-12">
                 <label for="receipt_footer" class="label">
                   {$_('Receipt Footer')}
                 </label>
@@ -1419,20 +1422,21 @@ async function handleSubmit() {
   </div>
   {#if !loading}
     <div
-      class="self-end flex items-center justify-between w-full border-t border-dark-200 dark:border-dark-700 pt-2 pb-2.5 px-6 bg-dark-50 dark:bg-dark-900"
+      class="border-dark-200 dark:border-dark-700 bg-dark-50 dark:bg-dark-900 flex w-full items-center justify-between self-end border-t px-6 pt-2 pb-2.5"
     >
       <div>
         {#if demo_progress !== null}
-          <div class="text-sm font-medium flex items-center gap-2">
-            <svg class="animate-spin h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+          <div class="flex items-center gap-2 text-sm font-medium">
+            <svg class="h-4 w-4 animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
               <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
               <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
             </svg>
-            {$_('Loading demo data...')} {demo_progress}%
+            {$_('Loading demo data...')}
+            {demo_progress}%
           </div>
         {:else if resetting}
-          <div class="text-sm font-medium flex items-center gap-2 text-error-600">
-            <svg class="animate-spin h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+          <div class="text-error-600 flex items-center gap-2 text-sm font-medium">
+            <svg class="h-4 w-4 animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
               <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
               <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
             </svg>
@@ -1444,20 +1448,22 @@ async function handleSubmit() {
               <button
                 type="button"
                 on:click={() => confirmThis(addDemoData)}
-                class="rounded-md py-1 px-2 text-sm font-bold text-primary-600 hover:bg-primary-600 hover:text-primary-100"
+                class="text-primary-600 hover:bg-primary-600 hover:text-primary-100 rounded-md px-2 py-1 text-sm font-bold"
               >
                 {$_('Load Demo Data')}
               </button>
               <span slot="title">{$_('Load demo data?')}</span>
               <span slot="description">
-                {$_('Sample categories, products, customers, suppliers, purchases, sales, payments and expenses will be added to your data.')}
+                {$_(
+                  'Sample categories, products, customers, suppliers, purchases, sales, payments and expenses will be added to your data.'
+                )}
               </span>
             </Confirm>
             <Confirm confirmText={$_('Yes, continue')} cancelText={$_('No')} let:confirm={confirmReset}>
               <button
                 type="button"
                 on:click={() => confirmReset(openResetModal)}
-                class="rounded-md py-1 px-2 text-sm font-bold text-error-600 hover:bg-error-600 hover:text-error-100"
+                class="text-error-600 hover:bg-error-600 hover:text-error-100 rounded-md px-2 py-1 text-sm font-bold"
               >
                 {$_('Reset Data')}
               </button>
@@ -1494,7 +1500,7 @@ async function handleSubmit() {
         <button type="button" on:click={() => push('/')} class="btn-secondary">
           {$_('Cancel')}
         </button>
-        <button type="submit" class="ltr:ml-3 rtl:mr-3 btn-default"> {$_('Save')} </button>
+        <button type="submit" class="btn-default ltr:ml-3 rtl:mr-3"> {$_('Save')} </button>
       </div>
     </div>
   {/if}
@@ -1503,7 +1509,7 @@ async function handleSubmit() {
 {#if reset_modal}
   <Modal on:close={() => (reset_modal = false)} maxWidth="max-w-md" closeable={true} backdrop={false}>
     <form on:submit|preventDefault={resetData} autocomplete="off">
-      <h2 class="-mt-2 text-lg font-bold text-error-600">{$_('Confirm data reset')}</h2>
+      <h2 class="text-error-600 -mt-2 text-lg font-bold">{$_('Confirm data reset')}</h2>
       <p class="mt-2 text-sm">
         {$_('This cannot be undone. A backup file is saved in the Backups folder before the data is deleted.')}
       </p>
@@ -1548,12 +1554,12 @@ async function handleSubmit() {
       </div>
     </div>
     {#if drive_error}
-      <p class="mt-2 text-sm text-error-500">{drive_error}</p>
+      <p class="text-error-500 mt-2 text-sm">{drive_error}</p>
     {/if}
     <button
       type="button"
       on:click={connectDrive}
-      class="mt-4 w-full flex justify-center rounded-md border border-transparent shadow-xs print:shadow-none px-4 py-2 bg-primary-600 font-bold text-white hover:bg-primary-700 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-300 text-sm"
+      class="bg-primary-600 hover:bg-primary-700 focus:ring-primary-300 mt-4 flex w-full justify-center rounded-md border border-transparent px-4 py-2 text-sm font-bold text-white shadow-xs focus:ring-2 focus:ring-offset-0 focus:outline-hidden print:shadow-none"
     >
       {$_('Connect Google Drive')}
     </button>
@@ -1586,7 +1592,7 @@ async function handleSubmit() {
         type="button"
         disabled={checking_code}
         on:click={checkDriveAuthCode}
-        class="mt-4 w-full flex justify-center rounded-md border border-transparent shadow-xs print:shadow-none px-4 py-2 bg-primary-600 font-bold text-white hover:bg-primary-700 focus:outline-hidden focus:ring-2 focus:ring-offset-0 focus:ring-primary-300 text-sm"
+        class="bg-primary-600 hover:bg-primary-700 focus:ring-primary-300 mt-4 flex w-full justify-center rounded-md border border-transparent px-4 py-2 text-sm font-bold text-white shadow-xs focus:ring-2 focus:ring-offset-0 focus:outline-hidden print:shadow-none"
       >
         {$_('Submit')}
         {#if checking_code}
@@ -1594,11 +1600,12 @@ async function handleSubmit() {
         {/if}
       </button>
       <p class="mt-4 text-sm">
-        {$_('The url is opened in your browser, you can click the link below to open again or copy the url and paste in browser address bar.')}<br
-        />
+        {$_(
+          'The url is opened in your browser, you can click the link below to open again or copy the url and paste in browser address bar.'
+        )}<br />
         <button
           type="button"
-          class="mt-4 w-full font-mono break-all whitespace-normal overflow-auto link"
+          class="link mt-4 w-full overflow-auto font-mono break-all whitespace-normal"
           on:click={() => openNative(authorization_url)}
         >
           {authorization_url}

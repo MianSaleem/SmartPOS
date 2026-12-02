@@ -6,13 +6,13 @@
   "bracketSpacing": true,
   "arrowParens": "avoid",
   "trailingComma": "es5",
-  "svelteStrictMode": true,
-  "svelteBracketNewLine": false,
+  "bracketSameLine": false,
   "svelteAllowShorthand": false,
   "singleAttributePerLine": false,
   "htmlWhitespaceSensitivity": "css",
   "svelteIndentScriptAndStyle": false,
   "tailwindFunctions": ["clsx", "cn"],
   "svelteSortOrder": "options-styles-scripts-markup",
-  "plugins": ["prettier-plugin-organize-imports", "prettier-plugin-tailwindcss"]
+  "plugins": ["prettier-plugin-organize-imports", "prettier-plugin-svelte", "prettier-plugin-tailwindcss"],
+  "overrides": [{ "files": "*.svelte", "options": { "parser": "svelte" } }]
 }
