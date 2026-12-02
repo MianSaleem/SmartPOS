@@ -1,8 +1,12 @@
+// Vendored ESC/POS library: keeps its full command set and API surface even
+// though the app only uses part of it.
+#![allow(dead_code)]
+
 extern crate byteorder;
 extern crate encoding;
 extern crate image;
 
-#[cfg(feature = "qrcode_builder")]
+#[cfg(feature = "qrcode")]
 extern crate qrcode;
 
 pub mod consts;
@@ -16,12 +20,9 @@ use chrono::Local;
 use device::File as DeviceFile;
 use device::Network;
 // use printer::Printer;
-use image::ImageFormat;
-use serde::Deserialize;
 use serde_json::Value as JsonValue;
 use std::fs::File;
 use std::io;
-use std::io::prelude::*;
 
 pub async fn print(json: &JsonValue) -> io::Result<()> {
   // if json["data"]["order"] == true {}

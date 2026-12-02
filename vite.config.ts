@@ -7,15 +7,15 @@ import { svelte } from '@sveltejs/vite-plugin-svelte';
 export default defineConfig({
   resolve: {
     alias: {
-      '@main': resolve(__dirname, './'),
-      '@app': resolve(__dirname, './src'),
-      '@views': resolve(__dirname, './src/Views'),
-      '@locale': resolve(__dirname, './src/Locale'),
-      '@models': resolve(__dirname, './src/Models'),
-      '@shared': resolve(__dirname, './src/Shared'),
-      '@stores': resolve(__dirname, './src/Stores'),
-      '@helpers': resolve(__dirname, './src/Helpers'),
-      '@components': resolve(__dirname, './src/Components'),
+      '@main': resolve(import.meta.dirname, './'),
+      '@app': resolve(import.meta.dirname, './src'),
+      '@views': resolve(import.meta.dirname, './src/Views'),
+      '@locale': resolve(import.meta.dirname, './src/Locale'),
+      '@models': resolve(import.meta.dirname, './src/Models'),
+      '@shared': resolve(import.meta.dirname, './src/Shared'),
+      '@stores': resolve(import.meta.dirname, './src/Stores'),
+      '@helpers': resolve(import.meta.dirname, './src/Helpers'),
+      '@components': resolve(import.meta.dirname, './src/Components'),
     },
   },
   // Preprocessing (TypeScript, PostCSS) is configured in svelte.config.js

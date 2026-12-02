@@ -30,10 +30,10 @@ impl Image {
         }
     }
 
-    #[cfg(feature = "qrcode_builder")]
+    #[cfg(feature = "qrcode")]
     pub fn from_qr(code: &str, width: u32) -> Image {
         use image::ImageBuffer;
-        use qrcode::QrCode;
+        use qrcode::{Color, QrCode};
         let code = QrCode::new(code.as_bytes()).unwrap();
         let code_width = code.width() as u32;
         let point_width = width / (code_width + 2);
@@ -46,10 +46,10 @@ impl Image {
                 || y < quite_width
                 || x >= (width - quite_width)
                 || y >= (width - quite_width)
-                || !code[(
+                || code[(
                     ((x - quite_width) / point_width) as usize,
                     ((y - quite_width) / point_width) as usize,
-                )];
+                )] == Color::Light;
             if is_white {
                 image::Rgb([0xFF, 0xFF, 0xFF])
             } else {
@@ -69,7 +69,7 @@ impl Image {
         pixel[3] == 0 || (pixel[0] & pixel[1] & pixel[2]) == 0xFF
     }
 
-    pub fn bitimage_lines(&self, density: u32) -> BitimageLines {
+    pub fn bitimage_lines(&self, density: u32) -> BitimageLines<'_> {
         BitimageLines {
             line: 0,
             density,

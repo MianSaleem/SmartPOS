@@ -1,15 +1,8 @@
 mod escpos;
-pub mod helpers;
 
 use serde_json::Value as JsonValue;
 use snailquote::unescape;
 use tauri::{ Emitter, Window };
-
-// the payload type must implement `Serialize`.
-#[derive(serde::Serialize)]
-struct Payload {
-  message: String,
-}
 
 // For test print
 #[tauri::command]
@@ -36,14 +29,8 @@ pub async fn print_json(message: String, window: Window) {
     // println!("print {:?}", print);
     match print.await {
       Ok(()) => {
-        let null_value = serde_json::json!(null);
-        if json["data"]["order"] == true {
-          window.emit("received-print", 1).unwrap();
-          info!("Done :)");
-        } else {
-          window.emit("received-print", 1).unwrap();
-          info!("Done :)");
-        }
+        window.emit("received-print", 1).unwrap();
+        info!("Done :)");
       }
       Err(err) => {
         error!("Printing failed. {:?}", err.to_string());

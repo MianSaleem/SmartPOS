@@ -109,8 +109,6 @@ pub async fn upload_file_to_drive(
       }
     }
   }
-
-  Ok(())
 }
 
 #[tauri::command]

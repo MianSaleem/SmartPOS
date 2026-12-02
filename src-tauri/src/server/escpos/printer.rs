@@ -531,18 +531,8 @@ impl<W: io::Write> Printer<W> {
       // let chars = chars.graphemes(true);
       let chars = UnicodeSegmentation::graphemes(text, true).collect::<Vec<&str>>();
       let text_len = chars.len();
-      let cell_width = match data[i].width {
-        Some(width) => width,
-        None => (self.width.unwrap() / text_len) - 2,
-      };
-      let cell_align = match data[i].align {
-        align => align,
-        _ => "LF",
-      };
-      let cell_style = match data[i].style {
-        style => style,
-        _ => "NORMAL",
-      };
+      let cell_align = data[i].align;
+      let cell_style = data[i].style;
       let mut i = 0;
       while i < text_len {
         line_text.push_str(chars[i]);
