@@ -876,7 +876,8 @@ function setCssVariables(node, variables) {
       <h4 class="text-lg font-bold mb-2">{$_('Update available')}</h4>
       <p class="text-sm mb-2">
         {$_('You are using older version')} <code class="text-black text-xs font-bold">{updateData.current}</code>, {$_('a new version')}
-        <code class="text-black text-xs font-bold">{updateData.new.version}</code> {$_('is available.')}
+        <code class="text-black text-xs font-bold">{updateData.new.version}</code>
+        {$_('is available.')}
       </p>
       <p class="text-sm mb-2">{$_('Do you want to install update now?')}</p>
     </div>
@@ -901,9 +902,9 @@ function setCssVariables(node, variables) {
 
 {#if $_state.about}
   <Modal on:close={() => _state.update(s => ({ ...s, about: false }))} maxWidth="max-w-xs" closeable={true} backdrop={true}>
-    <div class="-mt-2">
+    <div class="my-3">
       <div class="text-sm mb-4 text-center">
-        <img src="/icon.png" alt="POS" class="w-20 max-h-20 mb-1 mx-auto select-none focus:outline-hidden" />
+        <img src="/icon.png" alt="POS" class="w-20 max-h-20 mb-4 mx-auto select-none focus:outline-hidden" />
         <h3 class="text-lg font-bold">{window.app_title}</h3>
         <button type="button" class="text-sm mb-2 hover:text-primary-700" on:click={() => openNative(APP_WEBSITE)}>
           {APP_WEBSITE.replace('https://', '')}
@@ -913,8 +914,8 @@ function setCssVariables(node, variables) {
           >{$_('Version')}: <span class="font-bold">{version}</span></span
         ></pre>
       <!-- GPL-3.0 §5(d): interactive UIs should show copyright, no-warranty and licence notices -->
-      <div class="mt-5 text-xs text-center text-dark-500 dark:text-dark-400 space-y-0.5">
-        <p>&copy; SmartPOS contributors</p>
+      <div class="mt-6 text-xs text-center text-dark-500 dark:text-dark-400 space-y-0.5">
+        <p>&copy; 2026 SmartPOS.co & contributors</p>
         <p>
           {$_('Licensed under')}
           <button type="button" class="underline hover:text-primary-700" on:click={() => openNative(APP_LICENSE_URL)}>GPL-3.0</button>

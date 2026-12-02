@@ -2,7 +2,7 @@
 name = "smartpos"
 version = "1.0.0"
 description = "SmartPOS Desktop App"
-authors = ["SmartPOS contributors"]
+authors = ["Mian Saleem", "SmartPOS contributors"]
 license = "GPL-3.0-only"
 repository = "https://github.com/MianSaleem/SmartPOS"
 default-run = "smartpos"

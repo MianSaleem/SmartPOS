@@ -155,7 +155,7 @@ fn build_menu<R: Runtime>(app: &App<R>) -> tauri::Result<Menu<R>> {
         let about_meta = AboutMetadataBuilder::new()
             .name(Some("SmartPOS"))
             .version(Some(app.package_info().version.to_string()))
-            .copyright(Some("SmartPOS contributors"))
+            .copyright(Some("Copyright © 2026 SmartPOS.co and SmartPOS contributors"))
             .license(Some("GPL-3.0"))
             .website(Some(APP_WEBSITE))
             .website_label(Some("smartpos.co"))
