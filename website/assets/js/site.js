@@ -32,14 +32,19 @@
     });
   });
 
-  /* ---------- header border on scroll ---------- */
+  /* ---------- header border on scroll ----------
+     An 8px marker at the top of the page: once it leaves the viewport, the page has scrolled. The observer
+     reports this during the browser's own rendering, so we never read scrollY (which forces a layout on
+     load) and run nothing on every scroll event. */
   var header = document.querySelector('.site-header');
-  if (header) {
-    var onScroll = function () {
-      header.classList.toggle('scrolled', window.scrollY > 8);
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
+  if (header && 'IntersectionObserver' in window) {
+    var marker = document.createElement('div');
+    marker.setAttribute('aria-hidden', 'true');
+    marker.style.cssText = 'position:absolute;top:0;left:0;width:1px;height:8px;pointer-events:none';
+    document.body.prepend(marker);
+    new IntersectionObserver(function (entries) {
+      header.classList.toggle('scrolled', !entries[entries.length - 1].isIntersecting);
+    }).observe(marker);
   }
 
   /* ---------- year ---------- */
