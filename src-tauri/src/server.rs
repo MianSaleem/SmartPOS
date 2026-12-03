@@ -2,7 +2,7 @@ mod escpos;
 
 use serde_json::Value as JsonValue;
 use snailquote::unescape;
-use tauri::{ Emitter, Window };
+use tauri::{Emitter, Window};
 
 // For test print
 #[tauri::command]
@@ -27,7 +27,10 @@ pub async fn print_json(message: String, window: Window) {
     // sender.send_message(&message).unwrap();
     // Toast payload for the UI; drawer kicks aren't prints, so they stay silent unless they fail.
     let notify = json["type"] != "open-cashdrawer";
-    let printer_name = json["printer"]["name"].as_str().unwrap_or_default().to_string();
+    let printer_name = json["printer"]["name"]
+      .as_str()
+      .unwrap_or_default()
+      .to_string();
     if notify {
       let _ = window.emit("print-sent", serde_json::json!({ "printer": printer_name }));
     }
@@ -36,7 +39,10 @@ pub async fn print_json(message: String, window: Window) {
     match print.await {
       Ok(saved_to) => {
         if notify {
-          let _ = window.emit("received-print", serde_json::json!({ "printer": printer_name, "file": saved_to }));
+          let _ = window.emit(
+            "received-print",
+            serde_json::json!({ "printer": printer_name, "file": saved_to }),
+          );
         }
         info!("Done :)");
       }

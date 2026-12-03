@@ -1,6 +1,6 @@
+use google_drive::{types::File, AccessToken, Client};
+use std::io::{prelude::*, BufReader, ErrorKind};
 use std::net::TcpListener;
-use std::io::{ prelude::*, BufReader, ErrorKind };
-use google_drive::{ Client, types::File, AccessToken };
 use tauri::Emitter;
 
 // Google OAuth credentials are supplied by the user (Settings > Google Drive Backups).
@@ -13,7 +13,7 @@ fn drive_client(client_id: &str, client_secret: &str, token: &str, refresh_token
     String::from(client_secret),
     String::from(REDIRECT_URI),
     String::from(token),
-    String::from(refresh_token)
+    String::from(refresh_token),
   )
 }
 
@@ -24,9 +24,16 @@ pub async fn get_token_url(client_id: String, client_secret: String) -> String {
 }
 
 #[tauri::command]
-pub async fn validate_token(code: String, client_id: String, client_secret: String) -> Result<AccessToken, String> {
+pub async fn validate_token(
+  code: String,
+  client_id: String,
+  client_secret: String,
+) -> Result<AccessToken, String> {
   let mut drive = drive_client(&client_id, &client_secret, "", "");
-  drive.get_access_token(code.as_str(), REDIRECT_URI).await.map_err(|e| e.to_string())
+  drive
+    .get_access_token(code.as_str(), REDIRECT_URI)
+    .await
+    .map_err(|e| e.to_string())
 }
 
 type MyResult<T> = Result<T, String>;
@@ -37,15 +44,23 @@ pub async fn upload_file_to_drive(
   client_id: &str,
   client_secret: &str,
   file_path: &str,
-  contents: &str
+  contents: &str,
 ) -> MyResult<()> {
   let token: AccessToken = serde_json::from_str(&access_token).map_err(|e| e.to_string())?;
-  let drive = drive_client(client_id, client_secret, &token.access_token, &token.refresh_token);
+  let drive = drive_client(
+    client_id,
+    client_secret,
+    &token.access_token,
+    &token.refresh_token,
+  );
 
   let query = "name = 'SmartPOS-Backups' and mimeType = 'application/vnd.google-apps.folder'";
   // println!("query: {:?}", query);
 
-  let folders = drive.files().list_all("", "", true, "", false, "", &query, "", true, false, "").await;
+  let folders = drive
+    .files()
+    .list_all("", "", true, "", false, "", &query, "", true, false, "")
+    .await;
   // println!("{:?}", folders);
   match folders {
     Err(e) => {
@@ -67,7 +82,10 @@ pub async fn upload_file_to_drive(
     drive_folder.description = String::from("SmartPOS Database Backup");
     drive_folder.name = "SmartPOS-Backups".to_string();
     drive_folder.mime_type = "application/vnd.google-apps.folder".to_string();
-    let folder = drive.files().create(false, "", true, "", true, true, false, &drive_folder).await;
+    let folder = drive
+      .files()
+      .create(false, "", true, "", true, true, false, &drive_folder)
+      .await;
     let created = folder.unwrap();
     let drive_file = google_drive::traits::FileOps::create_or_update(
       files,
@@ -75,8 +93,9 @@ pub async fn upload_file_to_drive(
       created.body.id.as_str(),
       &filename.to_str().unwrap(),
       "",
-      contents.as_bytes()
-    ).await;
+      contents.as_bytes(),
+    )
+    .await;
     match drive_file {
       Err(e) => {
         error!("File Error: {:?}", e);
@@ -96,8 +115,9 @@ pub async fn upload_file_to_drive(
       p,
       &filename.to_str().unwrap(),
       "",
-      contents.as_bytes()
-    ).await;
+      contents.as_bytes(),
+    )
+    .await;
     match drive_file {
       Err(e) => {
         error!("Files name: {:?}", e);
@@ -135,8 +155,7 @@ pub async fn expose_server(window: tauri::Window) {
             // }
 
             let status_line = "HTTP/1.1 200 OK\r\n\r\n";
-            let contents =
-              "<!DOCTYPE html>\n
+            let contents = "<!DOCTYPE html>\n
 <html lang=\"en\">\n
     <head>\n
     <meta charset=\"utf-8\" />\n

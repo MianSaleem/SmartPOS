@@ -745,11 +745,29 @@ mod tests {
     {
       let mut p = Printer::new(&mut out, None, None, None);
       p.set_text_only(10);
-      p.chain_align("CT").unwrap().chain_style("B").unwrap().chain_size(2, 2).unwrap().chain_text("Shop").unwrap();
-      p.chain_align("LT").unwrap().chain_text("a  1\nb  2").unwrap();
+      p.chain_align("CT")
+        .unwrap()
+        .chain_style("B")
+        .unwrap()
+        .chain_size(2, 2)
+        .unwrap()
+        .chain_text("Shop")
+        .unwrap();
+      p.chain_align("LT")
+        .unwrap()
+        .chain_text("a  1\nb  2")
+        .unwrap();
       p.chain_align("RT").unwrap().chain_text("9.99").unwrap();
-      p.chain_feed(1).unwrap().chain_cut(false).unwrap().flush().unwrap();
+      p.chain_feed(1)
+        .unwrap()
+        .chain_cut(false)
+        .unwrap()
+        .flush()
+        .unwrap();
     }
-    assert_eq!(String::from_utf8(out).unwrap(), "   Shop\na  1\nb  2\n      9.99\n\n");
+    assert_eq!(
+      String::from_utf8(out).unwrap(),
+      "   Shop\na  1\nb  2\n      9.99\n\n"
+    );
   }
 }

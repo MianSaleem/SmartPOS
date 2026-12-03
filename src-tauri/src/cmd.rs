@@ -1,8 +1,8 @@
+use dotenv_parser::parse_dotenv;
 use std::fs::File;
 use std::io::prelude::*;
 use std::path::PathBuf;
-use dotenv_parser::parse_dotenv;
-use tauri::{ webview::Color, Emitter, Manager, Runtime, Theme, WebviewUrl, WebviewWindowBuilder };
+use tauri::{webview::Color, Emitter, Manager, Runtime, Theme, WebviewUrl, WebviewWindowBuilder};
 
 /// `<app data dir>/co.smartpos.app/app.config`, creating the parent directory if needed.
 pub fn app_config_path<R: Runtime>(app: &tauri::AppHandle<R>) -> PathBuf {
@@ -28,7 +28,8 @@ pub async fn get_config(app: tauri::AppHandle) -> String {
   if lic {
     let mut contents = String::new();
     let mut f = File::open(path).expect("file not found");
-    f.read_to_string(&mut contents).expect("something went wrong reading the file");
+    f.read_to_string(&mut contents)
+      .expect("something went wrong reading the file");
     // println!("Config: {:?}", &contents);
     return contents;
   }
@@ -61,7 +62,8 @@ pub async fn close_app(window: tauri::Window) {
   window.app_handle().exit(0);
 }
 
-const DEFAULT_ENV: &str = "APP_DATABASE_MODE=\"local\"\nAPP_DATABASE_SYNC=\"0\"\nAPP_DATABASE_URL=\"\"\n";
+const DEFAULT_ENV: &str =
+  "APP_DATABASE_MODE=\"local\"\nAPP_DATABASE_SYNC=\"0\"\nAPP_DATABASE_URL=\"\"\n";
 
 /// Reads the database settings from `<config dir>/smartpos.env` (plain dotenv file).
 /// Set APP_DATABASE_SYNC="1" and APP_DATABASE_URL to a CouchDB URL to enable remote sync.
@@ -73,7 +75,9 @@ pub async fn get_env_vars() -> String {
 
   let contents = std::fs::read_to_string(&config_path).unwrap_or_default();
   match parse_dotenv(&contents) {
-    Ok(env) if env.contains_key("APP_DATABASE_MODE") => serde_json::to_string(&env).unwrap_or_default(),
+    Ok(env) if env.contains_key("APP_DATABASE_MODE") => {
+      serde_json::to_string(&env).unwrap_or_default()
+    }
     _ => {
       if let Err(e) = std::fs::write(&config_path, DEFAULT_ENV) {
         println!("Unable to write {:?}: {:?}", config_path, e);
@@ -92,13 +96,19 @@ const RECOVERY_FILE: &str = "smartpos-recovery.txt";
 fn recovery_paths() -> Result<[PathBuf; 2], String> {
   let dir = dirs::config_dir().ok_or("No config directory")?;
   // Windows hides known extensions, so Notepad users often end up with "….txt.txt".
-  Ok([dir.join(RECOVERY_FILE), dir.join(format!("{RECOVERY_FILE}.txt"))])
+  Ok([
+    dir.join(RECOVERY_FILE),
+    dir.join(format!("{RECOVERY_FILE}.txt")),
+  ])
 }
 
 /// Keeps only ASCII letters and digits, so dashes, spaces, newlines, a BOM or UTF-16 zero bytes
 /// added by an editor don't matter.
 fn normalize_recovery_code(s: &str) -> String {
-  s.chars().filter(|c| c.is_ascii_alphanumeric()).map(|c| c.to_ascii_uppercase()).collect()
+  s.chars()
+    .filter(|c| c.is_ascii_alphanumeric())
+    .map(|c| c.to_ascii_uppercase())
+    .collect()
 }
 
 #[tauri::command]
@@ -115,12 +125,16 @@ pub fn check_recovery_code(code: String) -> Result<bool, String> {
     return Ok(false);
   }
   for path in recovery_paths()? {
-    let Ok(meta) = std::fs::metadata(&path) else { continue };
+    let Ok(meta) = std::fs::metadata(&path) else {
+      continue;
+    };
     // The file should hold only the code.
     if !meta.is_file() || meta.len() > 1024 {
       continue;
     }
-    let Ok(bytes) = std::fs::read(&path) else { continue };
+    let Ok(bytes) = std::fs::read(&path) else {
+      continue;
+    };
     if normalize_recovery_code(&String::from_utf8_lossy(&bytes)) == expected {
       let _ = std::fs::remove_file(&path);
       return Ok(true);
@@ -150,17 +164,20 @@ pub async fn open_bill(title: String, dark: Option<bool>, window: tauri::Window)
     } else {
       (Color(245, 245, 245, 255), Theme::Light)
     };
-    let builder = WebviewWindowBuilder
-      ::new(&window, "customer_view", WebviewUrl::App("/#/?view=customer_view".into()))
-      // .decorations(false)
-      .title(title.to_string())
-      .background_color(background)
-      .theme(Some(theme))
-      .inner_size(400.0, 650.0)
-      .min_inner_size(400.0, 650.0)
-      .skip_taskbar(true)
-      .always_on_top(true)
-      .center();
+    let builder = WebviewWindowBuilder::new(
+      &window,
+      "customer_view",
+      WebviewUrl::App("/#/?view=customer_view".into()),
+    )
+    // .decorations(false)
+    .title(title.to_string())
+    .background_color(background)
+    .theme(Some(theme))
+    .inner_size(400.0, 650.0)
+    .min_inner_size(400.0, 650.0)
+    .skip_taskbar(true)
+    .always_on_top(true)
+    .center();
     #[cfg(windows)]
     let builder = builder.scroll_bar_style(SCROLL_BAR_STYLE);
     builder.build().unwrap();
@@ -171,7 +188,8 @@ pub async fn open_bill(title: String, dark: Option<bool>, window: tauri::Window)
 /// auto-hide (WebView2 Runtime 125+; older runtimes keep the classic ones). WebView2 requires all
 /// windows sharing a data directory to use the same value, so main.rs and open_bill both use this.
 #[cfg(windows)]
-pub const SCROLL_BAR_STYLE: tauri::webview::ScrollBarStyle = tauri::webview::ScrollBarStyle::FluentOverlay;
+pub const SCROLL_BAR_STYLE: tauri::webview::ScrollBarStyle =
+  tauri::webview::ScrollBarStyle::FluentOverlay;
 
 #[tauri::command]
 pub async fn close_splashscreen(window: tauri::Window) {
@@ -218,7 +236,10 @@ mod tests {
     assert_eq!(norm("ABCD-EFGH"), "ABCDEFGH");
     assert_eq!(norm("\u{feff}abcd-efgh\r\n"), "ABCDEFGH");
     // UTF-16LE with BOM, as some Windows editors save it
-    let utf16: Vec<u8> = [0xFF, 0xFE].into_iter().chain("ABCD-EFGH".encode_utf16().flat_map(|u| u.to_le_bytes())).collect();
+    let utf16: Vec<u8> = [0xFF, 0xFE]
+      .into_iter()
+      .chain("ABCD-EFGH".encode_utf16().flat_map(|u| u.to_le_bytes()))
+      .collect();
     assert_eq!(norm(&String::from_utf8_lossy(&utf16)), "ABCDEFGH");
     assert_ne!(norm("ABCD-EFGX"), "ABCDEFGH");
   }
