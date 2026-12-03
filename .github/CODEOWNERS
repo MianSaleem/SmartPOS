@@ -1,0 +1,9 @@
+# Every pull request requests a review from the maintainer.
+* @MianSaleem
+
+# Changes to CI, release signing, the updater and the CLA need extra care.
+/.github/ @MianSaleem
+/CLA.md @MianSaleem
+/src-tauri/tauri.conf.json @MianSaleem
+/src-tauri/tauri.release.conf.json @MianSaleem
+/src-tauri/capabilities/ @MianSaleem

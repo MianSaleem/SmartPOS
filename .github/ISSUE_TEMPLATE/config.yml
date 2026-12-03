@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions and help
+    url: https://github.com/MianSaleem/SmartPOS/discussions
+    about: Ask questions about setting up or using SmartPOS.
+  - name: Report a security vulnerability
+    url: https://github.com/MianSaleem/SmartPOS/security/advisories/new
+    about: Please report security problems privately, not as an issue.

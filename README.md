@@ -60,6 +60,10 @@ One-time setup for signed updates:
 
 Updater artifacts are only generated for release builds (`src-tauri/tauri.release.conf.json`), so local builds need no keys. Code-signing for macOS and Windows is optional; see the comments in the workflow and the [Tauri distribution guides](https://v2.tauri.app/distribute/).
 
+## Contributing
+
+Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request; first-time contributors are asked to sign the [Contributor License Agreement](CLA.md). Please report security problems privately as described in [SECURITY.md](SECURITY.md).
+
 ## License
 
 SmartPOS is licensed under the [GNU General Public License v3.0](LICENSE).
