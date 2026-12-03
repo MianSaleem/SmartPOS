@@ -598,8 +598,10 @@ function setCssVariables(node, variables) {
       class="fixed top-0 z-50 h-8 w-full bg-white transition-transform duration-300 ease-in-out select-none print:hidden {$_win.is_mac &&
       $_win.is_fullscreen
         ? 'pointer-events-none -translate-y-full'
-        : 'translate-y-0'}"
+        : ''}"
     >
+      <!-- No translate class while visible: any translate makes this bar the containing block
+           for position: fixed children, which would trap AppMenu's dialogs inside its 32px. -->
       <div
         class="border-dark-200 dark:border-dark-700 flex items-center justify-between border-b {$_win.is_focused
           ? 'bg-dark-100 dark:bg-dark-800'
