@@ -1,0 +1,64 @@
+# SmartPOS
+
+> SmartPOS is a free, open-source (GPL-3.0) desktop point of sale for shops, cafés and small businesses. It runs on
+> macOS 11+, Windows 10+ and Linux, works fully offline, and has no subscription, license key, account or paid tier.
+> The interface is available in English, Arabic (RTL) and Spanish.
+
+- Website: https://smartpos.co/
+- Download (latest release, all platforms): https://github.com/MianSaleem/SmartPOS/releases/latest
+- Source code and issue tracker: https://github.com/MianSaleem/SmartPOS
+- Built with Tauri, Svelte and PouchDB. Data is stored in a local database on the computer running the app; there is
+  no SmartPOS cloud. Several tills can sync through a CouchDB server you host yourself.
+
+Features: sales at the till (barcode scanning, several open orders, quick-cash buttons), products and stock (units,
+variants, photos, categories, low-stock alerts, stock movement history), purchases and suppliers, customers with credit
+sales and statements, cash registers (open with a float, close with a count), sale and purchase returns, damaged and
+expired stock, reports (sales, purchases, expenses, payments, customers, suppliers, tax), gift cards, expenses, staff
+accounts (admin, manager and staff roles, QR staff cards), CSV import, barcodes (Code 128, Code 39, EAN-8, EAN-13,
+UPC), ESC/POS network and shared receipt printers, ZATCA QR codes on receipts, backups to a file or to your own Google
+Drive, and signed automatic updates.
+
+## Docs: Get started
+
+- [Introduction](https://smartpos.co/docs/index.md): How to install, set up and use SmartPOS, the free, open-source point of sale for macOS, Windows and Linux.
+- [Install SmartPOS](https://smartpos.co/docs/installation.md): Download and install SmartPOS on macOS, Windows or Linux, get past the first-launch warnings, and keep the app up to date.
+- [First steps](https://smartpos.co/docs/first-steps.md): Set up SmartPOS for your business: create the admin account, enter your details, add products and make your first sale.
+
+## Docs: Selling
+
+- [Point of sale](https://smartpos.co/docs/pos.md): Use the SmartPOS point of sale screen: open orders, add items, choose customers, take payment, print receipts and show a customer display.
+- [Cash registers](https://smartpos.co/docs/registers.md): Open and close cash registers in SmartPOS, count the drawer at the end of a shift and print the register summary.
+- [Sales](https://smartpos.co/docs/sales.md): Find, view, create and edit sales in SmartPOS, including pending sales, due dates, discounts and taxes.
+- [Gift cards](https://smartpos.co/docs/gift-cards.md): Issue gift cards in SmartPOS, limit them to a customer, set expiry dates and accept them as payment.
+
+## Docs: Inventory
+
+- [Products](https://smartpos.co/docs/products.md): Add and manage products in SmartPOS: standard, combo and service items, barcodes, prices, taxes, stock alerts and the product trail.
+- [Categories & units](https://smartpos.co/docs/categories-units.md): Organise SmartPOS products with categories and subcategories, and sell in different units with subunit conversions.
+- [Purchases](https://smartpos.co/docs/purchases.md): Record purchases from suppliers in SmartPOS to add stock, track what you owe and keep costs up to date.
+- [Returns & stock adjustments](https://smartpos.co/docs/house-keeping.md): Record customer returns, returns to suppliers, damaged, expired and found stock in SmartPOS House Keepings.
+
+## Docs: People & money
+
+- [Customers & suppliers](https://smartpos.co/docs/customers-suppliers.md): Manage customers and suppliers in SmartPOS, set due limits, see balances and print account statements.
+- [Payments & expenses](https://smartpos.co/docs/payments-expenses.md): Record customer and supplier payments and business expenses in SmartPOS, with attachments, taxes and receipts.
+- [Users & roles](https://smartpos.co/docs/users.md): Add SmartPOS users, choose between admin, manager and staff roles, sign in with staff cards and reset forgotten passwords.
+
+## Docs: Insights
+
+- [Alerts & reports](https://smartpos.co/docs/reports.md): Use SmartPOS alerts for low stock, dues and pending orders, and run tax, sales, purchase, expense, payment and statement reports.
+
+## Docs: Setup
+
+- [Settings](https://smartpos.co/docs/settings.md): Every SmartPOS setting explained: business details, app behaviour, payment methods, scale barcodes, currency, receipts, demo data and reset.
+- [Taxes](https://smartpos.co/docs/taxes.md): Set up sales tax and VAT rates in SmartPOS, including fixed and percentage taxes, state-level taxes and compound taxes.
+- [Printers & receipts](https://smartpos.co/docs/printers.md): Connect ESC/POS thermal receipt and kitchen printers to SmartPOS over the network or as a Windows shared printer, or print through the system dialog.
+- [Import from CSV](https://smartpos.co/docs/import.md): Import categories, customers, suppliers and products into SmartPOS from CSV files, including product photos.
+- [Backups & sync](https://smartpos.co/docs/backups.md): How SmartPOS backs up your data automatically, how to back up and restore by hand, use Google Drive, and sync several tills with CouchDB.
+- [Keyboard shortcuts](https://smartpos.co/docs/shortcuts.md): Keyboard shortcuts for SmartPOS: open the POS, jump to lists, create records, open reports and control the app window.
+
+## Optional
+
+- [Full documentation in one file](https://smartpos.co/llms-full.txt): every docs page above, concatenated
+- [Privacy policy](https://smartpos.co/privacy.html): what the website and the app collect
+- [Releases and changelog](https://github.com/MianSaleem/SmartPOS/releases): installers for every version

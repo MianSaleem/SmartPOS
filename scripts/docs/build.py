@@ -6,8 +6,12 @@ Shortcuts inside a body:
   [[shot NAME | alt text | caption]]   screenshot from website/assets/img/screens/{light,dark}-NAME.webp
   <fields> Label :: text </fields>     a field list; add "(optional)" after a label to mark it optional
 The sidebar and page order come from NAV below. Run: python3 scripts/docs/build.py
+
+Alongside the HTML it writes a Markdown copy of every page (website/docs/<slug>.md) plus website/llms.txt and
+website/llms-full.txt, so AI agents can read the docs without parsing the page chrome.
 """
 import html, os, re, sys
+from html.parser import HTMLParser
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SITE = os.path.normpath(os.path.join(HERE, '..', '..', 'website'))
@@ -135,6 +139,7 @@ def page(slug, title, group, meta, body, prev, nxt):
     <title>{html.escape(page_title)}</title>
     <meta name="description" content="{desc}" />
     <link rel="canonical" href="{canon}" />
+    <link rel="alternate" type="text/markdown" href="{md_url(slug)}" title="This page in Markdown" />
     <meta property="og:type" content="article" />
     <meta property="og:site_name" content="SmartPOS" />
     <meta property="og:title" content="{html.escape(page_title, quote=True)}" />
@@ -263,17 +268,241 @@ def page(slug, title, group, meta, body, prev, nxt):
 '''
 
 
+# ---------------------------------------------------------------------------
+# Markdown copies for AI agents and LLM tools: /docs/<slug>.md, /llms.txt and
+# /llms-full.txt (see https://llmstxt.org). They're generated from the same
+# fragments as the HTML pages, so they never drift apart.
+
+SITE_URL = 'https://smartpos.co'
+
+LLMS_INTRO = f'''# SmartPOS
+
+> SmartPOS is a free, open-source (GPL-3.0) desktop point of sale for shops, cafés and small businesses. It runs on
+> macOS 11+, Windows 10+ and Linux, works fully offline, and has no subscription, license key, account or paid tier.
+> The interface is available in English, Arabic (RTL) and Spanish.
+
+- Website: {SITE_URL}/
+- Download (latest release, all platforms): {REPO}/releases/latest
+- Source code and issue tracker: {REPO}
+- Built with Tauri, Svelte and PouchDB. Data is stored in a local database on the computer running the app; there is
+  no SmartPOS cloud. Several tills can sync through a CouchDB server you host yourself.
+
+Features: sales at the till (barcode scanning, several open orders, quick-cash buttons), products and stock (units,
+variants, photos, categories, low-stock alerts, stock movement history), purchases and suppliers, customers with credit
+sales and statements, cash registers (open with a float, close with a count), sale and purchase returns, damaged and
+expired stock, reports (sales, purchases, expenses, payments, customers, suppliers, tax), gift cards, expenses, staff
+accounts (admin, manager and staff roles, QR staff cards), CSV import, barcodes (Code 128, Code 39, EAN-8, EAN-13,
+UPC), ESC/POS network and shared receipt printers, ZATCA QR codes on receipts, backups to a file or to your own Google
+Drive, and signed automatic updates.
+'''
+
+
+class _Node:
+    def __init__(self, tag, attrs):
+        self.tag, self.attrs, self.kids = tag, dict(attrs), []
+
+
+class _Tree(HTMLParser):
+    VOID = {'br', 'img', 'hr', 'input', 'meta', 'link'}
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.root = _Node('root', [])
+        self.stack = [self.root]
+
+    def handle_starttag(self, tag, attrs):
+        node = _Node(tag, attrs)
+        self.stack[-1].kids.append(node)
+        if tag not in self.VOID:
+            self.stack.append(node)
+
+    def handle_endtag(self, tag):
+        for i in range(len(self.stack) - 1, 0, -1):
+            if self.stack[i].tag == tag:
+                del self.stack[i:]
+                break
+
+    def handle_data(self, data):
+        self.stack[-1].kids.append(data)
+
+
+MD_BLOCK = {'p', 'h1', 'h2', 'h3', 'h4', 'ul', 'ol', 'pre', 'table', 'div', 'figure', 'dl', 'blockquote'}
+
+
+def _abs(href):
+    return SITE_URL + href if href.startswith('/') else href
+
+
+def _wrap(text, mark):
+    inner = text.strip()
+    if not inner:
+        return text
+    lead = ' ' if text[:1].isspace() else ''
+    trail = ' ' if text[-1:].isspace() else ''
+    return f'{lead}{mark}{inner}{mark}{trail}'
+
+
+def _inline(node):
+    if isinstance(node, str):
+        return re.sub(r'\s+', ' ', node)
+    text = ''.join(_inline(k) for k in node.kids)
+    tag = node.tag
+    if tag in ('b', 'strong'):
+        return _wrap(text, '**')
+    if tag in ('i', 'em'):
+        return _wrap(text, '*')
+    if tag in ('code', 'kbd'):
+        return _wrap(text, '`')
+    if tag == 'a':
+        return f'[{text.strip()}]({_abs(node.attrs.get("href", ""))})'
+    if tag == 'img':
+        return f'![{node.attrs.get("alt", "")}]({_abs(node.attrs.get("src", ""))})'
+    return text
+
+
+def _raw(node):
+    return node if isinstance(node, str) else ''.join(_raw(k) for k in node.kids)
+
+
+def _clean(text):
+    return re.sub(r'\s+', ' ', text).strip()
+
+
+def _md_list(node):
+    out, n = [], 0
+    for li in node.kids:
+        if isinstance(li, str) or li.tag != 'li':
+            continue
+        n += 1
+        marker = f'{n}. ' if node.tag == 'ol' else '- '
+        body = '\n\n'.join(_blocks(li)).replace('\n', '\n' + ' ' * len(marker))
+        out.append(marker + body)
+    return '\n'.join(out)
+
+
+def _md_table(node):
+    rows = []
+
+    def walk(n):
+        for k in n.kids:
+            if isinstance(k, str):
+                continue
+            if k.tag == 'tr':
+                rows.append([_clean(_inline(c)).replace('|', '\\|') for c in k.kids if not isinstance(c, str) and c.tag in ('th', 'td')])
+            else:
+                walk(k)
+
+    walk(node)
+    if not rows:
+        return ''
+    width = max(len(r) for r in rows)
+    rows = [r + [''] * (width - len(r)) for r in rows]
+    lines = ['| ' + ' | '.join(rows[0]) + ' |', '|' + ' --- |' * width]
+    lines += ['| ' + ' | '.join(r) + ' |' for r in rows[1:]]
+    return '\n'.join(lines)
+
+
+def _blocks(node):
+    """Renders a node's children as a list of Markdown blocks. Runs of inline content become paragraphs."""
+    out, inline = [], []
+
+    def flush():
+        text = _clean(''.join(inline))
+        if text:
+            out.append(text)
+        inline.clear()
+
+    for k in node.kids:
+        if isinstance(k, str) or k.tag not in MD_BLOCK:
+            inline.append(_inline(k))
+            continue
+        flush()
+        tag, cls = k.tag, k.attrs.get('class', '')
+        if tag in ('h1', 'h2', 'h3', 'h4'):
+            out.append('#' * int(tag[1]) + ' ' + _clean(_inline(k)))
+        elif tag in ('ul', 'ol'):
+            out.append(_md_list(k))
+        elif tag == 'pre':
+            out.append('```\n' + _raw(k).strip('\n') + '\n```')
+        elif tag == 'table':
+            out.append(_md_table(k))
+        elif tag == 'div' and 'callout' in cls:
+            out.append('\n'.join(('> ' + line).rstrip() for line in '\n\n'.join(_blocks(k)).splitlines()))
+        else:
+            out.extend(_blocks(k))
+    flush()
+    return [b for b in out if b]
+
+
+def md_url(slug):
+    return '/docs/' + (slug or 'index') + '.md'
+
+
+def markdown(slug, title, meta, body):
+    # Same shortcuts as the HTML build, rewritten to plain HTML the converter understands.
+    def md_shot(m):
+        parts = [p.strip() for p in m.group(1).split('|')]
+        cap = f'<p><i>{parts[2]}</i></p>' if len(parts) > 2 and parts[2] else ''
+        return f'<p><img src="/assets/img/screens/light-{parts[0]}.webp" alt="{html.escape(parts[1])}"></p>{cap}'
+
+    def md_fields(m):
+        items = []
+        for line in m.group(1).strip().splitlines():
+            label, desc = [s.strip() for s in line.split('::', 1)]
+            opt = ''
+            if label.endswith('(optional)'):
+                label, opt = label[: -len('(optional)')].strip(), ' (optional)'
+            items.append(f'<li><b>{label}</b>{opt}: {desc}</li>')
+        return '<ul>' + ''.join(items) + '</ul>'
+
+    body = re.sub(r'\[\[shot (.*?)\]\]', md_shot, body)
+    body = re.sub(r'<fields>(.*?)</fields>', md_fields, body, flags=re.S)
+    # Docs index cards: <a><b>Title</b><span>Summary</span></a> becomes a list item.
+    body = re.sub(r'<a href="([^"]+)"><b>(.*?)</b><span>(.*?)</span></a>', r'<li><a href="\1">\2</a>: \3</li>', body)
+    body = re.sub(r'<div class="doc-cards">(.*?)</div>', r'<ul>\1</ul>', body, flags=re.S)
+    tree = _Tree()
+    tree.feed(body)
+    tree.close()
+    h1 = meta.get('h1', title)
+    head = f'# {h1}\n\n> {meta["desc"]}\n\nWeb page: {SITE_URL}{url(slug)}\n\n'
+    return head + '\n\n'.join(_blocks(tree.root)) + '\n'
+
+
+def llms_index():
+    out = [LLMS_INTRO]
+    for group, items in NAV:
+        out.append(f'## Docs: {group}\n')
+        for slug, title in items:
+            out.append(f'- [{title}]({SITE_URL}{md_url(slug)}): {parse(slug)[0]["desc"]}')
+        out.append('')
+    out.append('## Optional\n')
+    out.append(f'- [Full documentation in one file]({SITE_URL}/llms-full.txt): every docs page above, concatenated')
+    out.append(f'- [Privacy policy]({SITE_URL}/privacy.html): what the website and the app collect')
+    out.append(f'- [Releases and changelog]({REPO}/releases): installers for every version')
+    return '\n'.join(out) + '\n'
+
+
+def write(path, text):
+    with open(path, 'w', encoding='utf-8') as f:
+        f.write(text)
+
+
 def main():
     out_root = os.path.join(SITE, 'docs')
+    full = [LLMS_INTRO]
     for i, (slug, title, group) in enumerate(ORDER):
         meta, body = parse(slug)
         prev = ORDER[i - 1][:2] if i > 0 else None
         nxt = ORDER[i + 1][:2] if i + 1 < len(ORDER) else None
         out_dir = os.path.join(out_root, slug) if slug else out_root
         os.makedirs(out_dir, exist_ok=True)
-        with open(os.path.join(out_dir, 'index.html'), 'w', encoding='utf-8') as f:
-            f.write(page(slug, title, group, meta, body, prev, nxt))
-    print('built', len(ORDER), 'pages')
+        write(os.path.join(out_dir, 'index.html'), page(slug, title, group, meta, body, prev, nxt))
+        md = markdown(slug, title, meta, body)
+        write(os.path.join(SITE, md_url(slug).lstrip('/')), md)
+        full.append(md)
+    write(os.path.join(SITE, 'llms.txt'), llms_index())
+    write(os.path.join(SITE, 'llms-full.txt'), '\n---\n\n'.join(full))
+    print('built', len(ORDER), 'pages, their Markdown copies, llms.txt and llms-full.txt')
 
 
 if __name__ == '__main__':

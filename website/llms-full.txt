@@ -1,0 +1,1104 @@
+# SmartPOS
+
+> SmartPOS is a free, open-source (GPL-3.0) desktop point of sale for shops, cafés and small businesses. It runs on
+> macOS 11+, Windows 10+ and Linux, works fully offline, and has no subscription, license key, account or paid tier.
+> The interface is available in English, Arabic (RTL) and Spanish.
+
+- Website: https://smartpos.co/
+- Download (latest release, all platforms): https://github.com/MianSaleem/SmartPOS/releases/latest
+- Source code and issue tracker: https://github.com/MianSaleem/SmartPOS
+- Built with Tauri, Svelte and PouchDB. Data is stored in a local database on the computer running the app; there is
+  no SmartPOS cloud. Several tills can sync through a CouchDB server you host yourself.
+
+Features: sales at the till (barcode scanning, several open orders, quick-cash buttons), products and stock (units,
+variants, photos, categories, low-stock alerts, stock movement history), purchases and suppliers, customers with credit
+sales and statements, cash registers (open with a float, close with a count), sale and purchase returns, damaged and
+expired stock, reports (sales, purchases, expenses, payments, customers, suppliers, tax), gift cards, expenses, staff
+accounts (admin, manager and staff roles, QR staff cards), CSV import, barcodes (Code 128, Code 39, EAN-8, EAN-13,
+UPC), ESC/POS network and shared receipt printers, ZATCA QR codes on receipts, backups to a file or to your own Google
+Drive, and signed automatic updates.
+
+---
+
+# SmartPOS documentation
+
+> How to install, set up and use SmartPOS, the free, open-source point of sale for macOS, Windows and Linux.
+
+Web page: https://smartpos.co/docs/
+
+Everything you need to set up SmartPOS and run your shop with it. SmartPOS is free and open source, works offline on macOS, Windows and Linux, and keeps your data on your own computer.
+
+- [Install SmartPOS](https://smartpos.co/docs/installation/): Download the app and get past the first-launch warnings.
+- [First steps](https://smartpos.co/docs/first-steps/): Create the admin account, enter your business details and make a first sale.
+- [Point of sale](https://smartpos.co/docs/pos/): Orders, customers, payments, receipts and the customer display.
+- [Products](https://smartpos.co/docs/products/): Standard, combo and service items, prices, taxes and stock.
+- [Alerts & reports](https://smartpos.co/docs/reports/): Low stock, dues, tax totals and filtered reports.
+- [Backups & sync](https://smartpos.co/docs/backups/): Automatic backups, Google Drive and multi-till sync.
+
+## How SmartPOS is organised
+
+The app has four main areas, all reachable from the left sidebar and the top bar:
+
+- **Dashboard**: this month's and this year's sales, purchases, expenses and payments, plus a heatmap of daily activity.
+- **Point of sale**: the selling screen you use at the counter. It opens a cash register for your shift.
+- **Back office**: lists for products, categories, units, customers, suppliers, sales, purchases, payments, expenses, gift cards, returns and stock adjustments, users, taxes and printers.
+- **Reports and settings**: tax and total summaries, filtered reports, statements, and the settings that control how everything works.
+
+![SmartPOS dashboard with monthly and yearly totals and a sales heatmap.](https://smartpos.co/assets/img/screens/light-home.webp)
+
+*The dashboard, with the sample café & mini-mart from the demo data.*
+
+## Try it with demo data
+
+Want to look around before entering your own products? Sign in as the admin, open **Settings** and click **Load Demo Data** at the bottom. It adds a small café & mini-mart with categories, products, customers, suppliers and about a month of purchases, sales, payments and expenses. When you're done, **Reset Data** in the same place removes it again (users, settings and printers are kept).
+
+## Coming from the old version
+
+Earlier versions of SmartPOS had a paid licence and a separate cloud edition. SmartPOS is now free and open source under the GPL-3.0 licence, with every feature included. There's no licence key, no activation and no account to create. These docs replace the old site at `docs.smartpos.co`.
+
+## Getting help
+
+Found a bug or have a question? [Open an issue on GitHub](https://github.com/MianSaleem/SmartPOS/issues). Please include your operating system, the SmartPOS version (shown in **About SmartPOS** in the app menu) and the steps that lead to the problem. The app's log file helps too: open it from the app menu with **Open Logs**.
+
+---
+
+# Install SmartPOS
+
+> Download and install SmartPOS on macOS, Windows or Linux, get past the first-launch warnings, and keep the app up to date.
+
+Web page: https://smartpos.co/docs/installation/
+
+SmartPOS is a desktop app. Download the installer for your computer, install it like any other app, and you're ready to set up your shop.
+
+## System requirements
+
+| System | Supported | Download |
+| --- | --- | --- |
+| macOS | macOS 11 Big Sur or later, Apple silicon and Intel | `.dmg` |
+| Windows | Windows 10 or 11, 64-bit | `-setup.exe` or `.msi` |
+| Linux | 64-bit distributions with a desktop environment | `.AppImage`, `.deb` or `.rpm` |
+
+Get the latest version from the [download section](https://smartpos.co/#download) or from [GitHub Releases](https://github.com/MianSaleem/SmartPOS/releases/latest). Every feature is included in the download. There's nothing to buy or activate.
+
+## macOS
+
+1. Open the downloaded `.dmg` file.
+2. Drag **SmartPOS** into the **Applications** folder.
+3. Open SmartPOS from Applications or Launchpad.
+
+> **“SmartPOS” can't be opened?** The app isn't notarised by Apple yet, so macOS may block it the first time. Open **System Settings → Privacy & Security**, scroll down and click **Open Anyway** next to the SmartPOS message, then confirm. You only need to do this once.
+
+## Windows
+
+1. Run the downloaded `SmartPOS_…_x64-setup.exe` and follow the installer.
+2. Start SmartPOS from the Start menu or the desktop shortcut.
+
+The `.msi` package installs the same app and is meant for IT teams that deploy software with Group Policy or another management tool.
+
+> **Windows protected your PC?** Microsoft SmartScreen warns about apps it hasn't seen often. Click **More info**, check that the app is SmartPOS, then click **Run anyway**.
+
+## Linux
+
+Pick the package that matches your distribution:
+
+```
+# AppImage (any distribution)
+chmod +x SmartPOS_*.AppImage
+./SmartPOS_*.AppImage
+
+# Debian, Ubuntu, Linux Mint
+sudo apt install ./SmartPOS_*_amd64.deb
+
+# Fedora, RHEL, openSUSE
+sudo dnf install ./SmartPOS-*.x86_64.rpm
+```
+
+## Updates
+
+SmartPOS checks GitHub for a new version and asks before installing it. You can also check at any time from the app menu with **Check for Updates**. Your data is not touched by an update.
+
+## Where your data lives
+
+Everything is stored in a local database in SmartPOS's data folder on your computer. Automatic backups go to a `Backups` folder inside it; open it from the app menu with **Open Backups**. A small settings file, `smartpos.env`, lives in your system's configuration folder:
+
+| System | `smartpos.env` location |
+| --- | --- |
+| macOS | `~/Library/Application Support/smartpos.env` |
+| Windows | `%APPDATA%\smartpos.env` |
+| Linux | `~/.config/smartpos.env` |
+
+You only need this file to turn on [multi-till sync](https://smartpos.co/docs/backups/#multi-till-sync).
+
+## Build from source
+
+SmartPOS is built with Tauri, Svelte and PouchDB. With Node.js, pnpm and Rust installed, clone the [repository](https://github.com/MianSaleem/SmartPOS) and run:
+
+```
+pnpm install
+pnpm tauri dev     # run in development mode
+pnpm tauri build   # build installers for this computer
+```
+
+---
+
+# First steps
+
+> Set up SmartPOS for your business: create the admin account, enter your details, add products and make your first sale.
+
+Web page: https://smartpos.co/docs/first-steps/
+
+A checklist for your first half hour with SmartPOS, from the admin account to your first printed receipt.
+
+## 1. Create the admin account
+
+The first time SmartPOS opens, it asks you to register. This creates the built-in admin account with the username `_admin`. Enter your name and a password, then choose two security questions and answers.
+
+> **Keep the security answers somewhere safe.** They let you reset the admin password from the sign-in screen without losing any data. See [Forgotten password](https://smartpos.co/docs/users/#forgotten-password).
+
+Once you're in, SmartPOS reminds you that you're signed in as the default `_admin`. Open **Users** and create a personal admin account for yourself, plus an account for everyone who works the till. See [Users & roles](https://smartpos.co/docs/users/).
+
+## 2. Enter your business details
+
+Open **Settings** and fill in at least:
+
+- **Business details**: name, logo, tax number, phone and address. They appear on receipts and invoices.
+- **Currency & number format**: currency code, decimal places and how numbers are written.
+- **Payment methods**: the ways you take money, such as Cash, Card or Bank transfer.
+- **Receipt header & footer**: a welcome line, return policy or social handles.
+- **Locale and theme**: English, Arabic or Spanish, and light, dark or system theme.
+
+All the options are explained in [Settings](https://smartpos.co/docs/settings/).
+
+## 3. Set up taxes
+
+If you charge sales tax or VAT, add your rates under **Taxes** before you add products, so you can pick them on each product. See [Taxes](https://smartpos.co/docs/taxes/).
+
+## 4. Add your products
+
+Create a few [categories and units](https://smartpos.co/docs/categories-units/) first, then add [products](https://smartpos.co/docs/products/) one by one. If you have a list from a spreadsheet or another system, [import it from CSV](https://smartpos.co/docs/import/) instead, including product photos.
+
+## 5. Connect a receipt printer
+
+Add your ESC/POS thermal printer under **Printers** and mark it as the receipt printer. If you don't have one yet, you can print receipts and A4 invoices through the normal system print dialog. See [Printers & receipts](https://smartpos.co/docs/printers/).
+
+## 6. Make your first sale
+
+1. Open the **Point of sale** screen (`Alt` + `P`).
+2. Enter the cash in the drawer to [open the register](https://smartpos.co/docs/registers/) for your shift.
+3. Scan a barcode or click products to add them to the order.
+4. Click **Payment**, enter the amount received and click **Submit**. SmartPOS shows the change and prints the receipt.
+
+The whole flow is covered in [Point of sale](https://smartpos.co/docs/pos/).
+
+## 7. Turn on off-site backups
+
+SmartPOS already keeps local backups automatically. For protection against a broken or stolen computer, connect your own Google Drive too. See [Backups & sync](https://smartpos.co/docs/backups/).
+
+---
+
+# Point of sale
+
+> Use the SmartPOS point of sale screen: open orders, add items, choose customers, take payment, print receipts and show a customer display.
+
+Web page: https://smartpos.co/docs/pos/
+
+The point of sale screen is where you sell. Open it from the top bar, the sidebar or with `Alt` + `P`.
+
+![The SmartPOS point of sale screen: categories, a product grid and the current order.](https://smartpos.co/assets/img/screens/light-pos.webp)
+
+*Categories on the left, products in the middle, the current order on the right.*
+
+## Before you start
+
+Selling happens inside a [cash register](https://smartpos.co/docs/registers/) shift. The first time you open the POS screen, SmartPOS asks for the cash in the drawer and opens a register for you. Close it at the end of the day to count the drawer.
+
+## Screen layout
+
+- **Top bar**: your open orders, the product search box and quick access to alerts, reports, settings and your user menu.
+- **Categories**: click a category to show its products. The list scrolls when you have many.
+- **Product grid**: click a product to add it to the order. Choose whether the grid shows names, photos or both in [Settings](https://smartpos.co/docs/settings/#app-settings).
+- **Order**: the customer at the top, the items in the middle, and the totals and actions at the bottom.
+
+## Adding items
+
+There are three ways to add an item:
+
+- **Scan the barcode** with a USB or Bluetooth scanner. You don't need to click the search box first.
+- **Search** by name or code in the top bar and pick from the suggestions.
+- **Click** a product in the grid.
+
+Adding the same product again increases its quantity. To change an item, click its name in the order to edit the price, discount, quantity, unit or taxes. You can type the quantity directly in the order too. To remove an item, edit it and set the quantity to `0`.
+
+### Weighed items
+
+For items sold by weight, add the product and type the weight as the quantity, for example `1.25`. Set **Quantity decimal points** to 3 in [Settings](https://smartpos.co/docs/settings/#currency) to allow grams.
+
+### Combo items
+
+A [combo product](https://smartpos.co/docs/products/#product-types) sells as one line on the receipt, while SmartPOS takes the stock from each item inside it.
+
+## Choosing a customer
+
+Every sale belongs to a customer. The **default customer** (usually “Walk-in Customer”, set in Settings) is selected automatically. To sell to someone else, search for them in the box above the items. Click the view icon to see their details and balance, or the plus icon to add a new customer without leaving the screen.
+
+> **Selling on credit?** Credit sales need a named customer. A sale to the default customer must be paid in full. If a customer has a **due limit**, SmartPOS stops a sale that would take their balance over it.
+
+## Multiple orders and tables
+
+You can keep several orders open at once, which is handy for restaurant tables or when a customer steps away to fetch something. Click **Open New Order** in the top bar and give it a reference, such as a table number. Switch between open orders from the **Orders** menu. Open orders are saved as you go, so they're still there after a restart.
+
+## Discounts and taxes
+
+Give a discount on a single item by clicking it in the order, or on the whole order with **Discount** at the bottom. Enter a fixed amount such as `5` or a percentage such as `10%`. Order-level tax works the same way through **Tax**. The default order tax is set in Settings.
+
+If a product has a **minimum price**, SmartPOS won't let the sale go through below it. That stops discounts from going further than you allow.
+
+## Taking payment
+
+![Finalize Sale dialog showing payable 29.20, paying 50.00 and change 20.80.](https://smartpos.co/assets/img/screens/light-pay.webp)
+
+*The payment dialog works out the change as you tap the cash buttons.*
+
+1. Click **Payment**. The **Finalize Sale** dialog shows the grand total, rounding and the amount payable.
+2. Tap the cash buttons to count the notes you received, or type the amount in **Paying**. SmartPOS shows the **Change** to give back.
+3. Choose the **Payment method**. For a gift card, pick **Gift Card** and enter its number to see the balance.
+4. Click **Submit**.
+
+To take less than the full amount, enter what the customer is paying now. The rest is added to their balance and shows in [their statement](https://smartpos.co/docs/customers-suppliers/#statements).
+
+After the sale, SmartPOS goes back to a new order or shows the receipt, depending on **After sale page** in Settings. With **Auto print receipts** turned on, the receipt prints straight away.
+
+## Order tickets, bills and receipts
+
+- **Print Order** sends the items to your order printer, for example in the kitchen or the bar.
+- **Print Bill** prints the bill for the customer to check before paying.
+- **Receipt** is printed after payment. It can include a QR code with your business and tax details, as required for simplified tax invoices in some countries.
+
+Receipt printers and A4 invoices are set up in [Printers & receipts](https://smartpos.co/docs/printers/).
+
+## Customer display
+
+If you have a second screen facing the customer, open the **Customer View** from the top bar or with `Ctrl` + `Shift` + `B`. It opens a separate window that you can drag onto that screen. It shows the items, totals and who's serving them as you ring them up.
+
+## Deleting an order
+
+**Delete** at the bottom of the order removes the open order after you confirm. Nothing is recorded as a sale. To undo a sale that's already been paid, record a [return](https://smartpos.co/docs/house-keeping/).
+
+---
+
+# Cash registers
+
+> Open and close cash registers in SmartPOS, count the drawer at the end of a shift and print the register summary.
+
+Web page: https://smartpos.co/docs/registers/
+
+A register is one shift at the till. You open it with the cash in the drawer and close it by counting what's there, and SmartPOS shows you whether the drawer matches the sales.
+
+## Opening a register
+
+When you open the point of sale screen without an open register, SmartPOS asks you to open one. You can also open one from **Registers** in the sidebar.
+
+- **Cash in Hand**: The starting cash in the drawer, such as your float of small notes and coins.
+- **Note** (optional): Anything worth recording about the opening, such as who handed over the drawer.
+
+Only one register can be open at a time. The top bar shows when one is open.
+
+## Closing a register
+
+1. Open **Registers** and click **Close Register** on the open register.
+2. Review the **Sales Summary**: total sales, tax collected, discounts given and the totals for each payment method.
+3. Count the drawer and enter the **Actual Amount** for each payment method. SmartPOS shows the **Expected** amount next to it and any difference.
+4. Add a closing note if needed and click **Close Register**.
+
+**Expected Cash in Drawer** is the opening cash plus cash sales. A difference means the count is short or over, and the closing note is a good place to explain it.
+
+## Register history and printing
+
+The **Registers** list shows every shift with who ran it, when it opened and closed, and its total sales. Filter it by date, and use **Print** to get the summary of an open or closed register on paper, for example to put in the cash bag.
+
+---
+
+# Sales
+
+> Find, view, create and edit sales in SmartPOS, including pending sales, due dates, discounts and taxes.
+
+Web page: https://smartpos.co/docs/sales/
+
+Every sale from the point of sale screen ends up in **Sales**. You can also create sales here directly, which is useful for invoices, phone orders and sales on account.
+
+![The Sales list with reference, customer, status, totals and payment columns.](https://smartpos.co/assets/img/screens/light-sales.webp)
+
+## The sales list
+
+The list shows each sale's date, reference, customer, status and totals. Click the reference to open the sale, or use the row actions to view, edit or delete it. Staff users see only their own sales. Admins and managers see everyone's.
+
+## Viewing and sharing a sale
+
+A sale opens as a compact invoice: your logo and business details at the top, then the date, reference and a QR code, the customer, the items, a tax summary and any note. Print it from there for a paper or PDF invoice.
+
+## Creating or editing a sale
+
+- **Date**: The date of the sale.
+- **Reference** (optional): Your own reference number. Leave it blank and SmartPOS generates one.
+- **Customer**: Who the sale is for. Search by name or add a new customer from the form.
+- **Status**: **Pending** is a draft: it doesn't change stock or the customer's balance. **Completed** finalises the sale.
+- **Items**: Scan a barcode or search to add products. Click an item to change its price, discount, unit or taxes, or set the quantity to `0` to remove it.
+- **Discount** (optional): An order discount as an amount (`10`) or a percentage (`10%`). It applies to the item total including item taxes.
+- **Taxes** (optional): One or more order-level taxes, with the tax method (exclusive or inclusive).
+- **Due Date** (optional): When payment is due, for sales on account.
+- **Note** (optional): Anything you want printed on the invoice or kept for reference.
+
+## What happens automatically
+
+When a sale is **Completed**, SmartPOS:
+
+- takes the sold quantities out of stock (for combo items, from each item inside),
+- adds the unpaid amount to the customer's balance, and
+- records the sale in the product trail and in your reports.
+
+Editing or deleting a completed sale reverses these changes and applies them again. SmartPOS also checks stock (unless overselling is allowed), the customer's due limit and each product's minimum price, just like the POS screen.
+
+## Getting paid later
+
+When a customer pays an outstanding balance, record it as a [payment](https://smartpos.co/docs/payments-expenses/). Pending sales are listed under **Alerts** so they don't get forgotten.
+
+---
+
+# Gift cards
+
+> Issue gift cards in SmartPOS, limit them to a customer, set expiry dates and accept them as payment.
+
+Web page: https://smartpos.co/docs/gift-cards/
+
+Gift cards hold a balance that customers spend at your till. SmartPOS tracks what's left on each card.
+
+## Issuing a card
+
+Open **Gift Cards** and click **Create**.
+
+- **Number**: The card number. Type the number printed on a physical card, or click **#** to generate one.
+- **Customer** (optional): Only this customer can use the card. Leave empty for a card anyone can use.
+- **Amount**: The value loaded onto the card.
+- **Expiry Date** (optional): The card can't be used after this date.
+
+The list shows each card's amount, remaining **balance**, customer and expiry date. Click a card number to copy it.
+
+## Accepting a gift card
+
+In the [payment dialog](https://smartpos.co/docs/pos/#taking-payment), or when recording a [payment](https://smartpos.co/docs/payments-expenses/), choose **Gift Card** as the payment method and enter the card number. SmartPOS shows the card's balance and takes the amount paid from it, so enter an amount up to that balance.
+
+---
+
+# Products
+
+> Add and manage products in SmartPOS: standard, combo and service items, barcodes, prices, taxes, stock alerts and the product trail.
+
+Web page: https://smartpos.co/docs/products/
+
+Products are what you sell. Each one has a code (usually its barcode), a cost and price, a category and unit, and optional taxes and stock alert.
+
+![The Products list with photos, quantities, costs, prices, categories and units.](https://smartpos.co/assets/img/screens/light-products.webp)
+
+*The product list, with low-stock items flagged.*
+
+## The product list
+
+**Products** lists everything with its photo, quantity, cost, price, category, unit and taxes. Click a photo, name or code to see the full details, including the barcode and QR code. Use **Low Stock** to show only items at or below their alert quantity.
+
+## Product types
+
+- **Standard**: a physical item you keep in stock.
+- **Combo**: a bundle of other products, such as a meal deal or a gift box. Add the items and quantities that make it up. When it sells, SmartPOS takes stock from each item.
+- **Service**: work you charge for, such as delivery, repairs or a fitting.
+
+## Adding or editing a product
+
+Click **Create** in Products, or use `Ctrl` + `Alt` + `I` from anywhere.
+
+- **Photo** (optional): A `.png` or `.jpg` image, up to 320 × 200 px and 100 KB, shown in the POS grid.
+- **Type**: Standard, Combo or Service.
+- **Name**: The name on the POS screen and receipts.
+- **Code**: The barcode or your own item code. Each code must be unique.
+- **Symbology**: The barcode format, used when SmartPOS shows the barcode: CODE128, CODE39, EAN5, EAN8, EAN13 or UPC.
+- **Cost**: What you pay for the item. Used for profit and stock value.
+- **Price**: The selling price.
+- **Min. Price** (optional): The lowest price the item can be sold for, after any discount.
+- **Quantity**: The stock on hand. After the first save, stock changes through purchases, sales and adjustments.
+- **Alert Quantity** (optional): When stock falls to this level, the item shows in low-stock alerts.
+- **Category**: The category and optional subcategory. You can add one from the form.
+- **Unit**: How the item is counted, such as piece, kg or box. You can add one from the form.
+- **Taxes** (optional): One or more taxes that apply to this product.
+- **Tax Method**: Whether the price already includes the tax. See below.
+- **Alternate Name** (optional): A second name, for example in another language.
+- **Details** (optional): A longer description.
+
+## Inclusive or exclusive tax
+
+With a price of 100 and a 10% tax:
+
+| Tax method | Net price | Tax | Customer pays |
+| --- | --- | --- | --- |
+| **Exclusive**: tax is added on top | 100.00 | 10.00 | 110.00 |
+| **Inclusive**: tax is part of the price | 90.91 | 9.09 | 100.00 |
+
+Exclusive tax is `price × rate ÷ 100`. Inclusive tax is `price × rate ÷ (100 + rate)`.
+
+## Stock and the product trail
+
+SmartPOS keeps stock up to date as you work. Completed purchases add stock, completed sales remove it, and [returns and adjustments](https://smartpos.co/docs/house-keeping/) correct it. To see why a quantity changed, open the product's **Trail**. It lists every movement with its date, the record it came from, the quantity in or out, and the running balance.
+
+By default, SmartPOS won't sell more than you have in stock. Turn on **Overselling** in [Settings](https://smartpos.co/docs/settings/#app-settings) if you'd rather sell first and receive stock later.
+
+## Importing products
+
+To add many products at once, including photos, use **Import** in Products. The file format is described in [Import from CSV](https://smartpos.co/docs/import/#products).
+
+---
+
+# Categories & units
+
+> Organise SmartPOS products with categories and subcategories, and sell in different units with subunit conversions.
+
+Web page: https://smartpos.co/docs/categories-units/
+
+Categories group your products on the POS screen and in reports. Units say how a product is counted, and subunits let you sell the same stock in another quantity, such as single cans from a 24-pack.
+
+## Categories
+
+Open **Categories** and click **Create**.
+
+- **Name**: The name shown on the POS screen.
+- **Code**: A short, unique code for the category.
+- **Subcategories** (optional): A name and code for each subcategory. Click **Add Subcategory** for more rows.
+
+The POS screen opens on the **Default category** you choose in Settings.
+
+## Units and subunits
+
+Open **Units** and click **Create**.
+
+- **Name**: The base unit that stock is counted in, such as *Piece*, *Kilogram* or *Litre*.
+- **Code**: A short code, such as `pc` or `kg`.
+- **Subunits** (optional): Other units you sell in, each with a conversion to the base unit.
+
+A subunit's **conversion operator** (plus, minus, multiply or divide) and **conversion value** turn a subunit quantity into the base unit. For example, with the base unit *Piece*:
+
+| Subunit | Operator | Value | 1 subunit equals |
+| --- | --- | --- | --- |
+| Pack of 6 | Multiply | 6 | 6 pieces |
+| Case of 24 | Multiply | 24 | 24 pieces |
+
+In an order, click an item to switch it to a subunit. SmartPOS converts the quantity and price, and takes the right number of base units from stock.
+
+## Importing categories
+
+Categories, with their subcategories, can be imported from a CSV file. See [Import from CSV](https://smartpos.co/docs/import/#categories).
+
+---
+
+# Purchases
+
+> Record purchases from suppliers in SmartPOS to add stock, track what you owe and keep costs up to date.
+
+Web page: https://smartpos.co/docs/purchases/
+
+Purchases record the stock you buy from suppliers. Completing a purchase adds the items to stock and adds what you still owe to the supplier's balance.
+
+## Creating a purchase
+
+Open **Purchases** and click **Create**, or press `Ctrl` + `Alt` + `P`.
+
+- **Date**: The date of the purchase or the supplier's invoice.
+- **Reference** (optional): The supplier's invoice number, or leave blank and SmartPOS generates one.
+- **Supplier**: Who you bought from. Search by name, or add a new supplier from the form.
+- **Status**: **Pending** is a draft. **Ordered** means you've placed the order but the goods haven't arrived. **Completed** means the goods are in, and it's the only status that changes stock.
+- **Items**: Scan or search to add products, then enter the quantity and cost for each. Click an item to change its unit, discount or taxes.
+- **Discount** (optional): A discount on the whole purchase, as an amount or a percentage.
+- **Taxes** (optional): Order-level taxes and the tax method.
+- **Due Date** (optional): When you need to pay the supplier.
+- **Note** (optional): Anything worth keeping with the purchase.
+
+## What happens automatically
+
+When a purchase is **Completed**, SmartPOS adds the quantities to stock and records the movement in each product's trail. The unpaid amount is added to the supplier's balance. Record what you pay them as a [payment](https://smartpos.co/docs/payments-expenses/).
+
+Pending purchases show under **Alerts** until you complete them.
+
+## Returning stock to a supplier
+
+To send items back, record a **Return Purchase** in [Returns & stock adjustments](https://smartpos.co/docs/house-keeping/).
+
+---
+
+# Returns & stock adjustments
+
+> Record customer returns, returns to suppliers, damaged, expired and found stock in SmartPOS House Keepings.
+
+Web page: https://smartpos.co/docs/house-keeping/
+
+**House Keepings** is where you record anything that changes stock outside a normal sale or purchase: returns in both directions, and stock that's damaged, expired or turns up unexpectedly.
+
+## Types
+
+| Type | Use it when | Stock | Balance |
+| --- | --- | --- | --- |
+| **Return Sale** | A customer brings items back. | Added back | The customer's balance goes down by the return value. |
+| **Return Purchase** | You send items back to a supplier. | Removed | What you owe the supplier goes down. |
+| **Damage Stock** | Items are broken or unsellable. | Removed | — |
+| **Expired Stock** | Items are past their date. | Removed | — |
+| **Found Unknown** | A stock count finds more than SmartPOS expected. | Added | — |
+
+## Recording an entry
+
+Open **House Keepings** and click **Create**, or press `Ctrl` + `Alt` + `K`.
+
+- **Type**: One of the types above.
+- **Date**: When it happened.
+- **Reference** (optional): Your own reference, or leave blank to generate one.
+- **Customer / Supplier**: Required for returns: the customer returning items, or the supplier you're returning to.
+- **Items**: Scan or search to add products, and enter the quantities. Customer returns use the selling price, and everything else uses cost.
+- **Taxes** (optional): For returns, the taxes and tax method to apply, so the refund matches the original invoice.
+- **Note** (optional): Why the stock changed, for example “dropped crate” or “annual count”.
+
+Each entry appears in the product trail, so you can always see why a quantity changed. Editing or deleting an entry reverses its effect first.
+
+## Refunding a customer
+
+A **Return Sale** lowers what the customer owes, or gives them credit if they've already paid. If you hand back money, record it as a [payment](https://smartpos.co/docs/payments-expenses/) to the customer as well.
+
+---
+
+# Customers & suppliers
+
+> Manage customers and suppliers in SmartPOS, set due limits, see balances and print account statements.
+
+Web page: https://smartpos.co/docs/customers-suppliers/
+
+Customers and suppliers work the same way. Each has contact details and a running balance, so you always know who owes whom.
+
+![The Customers list showing contact details, due limits and balances.](https://smartpos.co/assets/img/screens/light-customers.webp)
+
+## Adding a customer or supplier
+
+Open **Customers** or **Suppliers** and click **Create**. You can also add one without leaving the POS screen or a sale or purchase form.
+
+- **Name**: The person's or business's name.
+- **Company** (optional): The company they work for.
+- **Phone**: A phone number. Each phone number can belong to only one customer.
+- **Email Address** (optional): Used on invoices and statements.
+- **Address** (optional): Printed on invoices.
+- **Due Limit** (optional): Customers only. The most they can owe you. Sales that would take them over it are stopped.
+
+## Balances, dues and advances
+
+The list shows each balance as **Due** (they owe money) or **Adv.** (they've paid in advance). For customers, sales on account increase what's due, and payments and returns reduce it. For suppliers it works the other way: completed purchases increase what you owe, and your payments reduce it.
+
+Customers close to their due limit appear under **Alerts → Customers reaching limit**.
+
+## Statements
+
+Open a customer's or supplier's **Statement** to see every transaction on their account: the date, the record, the amount as credit or debit, and the running balance. Print it to send with a payment reminder. Statements for any customer or supplier are also under **Reports**.
+
+## The default customer
+
+SmartPOS uses a default customer, such as “Walk-in Customer”, for counter sales where you don't need a name. Choose it in [Settings](https://smartpos.co/docs/settings/#app-settings). Sales to the default customer must be paid in full.
+
+## Importing
+
+Bring your existing customer and supplier lists in from a CSV file. See [Import from CSV](https://smartpos.co/docs/import/#customers-and-suppliers).
+
+---
+
+# Payments & expenses
+
+> Record customer and supplier payments and business expenses in SmartPOS, with attachments, taxes and receipts.
+
+Web page: https://smartpos.co/docs/payments-expenses/
+
+**Payments** settle balances with customers and suppliers. **Expenses** record money the business spends on everything else, such as rent, electricity or repairs.
+
+## Payments
+
+Open **Payments** and click **Create**, or press `Ctrl` + `Alt` + `M`.
+
+- **Type**: **Customer** for money you receive, **Supplier** for money you pay out.
+- **Customer / Supplier**: Who the payment is with. SmartPOS shows their current due or advance amount.
+- **Date**: When the payment was made.
+- **Reference** (optional): A cheque or transfer number, or leave blank to generate one.
+- **Amount**: The amount paid.
+- **Payment method**: One of your payment methods, or **Gift Card** with the card number.
+- **Note** (optional): Anything worth recording.
+
+Saving a payment updates the customer's or supplier's balance straight away. Paying more than is due leaves an advance on their account. Each payment can be opened as a receipt with a QR code and printed.
+
+## Expenses
+
+Open **Expenses** and click **Create**, or press `Ctrl` + `Alt` + `E`.
+
+- **Date**: When the expense was paid.
+- **Reference** (optional): The bill or invoice number, or leave blank to generate one.
+- **Amount**: The amount paid.
+- **Attachment** (optional): A photo or scan of the bill, kept with the expense.
+- **Company** (optional): Who you paid.
+- **Tax Number** (optional): The company's tax number, for tax returns.
+- **Taxes** (optional): Taxes included in or added to the expense. SmartPOS shows the net amount, tax amount and total.
+- **Note** (optional): What the expense was for.
+
+## Who sees what
+
+Staff users see and manage only the payments and expenses they recorded. Admins and managers see all of them. To review payments and expenses over a period, use the [reports](https://smartpos.co/docs/reports/).
+
+---
+
+# Users & roles
+
+> Add SmartPOS users, choose between admin, manager and staff roles, sign in with staff cards and reset forgotten passwords.
+
+Web page: https://smartpos.co/docs/users/
+
+Give everyone who uses SmartPOS their own account. Each sale, payment and expense records who made it, and the role decides what each person can see and change.
+
+## Roles
+
+| Role | Can do |
+| --- | --- |
+| **Admin** | Everything, including deleting records, users, settings, backups, restore and reset. |
+| **Manager** | See and edit everyone's records, including purchases, returns, adjustments and taxes. They can't delete records or open users and settings. |
+| **Staff** | Sell on the POS screen and work with their own sales, payments and expenses. |
+
+A user is staff when neither **Admin** nor **Manager** is ticked.
+
+## Adding a user
+
+Open **Users** and click **Create**.
+
+- **Name**: The person's full name, shown on receipts as “Serving by”.
+- **Username**: What they type to sign in.
+- **Password**: Their password, typed twice to confirm.
+- **Active**: Only active users can sign in. Untick it when someone leaves instead of deleting them, so their history stays intact.
+- **Admin / Manager**: The role, as described above.
+
+> **Replace the built-in admin.** The `_admin` account created at first launch works, but create a personal admin account for yourself too. Then each admin action shows who did it.
+
+## Staff cards
+
+Every user has a staff card with a QR code. Print it from **Users**, and at the sign-in screen choose **Sign in with code** and scan the card. There's no typing at a busy till. If a card is lost, click **Issue new card code**. Previously printed cards stop working immediately.
+
+## Forgotten password
+
+On the sign-in screen, click **Forgot password? Reset Now** and enter the username.
+
+- **With security questions**: answer them, then choose a new password.
+- **Admin without security questions**, or with forgotten answers (click **Forgot the answers? Recover with a file**): SmartPOS shows a one-time code and a file path. Create a plain text file named `smartpos-recovery.txt` at that path containing only the code, then set the new password. This proves you have access to the computer itself. The file is deleted after use, and the code changes on every attempt.
+- **Staff and managers** without security questions: an admin resets the password from **Users**.
+
+Users can change their own password and security questions from the user menu in the top bar (**Your Profile** and **Change Password**).
+
+---
+
+# Alerts & reports
+
+> Use SmartPOS alerts for low stock, dues and pending orders, and run tax, sales, purchase, expense, payment and statement reports.
+
+Web page: https://smartpos.co/docs/reports/
+
+Alerts point out what needs attention today. Reports show you how the business is doing over any period you choose.
+
+![The Tax &amp; Total report with sales, purchases, expenses and payments totals.](https://smartpos.co/assets/img/screens/light-reports.webp)
+
+*The Tax & Total report.*
+
+## Alerts
+
+The bell in the top bar (`Ctrl` + `Shift` + `A`) shows a count of things to look at:
+
+- **Low Stock Items**: products at or below their alert quantity.
+- **Customers reaching limit**: customers close to their due limit.
+- **Pending Sales** and **Pending Purchases**: drafts that haven't been completed.
+
+## Tax & Total
+
+The main report, under **Reports**, gives the tax and total for sales, purchases, expenses, payments received and paid, customer and supplier returns, and damaged, expired and found stock. Click **Customize** to choose a start and end date. It's a good starting point for a tax return.
+
+## Detailed reports
+
+Each report lists the matching records with totals at the bottom. Use **Customize** to filter them:
+
+| Report | Filter by |
+| --- | --- |
+| **Sales** | Reference, status, customer, user and date range. Includes profit. |
+| **Purchases** | Reference, status, supplier, user and date range. |
+| **Expenses** | Reference, user, company, tax number and date range. |
+| **Payments** | Reference, customer, supplier, user, payment method and date range. |
+| **House Keepings** | Reference, type, customer, supplier, user and date range. |
+| **Customer / Supplier statement** | The customer or supplier, and the date range. |
+
+Every report has a **Print** button. To keep a copy as a file, print it and choose **Save as PDF** in the print dialog.
+
+## Dashboard
+
+For a quick view, the dashboard shows this month's and this year's sales, purchases, expenses and payments, with a heatmap of daily activity for the year.
+
+## Register summaries
+
+The takings for each shift, by payment method, are in [Registers](https://smartpos.co/docs/registers/).
+
+---
+
+# Settings
+
+> Every SmartPOS setting explained: business details, app behaviour, payment methods, scale barcodes, currency, receipts, demo data and reset.
+
+Web page: https://smartpos.co/docs/settings/
+
+Settings control how SmartPOS looks and behaves. Only admins can open them, from the top bar or with `Ctrl` + `Shift` + `,`. Click **Save** at the bottom when you're done.
+
+## Business details
+
+- **Logo** (optional): Shown on receipts and invoices. Up to 400 × 200 px and 500 KB.
+- **Business/Company name**: Your trading name.
+- **Business/Company registration** (optional): Your company registration number.
+- **Tax Number** (optional): Your VAT or sales tax number, printed on receipts and used in the receipt QR code.
+- **Email address, Phone**: Printed on receipts and invoices.
+- **Business/Company address** (optional): Printed on receipts and invoices.
+
+## App settings
+
+- **Theme**: Light, Dark or follow the System setting.
+- **Locale**: The app's language: English, العربية (Arabic) or Español.
+- **Enable RTL**: Right-to-left layout, used with Arabic.
+- **Default category**: The category the POS screen opens on.
+- **Default customer**: The customer selected for each new order, such as “Walk-in Customer”.
+- **Default order tax** (optional): A tax added to every new order.
+- **Rounding**: Round the grand total to the nearest 0.05, 0.10, 0.50 or 1.00, or turn rounding off.
+- **POS item grid**: Show product names, photos or both on the POS screen.
+- **After sale page**: Go back to the POS screen or show the receipt after each sale.
+- **Auto print receipts**: Print the receipt automatically after each sale.
+- **Table display rows**: How many rows each list shows per page.
+- **Overselling**: Allow sales of items that are out of stock.
+- **Date format**: How dates are written.
+
+## Payment methods
+
+The ways customers can pay, such as Cash, Card, Cheque or Bank transfer. Click **Add** for another method. **Gift Card** is always available and doesn't need adding. Register summaries total each method separately.
+
+## Scale barcode settings
+
+This section records the label format of a weighing scale: whether the barcode holds a weight or a price, its total length, and where the item code and the weight or price start and end.
+
+> **Not active yet.** The current version saves these settings but doesn't read scale labels when you scan them. Until it does, sell weighed items by adding the product and typing the weight as the quantity.
+
+## Currency & number format
+
+- **Currency code**: The ISO currency code, such as USD, EUR, SAR or MYR.
+- **Number format**: How numbers are grouped and which decimal separator is used.
+- **Decimal points**: Decimal places for amounts.
+- **Quantity decimal points**: Decimal places for quantities. Use 3 if you sell by weight.
+
+## Receipt header & footer
+
+Choose the default POS receipt: a narrow **POS Printer Receipt** for thermal printers, or a **Desktop Printer Page (A4)** for normal printers. You can upload a header image for A4 pages. The **Receipt Header** and **Receipt Footer** are printed above and below the items, for example opening hours or your returns policy. Printers themselves are set up in [Printers & receipts](https://smartpos.co/docs/printers/).
+
+## Others
+
+- **Enable Notifications**: Show a desktop notification when something goes wrong.
+- **Enable Shortcuts**: Turn the [keyboard shortcuts](https://smartpos.co/docs/shortcuts/) on or off.
+- **Google Drive backups**: Connect your Google Drive for off-site backups. See [Backups & sync](https://smartpos.co/docs/backups/#google-drive).
+
+## Demo data and reset
+
+At the bottom of Settings:
+
+- **Load Demo Data** adds a sample café & mini-mart with categories, products, customers, suppliers and about a month of transactions. It's for exploring the app. Don't load it into a shop that's already trading.
+- **Reset Data** deletes all products, categories, customers, suppliers, sales, purchases, payments, expenses, gift cards and registers. Users, settings and printers are kept. You confirm twice and type the text shown, and SmartPOS saves a backup to the Backups folder before deleting anything.
+
+---
+
+# Taxes
+
+> Set up sales tax and VAT rates in SmartPOS, including fixed and percentage taxes, state-level taxes and compound taxes.
+
+Web page: https://smartpos.co/docs/taxes/
+
+Add each tax rate you charge once under **Taxes**. Then pick them on products, orders and expenses.
+
+## Adding a tax
+
+Open **Taxes** and click **Create**, or press `Ctrl` + `Alt` + `T`.
+
+- **Name**: How the tax appears on receipts, for example “VAT 15%” or “GST”.
+- **Code** (optional): A short code, if the tax has one.
+- **Rate**: The amount or percentage.
+- **Type**: **Percentage** of the amount, or a **Fixed** amount.
+- **This is state level tax** (optional): For countries with state or provincial taxes.
+- **Apply to same state customers** (optional): With a state-level tax: tick it to apply the tax to customers in your state, or leave it unticked to apply it to customers in other states.
+- **This is compound tax** (optional): Calculated after the other taxes, on the total including them.
+
+## Where taxes apply
+
+- **Product taxes** are set on each [product](https://smartpos.co/docs/products/#tax-method), along with whether its price includes tax (inclusive) or not (exclusive).
+- **Order taxes** apply to a whole sale or purchase. A **Default order tax** in Settings is added to every new POS order.
+- **Expense taxes** split an expense into its net amount and tax for your records.
+
+Receipts and invoices show a tax summary, and the [Tax & Total](https://smartpos.co/docs/reports/#tax-and-total) report adds it all up for a period.
+
+## QR codes on receipts
+
+Receipts and invoices include a QR code containing your business name, tax number, the date, the total and the tax. It follows the format used for simplified tax invoices in Saudi Arabia (ZATCA phase 1). Enter your **Tax Number** in [Settings](https://smartpos.co/docs/settings/#business-details) so it's included.
+
+---
+
+# Printers & receipts
+
+> Connect ESC/POS thermal receipt and kitchen printers to SmartPOS over the network or as a Windows shared printer, or print through the system dialog.
+
+Web page: https://smartpos.co/docs/printers/
+
+SmartPOS prints straight to ESC/POS thermal printers, the kind most shops use for receipts. You can send receipts to one printer and order tickets to another, such as a kitchen or bar printer.
+
+## Without a thermal printer
+
+If you haven't added a printer, SmartPOS opens your computer's normal print dialog instead. That works with any printer, or with **Save as PDF**. For full-page invoices on an office printer, set **Default POS Receipt** to **Desktop Printer Page (A4)** in [Settings](https://smartpos.co/docs/settings/#receipts).
+
+## Adding a printer
+
+Open **Printers** and click **Create**.
+
+- **Name**: A name you'll recognise, such as “Front counter” or “Kitchen”.
+- **Type**: **Network** for a printer with an Ethernet or Wi-Fi connection, or **Shared** for a printer shared from Windows.
+- **Printer IP Address, Port**: Network printers only. The printer's IP address and port. The port is usually `9100`.
+- **Shared Printer Path**: Shared printers only. The printer's share name, such as `POS-80`, or a full path such as `\\SHOP-PC\POS-80`.
+- **Line Length**: Characters per line: usually 42 or 48 for 80 mm paper and 32 for 58 mm paper.
+- **CodePage, Encoding**: The character set the printer uses. Change them if accented or non-Latin characters print wrongly.
+- **Set as receipt printer**: Print customer receipts on this printer.
+- **Set as order printer**: Print order tickets (**Print Order** on the POS screen) on this printer.
+
+## Network printers
+
+Most thermal printers print a self-test page with their IP address when you hold the feed button while turning them on. Give the printer a fixed IP address in your router so it doesn't change. SmartPOS connects to it directly, so it works the same on macOS, Windows and Linux.
+
+## Windows shared printers
+
+For a USB printer on Windows, install the printer's driver (or the *Generic / Text Only* driver), then open the printer's properties and share it under **Sharing → Share this printer**. Enter the share name in SmartPOS. If you enter just the name, SmartPOS adds this computer's name for you.
+
+## What's on the receipt
+
+Receipts show your logo and business details, the receipt header, the items, discounts and taxes, the payment and change, the receipt footer, and a QR code (see [Taxes](https://smartpos.co/docs/taxes/#qr-codes)). Edit the header and footer in [Settings](https://smartpos.co/docs/settings/#receipts).
+
+## Troubleshooting
+
+- **Nothing prints from a network printer**: check that the computer and printer are on the same network, and that the IP address and port are right. Try opening `http://<printer-ip>` in a browser, since many printers have a status page.
+- **“Couldn't open shared printer path”**: check the share name in Windows, and that the printer is shared.
+- **Wrong characters**: choose the CodePage listed in your printer's manual for your language, or try the other encoding.
+- **Lines wrap or look short**: adjust the Line Length to match your paper width.
+
+Printing errors are written to the log file, which you can open from the app menu with **Open Logs**.
+
+---
+
+# Import from CSV
+
+> Import categories, customers, suppliers and products into SmartPOS from CSV files, including product photos.
+
+Web page: https://smartpos.co/docs/import/
+
+Moving from a spreadsheet or another system? Import your categories, customers, suppliers and products from CSV files instead of typing them in.
+
+## How importing works
+
+1. Create a CSV (comma-separated values) file in the format below. Any spreadsheet app can save one: choose **File → Save as → CSV**.
+2. Open the list you're importing into, such as **Products**, and click **Import**.
+3. Click **Select**, choose your file and click **Read**. SmartPOS shows what it found, so you can check it.
+4. Click **Save** to import. SmartPOS reports what was added or updated.
+
+> **Rules for every file:** the first row must contain the column names exactly as shown. Put values that contain a comma in double quotes, for example `"817, Kundewalan Chowk"`. Save the file as UTF-8 if it contains accents or non-Latin text.
+
+Import in this order, so products can find their categories, units and taxes: taxes and units (added by hand), then categories, then products.
+
+## Categories
+
+```
+name,code,subcategories
+Beverages,BEV,Hot Drinks.HOT|Cold Drinks.COLD
+Bakery,BAK,
+```
+
+Write each subcategory as `Name.Code` and separate them with `|`. Leave the column empty if a category has no subcategories. A row with the name of an existing category updates it. Category codes must be unique.
+
+## Customers and suppliers
+
+Both use the same columns:
+
+```
+name,company,phone,email,address,state,country
+Mr. Ajay Kumar,Ajay Holdings Inc.,+9110112233,ajay@example.com,"817, Kundewalan Chowk",Delhi,India
+Ng Lee,,+60101122333,nglee@example.com,"155, Jalan Haruan 2/19, Seremban",Negeri Sembilan,Malaysia
+```
+
+Use full country and state names. Phone numbers must be unique, and a row with an existing phone number updates that customer or supplier.
+
+## Products
+
+```
+type,code,name,symbology,cost,price,quantity,alert_quantity,category,unit,taxes,tax_method,alt_name,details
+Standard,TP01,Test Product 1,CODE128,11,18,10,,Drinks,Piece,VAT,Inclusive,,
+Standard,TP02,Test Product 2,CODE128,12,20,10,5,Drinks,Piece,VAT,Exclusive,,Sold chilled
+```
+
+| Column | What to enter |
+| --- | --- |
+| `type` | `Standard` or `Service`. Combo products are created by hand, because they list other products. |
+| `code` | The barcode or item code. A row whose code already exists updates that product. |
+| `symbology` | `CODE128`, `CODE39`, `EAN5`, `EAN8`, `EAN13` or `UPC`. |
+| `cost`, `price` | Numbers without a currency symbol. |
+| `quantity`, `alert_quantity` | Opening stock and the low-stock level. `alert_quantity` can be empty. |
+| `category`, `unit` | The **name** of an existing category and unit. |
+| `taxes` | The **name** of an existing tax, or several names. Leave empty for none. |
+| `tax_method` | `Inclusive` or `Exclusive`. |
+| `alt_name`, `details` | Optional. |
+
+### Product photos
+
+To import photos too, create a folder named `product_photos` on your desktop before you click **Read**. Put one image per product in it, named after the product code: `TP01.png` or `TP01.jpg`. SmartPOS picks them up and resizes them to fit the POS grid.
+
+> **Importing works in the desktop app only,** because it reads files from your computer.
+
+---
+
+# Backups & sync
+
+> How SmartPOS backs up your data automatically, how to back up and restore by hand, use Google Drive, and sync several tills with CouchDB.
+
+Web page: https://smartpos.co/docs/backups/
+
+Your data lives on your computer, so backups are up to you, but SmartPOS does most of the work. It keeps local backups automatically, can copy them to your own Google Drive, and can sync several tills through your own server.
+
+## Automatic backups
+
+SmartPOS saves a full backup shortly after it starts and again when you close it. The files go to the `Backups` folder in the app's data folder. Older automatic copies are removed after a while: about a month for start-up backups and a week for closing ones. Open the folder from the app menu with **Open Backups**, and copy a file somewhere safe if you want to keep it longer.
+
+SmartPOS also saves a safety backup there before anything that replaces or deletes data, such as a restore or **Reset Data**.
+
+## Backing up by hand
+
+Choose **Backup** from the app menu and pick where to save the file, for example a USB stick. The backup is a single `.db` file containing every record, including photos. Only admins can back up and restore.
+
+> **Keep backup files private.** They contain all your business data, including customer details and users' password hashes.
+
+## Restoring a backup
+
+1. Choose **Restore** from the app menu.
+2. Select a `.db` backup file. SmartPOS checks it's a valid backup with at least one active admin.
+3. Confirm. SmartPOS saves a copy of your current data to the Backups folder, restores the file and restarts.
+
+To move SmartPOS to a new computer, install it there, then restore your latest backup.
+
+## Google Drive
+
+Automatic backups can also be uploaded to your own Google Drive, so you still have your data if the computer is lost or broken. SmartPOS uses a Google sign-in that you create, so your backups go straight to your Drive and never pass through anyone else.
+
+1. In [Google Cloud Console](https://console.cloud.google.com/apis/credentials), create a project and enable the **Google Drive API**.
+2. Create an **OAuth client ID** of type **Desktop app**. Copy its client ID and client secret.
+3. In SmartPOS, open **Settings → Enable Google Drive Backups** and paste both values.
+4. Click **Connect Google Drive**, sign in in your browser and allow access. Copy the authorization code Google shows you and paste it back into SmartPOS.
+
+SmartPOS can only see the files it creates in your Drive. If the connection expires, SmartPOS asks you to reconnect.
+
+## Multi-till sync
+
+To run SmartPOS on several computers with the same products, customers and sales, sync them through a [CouchDB](https://couchdb.apache.org/) server that you run, on your own network or in the cloud. Each till keeps working offline and catches up when the connection returns.
+
+1. Set up CouchDB and create a database and a user for SmartPOS.
+2. Close SmartPOS on the till and open `smartpos.env` (see [where it lives](https://smartpos.co/docs/installation/#where-your-data-lives)).
+3. Set the sync options and save the file:
+
+```
+APP_DATABASE_MODE="local"
+APP_DATABASE_SYNC="1"
+APP_DATABASE_URL="https://user:password@couchdb.example.com/smartpos"
+```
+
+Start SmartPOS again. Do the same on each till, using the same URL. Use HTTPS when the server is on the internet, because the URL contains the password.
+
+> **Set up the first till, then add the others.** Register and set up one till, let it sync, then point new tills at the same database. They download everything, including users, on first start.
+
+---
+
+# Keyboard shortcuts
+
+> Keyboard shortcuts for SmartPOS: open the POS, jump to lists, create records, open reports and control the app window.
+
+Web page: https://smartpos.co/docs/shortcuts/
+
+SmartPOS can be used almost entirely from the keyboard. Press `Ctrl` + `Shift` + `Z` in the app to see the full list. On a Mac, `⌘` works wherever `Ctrl` is shown.
+
+Shortcuts can be turned off with **Enable Shortcuts** in [Settings](https://smartpos.co/docs/settings/#other).
+
+## General
+
+| Shortcut | Action |
+| --- | --- |
+| `Alt` + `P` | Point of sale |
+| `Alt` + `D` | Dashboard |
+| `Alt` + `S` | Settings |
+| `Alt` + `M` | App menu |
+| `Ctrl` + `Shift` + `A` | Alerts |
+| `Ctrl` + `Shift` + `B` | Customer View (second screen) |
+| `Ctrl` + `Shift` + `O` | View the current order |
+| `Ctrl` + `Shift` + `Z` | Show all shortcuts |
+
+## Go to a list
+
+| Shortcut | List |
+| --- | --- |
+| `Ctrl` + `Shift` + `S` | Sales |
+| `Ctrl` + `Shift` + `R` | Registers |
+| `Ctrl` + `Shift` + `C` | Customers |
+| `Ctrl` + `Shift` + `X` | Suppliers |
+| `Ctrl` + `Shift` + `E` | Expenses |
+| `Ctrl` + `Shift` + `K` | House Keepings |
+| `Ctrl` + `Shift` + `I` | Products |
+| `Ctrl` + `Shift` + `G` | Gift Cards |
+| `Ctrl` + `Shift` + `F` | Categories |
+| `Ctrl` + `Shift` + `M` | Units |
+| `Ctrl` + `Shift` + `T` | Taxes |
+
+## Create a record
+
+| Shortcut | New |
+| --- | --- |
+| `Ctrl` + `Alt` + `S` | Sale |
+| `Ctrl` + `Alt` + `P` | Purchase |
+| `Ctrl` + `Alt` + `M` | Payment |
+| `Ctrl` + `Alt` + `E` | Expense |
+| `Ctrl` + `Alt` + `K` | House keeping entry |
+| `Ctrl` + `Alt` + `I` | Product |
+| `Ctrl` + `Alt` + `C` | Customer |
+| `Ctrl` + `Alt` + `X` | Supplier |
+| `Ctrl` + `Alt` + `F` | Category |
+| `Ctrl` + `Alt` + `D` | Unit |
+| `Ctrl` + `Alt` + `T` | Tax |
+| `Ctrl` + `Alt` + `U` | User (admins) |
+
+## Reports
+
+| Shortcut | Report |
+| --- | --- |
+| `Alt` + `Shift` + `G` | Tax & Total |
+| `Alt` + `Shift` + `S` | Sales |
+| `Alt` + `Shift` + `P` | Purchases |
+| `Alt` + `Shift` + `E` | Expenses |
+| `Alt` + `Shift` + `M` | Payments |
+| `Alt` + `Shift` + `K` | House Keepings |
+| `Alt` + `Shift` + `C` | Customer statement |
+| `Alt` + `Shift` + `V` | Supplier statement |
+
+## App window
+
+| Shortcut | Action |
+| --- | --- |
+| `Ctrl` + `M` | Minimise |
+| `Ctrl` + `F` | Maximise or restore |
+| `Alt` + `R` | Relaunch the app |
+| `Ctrl` + `Shift` + `L` | Open the log file |
+| `Alt` + `F4` (Windows, Linux) or `⌘` + `Q` (Mac) | Quit |

@@ -23,6 +23,7 @@ on:
     branches: [main]
     paths:
       - 'website/**'
+      - 'scripts/website/**'
       - '.github/workflows/website.yml'
   workflow_dispatch:
     inputs:
@@ -80,7 +81,8 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Stage site
-        run: rsync -a --exclude README.md --exclude .DS_Store website/ _site/
+        # Copies website/ and inlines the CSS into each page, so no stylesheet blocks the first render.
+        run: python3 scripts/website/stage.py _site
 
       - uses: actions/configure-pages@v6
 
@@ -102,7 +104,8 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Stage site
-        run: rsync -a --exclude README.md --exclude .DS_Store website/ _site/
+        # Copies website/ and inlines the CSS into each page, so no stylesheet blocks the first render.
+        run: python3 scripts/website/stage.py _site
 
       - uses: actions/setup-node@v6
         with:

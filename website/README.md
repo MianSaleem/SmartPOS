@@ -5,9 +5,10 @@ Static site for [smartpos.co](https://smartpos.co). Plain HTML, CSS and JavaScri
 ```
 website/
 ├── index.html          landing page (features, tour, download, FAQ)
-├── docs/               documentation, one folder per page (/docs/pos/ etc.), generated, see below
+├── docs/               documentation, one folder per page (/docs/pos/ etc.) plus a Markdown copy (/docs/pos.md), generated, see below
 ├── privacy.html
 ├── 404.html
+├── llms.txt  llms-full.txt   docs index and full docs for AI agents (llmstxt.org), generated with the docs
 ├── favicon.ico  robots.txt  sitemap.xml  site.webmanifest
 └── assets/
     ├── css/site.css    plus docs.css for the documentation pages
@@ -27,7 +28,11 @@ Then open http://localhost:8765. Paths are root-relative (`/assets/...`), so ser
 
 ## Deploy
 
-The `website` workflow (`.github/workflows/website.yml`) deploys this folder to **GitHub Pages**, **Cloudflare Pages**, or both. `README.md` is left out of the upload. Both hosts serve `404.html` for missing pages automatically.
+The `website` workflow (`.github/workflows/website.yml`) deploys this folder to **GitHub Pages**, **Cloudflare Pages**, or both. Before uploading it runs `scripts/website/stage.py`, which copies the folder (without `README.md`) and inlines `site.css` and `docs.css` into a `<style>` tag in every page, so no stylesheet request blocks the first render. It also adds `?v=<content hash>` to every `/assets/` URL, which lets `_headers` cache fonts, images and scripts for a year: a changed file gets a new URL. The files in this folder keep their plain `<link>` tags and URLs.
+
+Caching: `_headers` only works on Cloudflare Pages. GitHub Pages ignores it and sends `max-age=600` for every file, so for long cache lifetimes `smartpos.co` has to be served by Cloudflare Pages. Both hosts serve `404.html` for missing pages automatically.
+
+To check the deployed version locally: `python3 scripts/website/stage.py /tmp/smartpos-site && cd /tmp/smartpos-site && python3 -m http.server 8765`.
 
 - **Manual:** Actions → website → Run workflow, then pick `both`, `github-pages` or `cloudflare-pages`.
 - **On push:** set the repository variable `WEBSITE_DEPLOY_TARGET` to one of those values. After that, every push to `main` that changes `website/` deploys there. If the variable isn't set, pushes don't deploy.
@@ -46,9 +51,9 @@ Paths are root-relative, so the site has to be served from a domain root. It won
 3. Optional: set the repository variable `CLOUDFLARE_PAGES_PROJECT` if the project isn't called `smartpos`.
 4. Add `smartpos.co` under the project's Custom domains.
 
-To deploy from your machine instead: `npx wrangler pages deploy website --project-name smartpos --branch main`. This uploads `README.md` too, which does no harm.
+To deploy from your machine instead: `python3 scripts/website/stage.py _site && npx wrangler pages deploy _site --project-name smartpos --branch main`.
 
-Any other static host works as well (Netlify, S3, nginx/Apache). Upload the contents of `website/` to the web root and point the host's "not found" page at `404.html`.
+Any other static host works as well (Netlify, S3, nginx/Apache). Run the staging script and upload the output folder to the web root and point the host's "not found" page at `404.html`.
 
 ## Documentation
 
@@ -57,6 +62,8 @@ The pages in `docs/` are plain HTML, generated from the fragments in `../scripts
 ```sh
 python3 scripts/docs/build.py
 ```
+
+The same run writes a Markdown copy of each page (`docs/<page>.md`, linked from the page with `<link rel="alternate" type="text/markdown">`), `llms.txt` (an index of the docs for AI agents) and `llms-full.txt` (every page in one file). Commit them with the HTML. The product summary at the top of `llms.txt` is `LLMS_INTRO` in `build.py`; update it when the landing page's feature list changes.
 
 The old docs lived at `docs.smartpos.co`. To keep old links working, redirect that host to the new pages, for example with a Cloudflare redirect rule or your host's redirect settings:
 
