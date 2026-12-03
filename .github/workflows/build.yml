@@ -5,13 +5,13 @@ name: release
 # release so installed apps pick up the update via the updater endpoint:
 #   https://github.com/MianSaleem/SmartPOS/releases/latest/download/latest.json
 #
-# How to release:
-#   git tag v1.2.3 && git push origin v1.2.3
-# or bump the version in the repo, commit and tag in one go:
-#   pnpm set-version 1.2.3 --tag && git push origin HEAD v1.2.3
-# or run the workflow manually (Actions → release → Run workflow) with a version.
-# The version from the tag/input is written into tauri.conf.json, Cargo.toml and
-# package.json at build time, so you don't need to bump them by hand.
+# Releases only run by hand from main (only people with write access can start one):
+#   1. Bump the version in a PR with `pnpm set-version 1.2.3` (or patch/minor/major), then merge it.
+#   2. Actions → release → Run workflow, on branch main. Leave the version empty to use the
+#      one in tauri.conf.json. The release creates the v1.2.3 tag on that main commit.
+# Pushing a tag does not start a release, and a run on any other branch fails.
+# A version typed into the form overrides tauri.conf.json, Cargo.toml and package.json
+# at build time.
 #
 # Required repository secrets:
 #   TAURI_SIGNING_PRIVATE_KEY          - private key from `pnpm tauri signer generate`
@@ -19,9 +19,6 @@ name: release
 # The matching public key must be set as `plugins.updater.pubkey` in src-tauri/tauri.conf.json.
 
 on:
-  push:
-    tags:
-      - 'v*'
   workflow_dispatch:
     inputs:
       version:
@@ -48,6 +45,12 @@ jobs:
       release_id: ${{ steps.release.outputs.result }}
       version: ${{ steps.version.outputs.version }}
     steps:
+      - name: Only release from main
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::Releases only run from main, not $GITHUB_REF. Choose main under Run workflow."
+          exit 1
+
       - uses: actions/checkout@v7
 
       - name: Resolve version
@@ -58,8 +61,6 @@ jobs:
         run: |
           if [ -n "$INPUT_VERSION" ]; then
             VERSION="${INPUT_VERSION#v}"
-          elif [ "${GITHUB_REF_TYPE}" = "tag" ]; then
-            VERSION="${GITHUB_REF_NAME#v}"
           else
             VERSION="$(node -p "require('./src-tauri/tauri.conf.json').version")"
           fi
@@ -94,6 +95,20 @@ jobs:
           script: |
             const tag = `v${process.env.VERSION}`;
             const { owner, repo } = context.repo;
+            // An existing tag on another commit would attach this release to different code.
+            try {
+              const { data: ref } = await github.rest.git.getRef({ owner, repo, ref: `tags/${tag}` });
+              let sha = ref.object.sha;
+              if (ref.object.type === 'tag') {
+                sha = (await github.rest.git.getTag({ owner, repo, tag_sha: sha })).data.object.sha;
+              }
+              if (sha !== context.sha) {
+                core.setFailed(`Tag ${tag} already exists on ${sha.slice(0, 7)}, not on this commit (${context.sha.slice(0, 7)}). Delete the tag or release a new version.`);
+                return;
+              }
+            } catch (e) {
+              if (e.status !== 404) throw e;
+            }
             // Reuse an existing draft for this tag (e.g. when re-running a failed workflow).
             const releases = await github.paginate(github.rest.repos.listReleases, { owner, repo, per_page: 100 });
             const existing = releases.find(r => r.tag_name === tag);
