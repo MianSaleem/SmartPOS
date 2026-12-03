@@ -35,6 +35,8 @@ jobs:
           cache: pnpm
 
       - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
 
       - uses: swatinem/rust-cache@v2
         with:
@@ -46,13 +48,19 @@ jobs:
       - name: Check formatting
         run: pnpm format:check
 
+      - name: Check Rust formatting
+        working-directory: src-tauri
+        run: cargo fmt --check
+
       # Also creates dist/, which the Rust build embeds.
       - name: Build frontend
         run: pnpm build
 
-      - name: Check Rust code
+      # Clippy also does everything `cargo check` does. Lint warnings are reported but
+      # do not fail the job; only clippy errors do.
+      - name: Lint Rust code
         working-directory: src-tauri
-        run: cargo check --locked --all-targets
+        run: cargo clippy --locked --all-targets
 
       - name: Run Rust tests
         working-directory: src-tauri
