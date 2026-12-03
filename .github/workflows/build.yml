@@ -205,8 +205,39 @@ jobs:
           for v in APPLE_CERTIFICATE_PASSWORD APPLE_SIGNING_IDENTITY; do
             if [ -z "${!v}" ]; then echo "::error::$v secret is not set."; exit 1; fi
           done
+
+          # Check the certificate here so a bad secret fails with a clear message instead
+          # of a codesign error at the end of the build. scripts/check-apple-cert.sh runs
+          # the same checks locally.
+          CERT_B64="$(printf '%s' "$APPLE_CERTIFICATE" | tr -d '\r\n ')"
+          CERT_FILE="$RUNNER_TEMP/check-cert.p12"
+          CHECK_KEYCHAIN="$RUNNER_TEMP/check-cert.keychain-db"
+          if ! printf '%s' "$CERT_B64" | base64 --decode > "$CERT_FILE" 2>/dev/null || [ ! -s "$CERT_FILE" ]; then
+            rm -f "$CERT_FILE"
+            echo "::error::APPLE_CERTIFICATE is not valid base64. Set it to the output of: base64 -i cert.p12"
+            exit 1
+          fi
+          security create-keychain -p check "$CHECK_KEYCHAIN"
+          security unlock-keychain -p check "$CHECK_KEYCHAIN"
+          if ! IMPORT_OUT="$(security import "$CERT_FILE" -k "$CHECK_KEYCHAIN" -f pkcs12 -P "$APPLE_CERTIFICATE_PASSWORD" 2>&1)"; then
+            security delete-keychain "$CHECK_KEYCHAIN"; rm -f "$CERT_FILE"
+            echo "::error::APPLE_CERTIFICATE could not be imported ($IMPORT_OUT). Either APPLE_CERTIFICATE_PASSWORD is not the .p12 export password, or the secret is not a .p12 with its private key. Run scripts/check-apple-cert.sh on the .p12 locally to find out which."
+            exit 1
+          fi
+          IDENTITIES="$(security find-identity -p codesigning "$CHECK_KEYCHAIN" | sed -n 's/.*"\(.*\)".*/\1/p' | sort -u)"
+          security delete-keychain "$CHECK_KEYCHAIN"; rm -f "$CERT_FILE"
+          if [ -z "$IDENTITIES" ]; then
+            echo "::error::APPLE_CERTIFICATE imported but holds no code signing identity. It probably lacks the private key: export it from Keychain Access > My Certificates."
+            exit 1
+          fi
+          if ! printf '%s\n' "$IDENTITIES" | grep -qxF "$APPLE_SIGNING_IDENTITY"; then
+            echo "::error::APPLE_SIGNING_IDENTITY does not match the certificate. The .p12 contains: $(printf '%s' "$IDENTITIES" | paste -sd ';' -)"
+            exit 1
+          fi
+          echo "Apple signing certificate checked: $APPLE_SIGNING_IDENTITY"
+
           {
-            echo "APPLE_CERTIFICATE=$(printf '%s' "$APPLE_CERTIFICATE" | tr -d '\r\n ')"
+            echo "APPLE_CERTIFICATE=$CERT_B64"
             echo "APPLE_CERTIFICATE_PASSWORD=$APPLE_CERTIFICATE_PASSWORD"
             echo "APPLE_SIGNING_IDENTITY=$APPLE_SIGNING_IDENTITY"
           } >> "$GITHUB_ENV"

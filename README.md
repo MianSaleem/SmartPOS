@@ -6,6 +6,12 @@ Features include POS sales, purchases, products with units and variants, custome
 
 To explore the app with sample records, sign in as the admin and click **Load Demo Data** at the bottom of **Settings**. It adds a small café & mini-mart: categories, products (a few low on stock), customers, suppliers, and about a month of purchases, sales, payments and expenses.
 
+## Screenshots
+
+![SmartPOS dashboard with monthly and yearly totals and a sales activity heatmap](docs/screenshots/dashboard.webp)
+
+![POS screen with a cart, next to the Customer View window showing the same order](docs/screenshots/pos-n-customer-view.webp)
+
 ## Requirements
 
 Node.js 22.12+ (or 20.19+), pnpm 11+ and Rust 1.77.2+ (stable). See the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) for platform-specific dependencies.
