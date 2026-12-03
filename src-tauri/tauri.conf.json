@@ -2,7 +2,7 @@
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "SmartPOS",
   "mainBinaryName": "SmartPOS",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "identifier": "co.smartpos.app",
   "build": {
     "beforeBuildCommand": "pnpm run build",
