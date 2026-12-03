@@ -1,6 +1,6 @@
 [package]
 name = "smartpos"
-version = "1.0.1"
+version = "1.0.2"
 description = "SmartPOS Desktop App"
 authors = ["Mian Saleem", "SmartPOS contributors"]
 license = "GPL-3.0-only"
