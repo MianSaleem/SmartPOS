@@ -230,7 +230,7 @@ def page(slug, title, group, meta, body, prev, nxt):
             <p class="blurb">A free, open-source point of sale for small and medium businesses.</p>
           </div>
           <div>
-            <h4>Product</h4>
+            <h2>Product</h2>
             <ul>
               <li><a href="/#features">Features</a></li>
               <li><a href="/#tour">Tour</a></li>
@@ -239,7 +239,7 @@ def page(slug, title, group, meta, body, prev, nxt):
             </ul>
           </div>
           <div>
-            <h4>Project</h4>
+            <h2>Project</h2>
             <ul>
               <li><a href="/docs/">Documentation</a></li>
               <li><a href="{REPO}">Source code</a></li>
@@ -248,7 +248,7 @@ def page(slug, title, group, meta, body, prev, nxt):
             </ul>
           </div>
           <div>
-            <h4>Legal</h4>
+            <h2>Legal</h2>
             <ul>
               <li><a href="/privacy.html">Privacy</a></li>
               <li><a href="{REPO}/blob/main/LICENSE">GPL-3.0 License</a></li>

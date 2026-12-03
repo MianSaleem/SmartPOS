@@ -55,6 +55,29 @@
   descent-override: 25.17%;
   line-gap-override: 0%;
 }
+/* Same idea for the body font: shown while Instrument Sans downloads, so the hero paragraph and buttons
+   keep their line breaks when it swaps in and the hero window below them doesn't shift (CLS). Measured
+   at 400 against Arial and at 600 against Arial Bold on running English text. Re-measure if those change. */
+@font-face {
+  font-family: 'Instrument Sans Fallback';
+  src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('LiberationSans');
+  font-weight: 100 500;
+  font-style: normal;
+  size-adjust: 101.87%;
+  ascent-override: 95.22%;
+  descent-override: 24.54%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Instrument Sans Fallback';
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('LiberationSans-Bold');
+  font-weight: 600 900;
+  font-style: normal;
+  size-adjust: 97.31%;
+  ascent-override: 99.68%;
+  descent-override: 25.69%;
+  line-gap-override: 0%;
+}
 
 :root {
   --paper: #f6f5f1;
@@ -76,7 +99,7 @@
   --radius-sm: 9px;
   --wrap: 1180px;
   --gutter: clamp(16px, 4vw, 40px);
-  --font: 'Instrument Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font: 'Instrument Sans', 'Instrument Sans Fallback', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
   color-scheme: light;
 }
@@ -1253,7 +1276,7 @@ p {
     grid-column: 1 / -1;
   }
 }
-.foot h4 {
+.foot h2 {
   font-size: 13px;
   font-family: var(--mono);
   text-transform: uppercase;
