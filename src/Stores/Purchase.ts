@@ -105,9 +105,13 @@ export const _purchase = {
 
   $findByReference: async function (reference: string, include_docs = false) {
     return await _db
-      .createIndex({ index: { fields: ['data.reference'] } })
+      .createIndex({ index: { fields: ['data.reference', 'data.table'] } })
       .then(async res => {
-        let purchases = await _db.find({ include_docs, use_index: [res.id], selector: { 'data.reference': reference } });
+        let purchases = await _db.find({
+          include_docs,
+          use_index: [res.id],
+          selector: { 'data.reference': reference, 'data.table': 'purchases' },
+        });
         if (include_docs) {
           let data = await _rdb.rel.parseRelDocs('purchase', purchases.docs);
           return data.purchases[0];

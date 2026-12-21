@@ -7,11 +7,13 @@ import { link, pop, location, querystring, push } from '@helpers/router';
 
 import { _ } from '@app/i18n';
 import Show from './Show.svelte';
+import PaymentShow from '@views/Payment/Show.svelte';
 import Modal from '@shared/Modal.svelte';
 import { AppUser } from '@stores/AppUser';
 import { Purchase } from '@models/Purchase';
 import Loading from '@shared/Loading.svelte';
 import { _purchase } from '@stores/Purchase';
+import { _payment } from '@stores/Payment';
 import { _supplier } from '@stores/Supplier';
 import Pagination from '@shared/Pagination.svelte';
 import ListSearch from '@shared/ListSearch.svelte';
@@ -27,10 +29,12 @@ let status = null;
 let loading = true;
 let selected = null;
 let showModal = false;
+let selectedPayment = null;
+let showPaymentModal = false;
 let data = { total_rows: 0, offset: 0, rows: [] };
 
 $: {
-  if (showModal) {
+  if (showModal || showPaymentModal) {
     document.body.classList.add('modal-open');
   } else {
     document.body.classList.remove('modal-open');
@@ -69,12 +73,19 @@ function editPurchase(s) {
   push('/purchases/edit/' + s.id);
 }
 
-function addPayment(p) {
+async function addPayment(p) {
   const due = purchase_balance(p);
   if (due > 0) {
     push(`/payments?add=yes&type=Supplier&supplier=${p.supplier?.id || p.supplier}&purchase=${p.id}&amount=${due}`);
   } else {
-    notifications.info($_('The purchase is already paid.'));
+    // Already paid: show the payment detail instead of the payment form.
+    const payment = await _payment.$getByPurchase(p.id);
+    if (payment) {
+      selectedPayment = payment;
+      showPaymentModal = true;
+    } else {
+      notifications.info($_('The purchase is already paid.'));
+    }
   }
 }
 
@@ -293,5 +304,11 @@ function print() {
 {#if showModal}
   <Modal on:close={() => (showModal = false)} closeable={false} maxWidth="max-w-3xl">
     <Show purchase={selected} on:close={hideShowModal} />
+  </Modal>
+{/if}
+
+{#if showPaymentModal}
+  <Modal on:close={() => (showPaymentModal = false)} closeable={false} maxWidth="max-w-3xl">
+    <PaymentShow payment={selectedPayment} on:close={() => (showPaymentModal = false)} />
   </Modal>
 {/if}

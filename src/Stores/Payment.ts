@@ -31,6 +31,37 @@ export const _payment = {
     return _rdb.rel.find('payment', id);
   },
 
+  // Latest supplier payment recorded against a purchase, whether linked directly
+  // (payment.purchase) or allocated to it as one of the party's previous dues.
+  $getByPurchase: async function (purchaseId: any) {
+    let payments = null;
+    await _db.createIndex({ index: { fields: ['data.table', 'data.type'] } }).then(async res => {
+      payments = await _db.find({
+        selector: { 'data.table': 'payments', 'data.type': 'Supplier' },
+        use_index: [res.id],
+        include_docs: true,
+      });
+    });
+    const rows = (payments?.docs || [])
+      .map(d => ({ ...d.data, id: _rdb.rel.parseDocID(d._id)['id'], rev: d._rev }))
+      .filter(
+        p =>
+          (p.purchase?.id || p.purchase) == purchaseId ||
+          (Array.isArray(p.allocations) && p.allocations.some(a => a.kind == 'purchase' && (a.id?.id || a.id) == purchaseId))
+      )
+      .sort(
+        (a, b) =>
+          String(b.date || b.created_at || '').localeCompare(String(a.date || a.created_at || '')) ||
+          String(b.created_at || '').localeCompare(String(a.created_at || ''))
+      );
+    const payment = rows[0] || null;
+    if (payment?.supplier) {
+      const suppliers = await _rdb.rel.find('supplier', payment.supplier?.id || payment.supplier);
+      payment.supplier = suppliers.suppliers?.find(s => s.id == (payment.supplier?.id || payment.supplier)) || payment.supplier;
+    }
+    return payment;
+  },
+
   $getFrom: async function (date: any, edate: any, user: any) {
     let selector = {};
     let payments = null;
