@@ -98,20 +98,32 @@ $: {
 // default customer, resumed orders and newly added customers, not only after picking one by hand.
 $: order_customer = (sale && customers.find(c => c.id == (sale.customer?.id || sale.customer))) || null;
 
+// These stores outlive this component (module singletons), and subscribe() replays the
+// current value synchronously. Clear each event once handled — otherwise remounting
+// (e.g. returning to POS from another route) replays the last product event and
+// handleProductSelect() bumps that item's quantity by one.
+let handledProductEvent = null;
+let handledCustomerEvent = null;
 const productEvent = _order_event.subscribe(event => {
-  if (event) {
+  if (event && event !== handledProductEvent) {
+    handledProductEvent = event;
     handleProductSelect(event);
+    _order_event.set(null);
   }
 });
 const customerEvent = _order_customer_event.subscribe(event => {
-  if (event) {
+  if (event && event !== handledCustomerEvent) {
+    handledCustomerEvent = event;
     customerAdded(event);
+    _order_customer_event.set(null);
   }
 });
 onDestroy(() => {
   saveOrder();
   productEvent();
   customerEvent();
+  _order_event.set(null);
+  _order_customer_event.set(null);
 });
 
 onMount(async () => {
@@ -157,15 +169,22 @@ function clearNotes() {
 const saveOrder = throttle(async () => {
   // console.log('called', new Date().getTime());
   if (sale.order_id) {
-    let order = await _order.$get(sale.order_id);
-    let o = { ...sale, id: order.id, rev: order.rev };
-    order = await _order.$save(o);
+    try {
+      let order = await _order.$get(sale.order_id);
+      let o = { ...sale, id: order.id, rev: order.rev };
+      order = await _order.$save(o);
 
-    // emit('order_updated', { order: o, customer, user: $AppUser });
-    // console.log(`Order ${order.id} updated.`);
-    await invoke('order_updated', { data: JSON.stringify({ order: o, customer: order_customer, user: $AppUser }) }).catch(err =>
-      error(err)
-    );
+      // emit('order_updated', { order: o, customer, user: $AppUser });
+      // console.log(`Order ${order.id} updated.`);
+      await invoke('order_updated', { data: JSON.stringify({ order: o, customer: order_customer, user: $AppUser }) }).catch(err =>
+        error(err)
+      );
+    } catch (err) {
+      // Callers discard this promise (reactive block, onDestroy), so an IndexedDB
+      // failure here must be logged, not surface as an unhandled rejection. The
+      // in-memory sale is re-saved on the next change.
+      error(err);
+    }
   }
 }, 250);
 

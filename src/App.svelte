@@ -29,7 +29,7 @@ import Topbar from '@shared/Topbar.svelte';
 import AppMenu from '@shared/AppMenu.svelte';
 import Loading from '@shared/Loading.svelte';
 import Sidebar from '@shared/Sidebar.svelte';
-import { reloadDB, _db } from '@stores/Setup';
+import { reloadDB, _db, isCustomerView } from '@stores/Setup';
 import FormError from '@shared/FormError.svelte';
 import { notifications } from '@stores/Notifications';
 import CustomerView from '@views/POS/CustomerView.svelte';
@@ -159,7 +159,7 @@ onMount(async () => {
       .catch(err => error(err));
   }
 
-  if (!$location.includes('/customer_view')) {
+  if (!isCustomerView) {
     // @ts-ignore
     if ($_state.db_mode == 'local' && $_state.db_sync && $_state.remote_db_url) {
       // Enable remote sync
@@ -258,22 +258,30 @@ onMount(async () => {
     user = JSON.parse(user);
   }
 
+  // The customer view window is display-only and must not touch the database (see Setup.ts);
+  // the stored user/settings are enough there, and the main window owns DB access and backups.
   if (user?.id) {
-    user = await _user.$get(user.id);
+    if (!isCustomerView) {
+      user = await _user.$get(user.id);
+    }
     AppUser.update(() => user);
     delete user.hash;
     delete user.password;
 
     sessionStorage.setItem('logged_user', JSON.stringify(user));
-    push($location.replace('login', ''));
-  } else {
+    if (!isCustomerView) {
+      push($location.replace('login', ''));
+    }
+  } else if (!isCustomerView) {
     localStorage.removeItem('remember_me');
     localStorage.removeItem('logged_user');
     sessionStorage.removeItem('logged_user');
     localStorage.setItem('previous_page', $location);
     setTimeout(() => push('/login'), 0);
   }
-  await _settings.$get();
+  if (!isCustomerView) {
+    await _settings.$get();
+  }
 
   if (isTauri() && !$location.includes('/customer_view')) {
     // Tauri
@@ -357,8 +365,10 @@ onMount(async () => {
       .catch(err => error(err));
   }
 
-  let printers = await _printer.$all();
-  _app_printers.set(printers);
+  if (!isCustomerView) {
+    let printers = await _printer.$all();
+    _app_printers.set(printers);
+  }
   // console.log(printers);
 
   if (isTauri() && !$location.includes('/customer_view')) {
@@ -369,9 +379,11 @@ onMount(async () => {
       document.addEventListener('contextmenu', event => event.preventDefault());
     }
   }
-  setTimeout(async () => {
-    await backupDatabase(true, 'open', 30);
-  }, 30000);
+  if (!isCustomerView) {
+    setTimeout(async () => {
+      await backupDatabase(true, 'open', 30);
+    }, 30000);
+  }
 
   let webview = isTauri() ? await WebviewWindow.getByLabel('customer_view') : null;
   if (webview) {
