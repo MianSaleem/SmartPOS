@@ -920,6 +920,45 @@ async function handleSubmit() {
               </div>
 
               <div class="sm:col-span-4 xl:col-span-3">
+                <label for="reference_format" class="label">
+                  {$_('Reference format')}
+                </label>
+                <div class="mt-1">
+                  <select bind:value={settings.reference_format} id="reference_format" name="reference_format" class="input">
+                    <option value="ulid">{$_('ULID')}</option>
+                    <option value="sequence">{$_('Sequence (00001, 00002…)')}</option>
+                    <option value="random">{$_('Random number')}</option>
+                  </select>
+                </div>
+                <!-- <p class="mt-1 text-xs">
+                  {$_('For new sales, purchases, expenses, payments and keepings. Sequence counts per type.')}
+                </p> -->
+                <FormError errors={form_errors} key="reference_format" />
+              </div>
+
+              {#if settings.reference_format == 'random'}
+                <div class="sm:col-span-4 xl:col-span-3">
+                  <label for="reference_random_digits" class="label">
+                    {$_('Random reference digits')}
+                  </label>
+                  <div class="mt-1">
+                    <select
+                      bind:value={settings.reference_random_digits}
+                      id="reference_random_digits"
+                      name="reference_random_digits"
+                      class="input"
+                    >
+                      <option value="5">5</option>
+                      <option value="6">6</option>
+                      <option value="7">7</option>
+                      <option value="8">8</option>
+                    </select>
+                  </div>
+                  <FormError errors={form_errors} key="reference_random_digits" />
+                </div>
+              {/if}
+
+              <div class="sm:col-span-4 xl:col-span-3">
                 <label for="overselling" class="label">
                   {$_('Overselling')}
                 </label>

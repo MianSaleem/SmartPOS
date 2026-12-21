@@ -147,6 +147,17 @@ export class Setting {
   @IsOptional()
   drive_access_token?: string;
 
+  // Format of user-facing reference numbers (sales, purchases, expenses, payments, keepings):
+  // 'ulid', 'sequence' (00001, 00002...) or 'random'. Defaults to 'ulid' when not set.
+  @IsOptional()
+  @IsIn(['ulid', 'sequence', 'random'])
+  reference_format?: string = 'ulid';
+
+  // Number of digits (5-8) for random reference numbers; only used when reference_format is 'random'.
+  @IsOptional()
+  @IsIn(['5', '6', '7', '8'])
+  reference_random_digits?: string = '6';
+
   // Google OAuth "Desktop app" client, supplied by the user for Drive backups
   @IsOptional()
   drive_client_id?: string = null;

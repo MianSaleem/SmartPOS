@@ -5,7 +5,6 @@ import { invoke } from '@tauri-apps/api/core';
 import { info, error } from '@tauri-apps/plugin-log';
 
 import dayjs from 'dayjs';
-import { ulid } from 'ulid';
 import throttle from 'lodash/throttle';
 import { fly } from 'svelte/transition';
 import { validate } from 'class-validator';
@@ -39,7 +38,7 @@ import CustomerForm from '../Customer/Form.svelte';
 import InputNumber from '@shared/InputNumber.svelte';
 import { notifications } from '@stores/Notifications';
 import { _state, _last_sale } from '@stores/AppState';
-import { format_decimal, format_number, updateProductsTrail } from '@helpers/helpers';
+import { format_decimal, format_number, generateReference, updateProductsTrail } from '@helpers/helpers';
 import { calculateOrder, onlyDiscount, sale_payable, syncProductQuantity } from '@helpers/Order';
 import { _order_data, _order_event, _order_customer_event } from '@stores/OrderData';
 
@@ -363,12 +362,12 @@ async function handleSubmit() {
   }
 
   if (!sale.reference) {
-    sale.reference = ulid();
+    sale.reference = await generateReference('sales');
   }
 
   let exists = await _sale.$findByReference(sale.reference, true);
   if (exists) {
-    sale.reference = ulid();
+    sale.reference = await generateReference('sales');
     // if (!sale.id) {
     // notifications.error($_('Error!'), $_('Reference is already used'));
     // return false;
@@ -498,7 +497,7 @@ async function handleSubmit() {
         payment.date = sale.date;
         payment.user = sale.user;
         payment.type = 'Customer';
-        payment.reference = ulid();
+        payment.reference = await generateReference('payments');
         payment.customer = sale.customer?.id || sale.customer;
         if ($_open_register) {
           payment.register_id = $_open_register.id;

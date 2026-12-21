@@ -175,6 +175,8 @@ export const _set_initial_data = async () => {
     quantity_decimal_points: '2',
     notifications: false,
     shortcuts: false,
+    reference_format: 'ulid',
+    reference_random_digits: '6',
     state: 'DL',
     country: 'IN',
     created_at: '2022-04-01T00:00:00.000Z',

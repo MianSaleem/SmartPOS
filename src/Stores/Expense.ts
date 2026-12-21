@@ -1,4 +1,4 @@
-import { format_decimal } from '@helpers/helpers';
+import { format_decimal, generateReference } from '@helpers/helpers';
 import { ulid } from 'ulid';
 import { _app_settings, get } from './AppData';
 import { _db, _rdb } from './Setup';
@@ -13,12 +13,12 @@ export const _expense = {
     return result.expenses;
   },
 
-  $create: function (data: any) {
+  $create: async function (data: any) {
     const expense = {
       ...data,
       id: ulid(),
       table: 'expenses',
-      reference: data.reference || ulid(),
+      reference: data.reference || (await generateReference('expenses')),
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
     };

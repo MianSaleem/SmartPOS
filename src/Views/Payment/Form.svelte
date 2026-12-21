@@ -1,5 +1,4 @@
 <script lang="ts">
-import { ulid } from 'ulid';
 import dayjs from 'dayjs';
 import { parse } from 'qs';
 import { fly } from 'svelte/transition';
@@ -22,7 +21,7 @@ import { _gift_card } from '@stores/GiftCard';
 import { _app_settings } from '@stores/AppData';
 import FormError from '@shared/FormError.svelte';
 import { notifications } from '@stores/Notifications';
-import { format_decimal, format_number } from '@helpers/helpers';
+import { format_decimal, format_number, generateReference } from '@helpers/helpers';
 import Loading from '@app/Shared/Loading.svelte';
 import Modal from '@shared/Modal.svelte';
 import { Customer } from '@models/Customer';
@@ -205,7 +204,7 @@ async function handleSubmit() {
     payment.user = $AppUser.id;
   }
   if (!payment.reference) {
-    payment.reference = ulid();
+    payment.reference = await generateReference('payments');
   }
   // class-validator only validates class instances; stored records are plain objects (see Category/Form)
   form_errors = await validate(Object.assign(new Payment(), payment)).then(errors => {
