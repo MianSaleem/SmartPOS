@@ -257,6 +257,7 @@ function handleProductSelect(event: any) {
 function showPaymentModal() {
   if (sale.items && sale.items.length) {
     paymentModal = true;
+    clearNotes();
     payment.amount = sale.grand_total + sale.rounding;
     if (!payment.method) {
       payment.method = $_app_settings.payment_methods[0];
@@ -514,6 +515,7 @@ async function handleSubmit() {
       }
       _last_sale.set(res.id);
       deleteOrder(false);
+      clearNotes();
       paymentModal = false;
       notifications.success($_('Success!'), $_('Sale has been saved.'));
       sale.customer = '';
