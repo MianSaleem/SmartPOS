@@ -1,4 +1,5 @@
 import { format_decimal } from '@helpers/helpers';
+import { filterBySearch, normalizeSearchQuery, paginateRows } from '@helpers/listSearch';
 import { info } from '@tauri-apps/plugin-log';
 import { writable } from 'svelte/store';
 import { ulid } from 'ulid';
@@ -18,7 +19,7 @@ export const _register = {
     return result.registers;
   },
 
-  $list: async function (page = 1) {
+  $list: async function (page = 1, query = '') {
     const settings = get(_app_settings);
     const limit = Number(settings.rows_per_page || 10) + 1;
     const skip = Math.floor(page * limit) - limit;
@@ -35,8 +36,7 @@ export const _register = {
       })
       .then(async res => {
         result = await _db.find({
-          skip,
-          limit,
+          ...(normalizeSearchQuery(query) ? {} : { skip, limit }),
           selector,
           include_docs: true,
           use_index: [res.id],
@@ -70,6 +70,12 @@ export const _register = {
     //   next_register = null;
     // }
     previous_page = page;
+    if (normalizeSearchQuery(query)) {
+      const users = rows.length ? await _rdb.rel.find('user', [...new Set(rows.map((r: any) => r.user).filter(Boolean))]) : { users: [] };
+      const mapped = rows.map((r: any) => ({ ...r, user: users.users?.find((u: any) => u.id == r.user) || r.user }));
+      const filtered = filterBySearch(mapped, query, ['reference', 'status', 'note', 'user.name', 'user.username', 'user']);
+      return { total_db_rows: filtered.length, ...paginateRows(filtered, page, Number(settings.rows_per_page || 10)) };
+    }
     return { total_db_rows: total.total_rows, total_rows: total.rows.length, offset: skip, rows };
   },
 

@@ -1,5 +1,4 @@
 <script lang="ts">
-import { ulid } from 'ulid';
 import { onMount, tick } from 'svelte';
 import { fly } from 'svelte/transition';
 import SveltyPicker from 'svelty-picker';
@@ -26,7 +25,7 @@ import AutoComplete from '@shared/AutoComplete.svelte';
 import { _app_settings, _settings } from '@stores/AppData';
 
 import { _order_data } from '@app/Stores/OrderData';
-import { format_number, updateProductsTrail } from '@helpers/helpers';
+import { format_number, generateReference, updateProductsTrail } from '@helpers/helpers';
 import { calculateOrder, onlyDiscount, syncProductQuantityForKeeping } from '@helpers/Order';
 
 let tax = null;
@@ -112,8 +111,8 @@ function updateItem() {
   hideItemModal();
 }
 
-async function generateReference() {
-  keeping.reference = ulid();
+async function newReference() {
+  keeping.reference = await generateReference('keepings');
 }
 
 function typeSelected(e) {
@@ -202,7 +201,7 @@ async function handleSubmit() {
     return form_errors;
   }
   if (!keeping.reference) {
-    keeping.reference = ulid();
+    keeping.reference = await generateReference('keepings');
   }
 
   let exists = await _keeping.$findByReference(keeping.reference, true);
@@ -393,7 +392,7 @@ async function handleSubmit() {
                   <button
                     aria-label={$_('Generate')}
                     type="button"
-                    on:click={generateReference}
+                    on:click={newReference}
                     class="text-dark-500 dark:text-dark-400 hover:text-dark-700 dark:hover:text-dark-300 hover:bg-dark-200 dark:hover:bg-dark-900 absolute inset-y-0 flex items-center rounded-r-md px-3 ltr:right-0 rtl:left-0"
                   >
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">

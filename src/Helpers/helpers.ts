@@ -12,6 +12,7 @@ import { openPath, openUrl } from '@tauri-apps/plugin-opener';
 import ansiRegex from 'ansi-regex';
 import dayjs from 'dayjs';
 import { get } from 'svelte/store';
+import { ulid } from 'ulid';
 
 import wcwidth from 'wcwidth';
 
@@ -62,6 +63,37 @@ export function format_number(n) {
   });
 }
 
+// Formats a monetary amount with the configured currency (settings.currency_code), shown as its
+// symbol or code per settings.currency_display ('symbol' default, or 'code'). With no currency
+// set it behaves exactly like format_number. A currency_code that is not a valid ISO 4217 code
+// (e.g. a symbol like '$' or 'Rs' typed by the user) is shown as-is before the amount.
+export function format_currency(n) {
+  const settings = get(_app_settings) || {};
+  const value = Number(n || 0);
+  const decimals = Number(settings.decimal_points || 0);
+  const code = String(settings.currency_code || '')
+    .trim()
+    .toUpperCase();
+  if (!code) {
+    return format_number(n);
+  }
+  try {
+    return new Intl.NumberFormat(settings.number_format || undefined, {
+      style: 'currency',
+      currency: code,
+      currencyDisplay: settings.currency_display === 'code' ? 'code' : 'symbol',
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals,
+    }).format(value);
+  } catch {
+    const formatted = Math.abs(value).toLocaleString(settings.number_format, {
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals,
+    });
+    return `${value < 0 ? '-' : ''}${code} ${formatted}`;
+  }
+}
+
 export function format_quantity(n) {
   const settings = get(_app_settings);
   return Number(n || 0).toLocaleString(settings.number_format, {
@@ -73,6 +105,47 @@ export function format_quantity(n) {
 export function format_quantity_decimal(n) {
   const settings = get(_app_settings);
   return Number(Number(n || 0).toFixed(settings.quantity_decimal_points || 0));
+}
+
+async function referencesInTable(table: string): Promise<string[]> {
+  const res = await _db.createIndex({ index: { fields: ['data.table', 'data.reference'] } });
+  const result = await _db.find({
+    use_index: [res.id],
+    selector: { 'data.table': table, 'data.reference': { $exists: true } },
+    fields: ['data.reference'],
+  });
+  return result.docs.map(d => String(d.data.reference));
+}
+
+// Generates the user-facing `reference` for a record, per the reference_format setting:
+// 'ulid' (default), 'sequence' (00001, 00002... counted per table over numeric references
+// already in use, so existing ULID references are ignored), or 'random' (a random number with
+// reference_random_digits digits, 5-8, that is not already used in that table).
+// Internal record ids always stay ULID regardless of this setting.
+export async function generateReference(table: string): Promise<string> {
+  const settings = get(_app_settings) || {};
+  const format = settings.reference_format || 'ulid';
+
+  if (format === 'sequence') {
+    const references = await referencesInTable(table);
+    const max = references.reduce((m, r) => (/^\d+$/.test(r) ? Math.max(m, Number(r)) : m), 0);
+    return String(max + 1).padStart(5, '0');
+  }
+
+  if (format === 'random') {
+    const digits = Math.min(8, Math.max(5, Number(settings.reference_random_digits) || 6));
+    const min = 10 ** (digits - 1);
+    const existing = new Set(await referencesInTable(table));
+    for (let attempt = 0; attempt < 20; attempt++) {
+      const candidate = String(min + Math.floor(Math.random() * 9 * min));
+      if (!existing.has(candidate)) {
+        return candidate;
+      }
+    }
+    return ulid();
+  }
+
+  return ulid();
 }
 
 export function format_date(d) {

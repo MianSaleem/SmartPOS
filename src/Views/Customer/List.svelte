@@ -16,9 +16,11 @@ import { _customer } from '@stores/Customer';
 import { _page, _state } from '@stores/AppState';
 import { format_number } from '@helpers/helpers';
 import Pagination from '@shared/Pagination.svelte';
+import ListSearch from '@shared/ListSearch.svelte';
 import { notifications } from '@stores/Notifications';
 
 let page = 1;
+let search = '';
 let loading = true;
 let overdue = false;
 let showModal = false;
@@ -84,12 +86,17 @@ async function deleteCustomer(customer) {
   }
 }
 
+function onSearch() {
+  page = 1;
+  getCustomers();
+}
+
 async function getCustomers() {
   loading = true;
   if (overdue) {
-    data = await _customer.$getOverdue();
+    data = await _customer.$getOverdue(false, search, page);
   } else {
-    data = await _customer.$list(page);
+    data = await _customer.$list(page, search);
   }
   loading = false;
   document.getElementById('listings').scrollTo({ top: 0, left: 0, behavior: 'smooth' });
@@ -112,6 +119,9 @@ function print() {
   <div class="border-dark-200 dark:border-dark-700 flex items-center justify-between border-b px-4 py-2 sm:px-6">
     <div class="min-w-0 flex-1">
       <h1 class="text-lg leading-6 font-medium sm:truncate">{overdue ? $_('Customers reaching limit') : $_('Customers')}</h1>
+    </div>
+    <div class="w-36 shrink-0 sm:w-48 lg:w-64 print:hidden print:dark:hidden">
+      <ListSearch bind:value={search} on:search={onSearch} />
     </div>
     <div class="flex ltr:ml-4 rtl:mr-4 print:hidden print:dark:hidden">
       <button

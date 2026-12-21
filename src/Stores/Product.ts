@@ -1,4 +1,5 @@
 import { Account } from '@app/Models/AccountTransaction';
+import { filterBySearch, normalizeSearchQuery, paginateRows } from '@helpers/listSearch';
 import { error } from '@tauri-apps/plugin-log';
 import { ulid } from 'ulid';
 import { _app_settings, get } from './AppData';
@@ -89,7 +90,7 @@ export const _product = {
     }
   },
 
-  $getLowStock: async function (total = false) {
+  $getLowStock: async function (total = false, query = '', page = 1) {
     // var get_low_stock_products = {
     //   _id: '_design/get_low_stock_products',
     //   views: {
@@ -128,21 +129,68 @@ export const _product = {
     data.rows = data.rows.map(r => r.doc);
     let rows = await _db.rel.parseRelDocs('product', data.rows);
 
+    const mapped = rows.products.map(p => {
+      p.trail = new Account(p.trail);
+      p.unit = rows.units?.find(u => u.id == p.unit) || '';
+      p.category = rows.categories.find(c => c.id == p.category);
+      p.taxes = p.taxes.map(it => rows.taxes.find(t => t.id == it));
+      return p;
+    });
+    if (normalizeSearchQuery(query)) {
+      const settings = get(_app_settings);
+      const filtered = filterBySearch(mapped, query, [
+        'name',
+        'code',
+        'alt_name',
+        'symbology',
+        'type',
+        'category.name',
+        'unit.name',
+        'taxes.name',
+      ]);
+      return paginateRows(filtered, page, Number(settings.rows_per_page || 10));
+    }
     return {
       total_rows: data.total_rows,
       offset: data.offset,
-      rows: rows.products.map(p => {
-        p.trail = new Account(p.trail);
-        p.unit = rows.units?.find(u => u.id == p.unit) || '';
-        p.category = rows.categories.find(c => c.id == p.category);
-        p.taxes = p.taxes.map(it => rows.taxes.find(t => t.id == it));
-        return p;
-      }),
+      rows: mapped,
     };
   },
 
-  $list: async function (page = 1) {
+  $list: async function (page = 1, query = '') {
     const settings = get(_app_settings);
+    if (normalizeSearchQuery(query)) {
+      const all = await _rdb.rel.find('product');
+      const mapped = (all.products || []).map((p: any) => {
+        p.trail = new Account(p.trail);
+        p.unit = all.units?.find((u: any) => u.id == p.unit) || '';
+        p.category = all.categories.find((c: any) => c.id == p.category);
+        p.taxes = (p.taxes || []).map((it: any) => all.taxes.find((t: any) => t.id == it));
+        return p;
+      });
+      const filtered = filterBySearch(mapped, query, [
+        'name',
+        'code',
+        'alt_name',
+        'symbology',
+        'type',
+        'category.name',
+        'unit.name',
+        'taxes.name',
+      ]);
+      const paged = paginateRows(filtered, page, Number(settings.rows_per_page || 10));
+      paged.rows = await Promise.all(
+        paged.rows.map(async (p: any) => {
+          try {
+            p.photo = await _rdb.rel.getAttachment('product', p.id, 'photo');
+          } catch (error) {
+            p.photo = null;
+          }
+          return p;
+        })
+      );
+      return { total_db_rows: filtered.length, ...paged };
+    }
     const limit = Number(settings.rows_per_page || 10) + 1;
 
     let opts = { limit, startkey: null };

@@ -8,7 +8,6 @@ import { location, push, querystring, replace } from '@helpers/router';
 import { _ } from '@app/i18n';
 import Form from './Form.svelte';
 import Show from './Show.svelte';
-import { _sale } from '@stores/Sale';
 import Modal from '@shared/Modal.svelte';
 import { Payment } from '@models/Payment';
 import { AppUser } from '@stores/AppUser';
@@ -16,15 +15,17 @@ import { _payment } from '@stores/Payment';
 import Actions from '@shared/Actions.svelte';
 import { _customer } from '@stores/Customer';
 import { _page } from '@app/Stores/AppState';
-import { _purchase } from '@stores/Purchase';
 import { _supplier } from '@stores/Supplier';
 import Loading from '@shared/Loading.svelte';
 import { _app_settings } from '@stores/AppData';
 import Pagination from '@shared/Pagination.svelte';
+import ListSearch from '@shared/ListSearch.svelte';
 import { notifications } from '@stores/Notifications';
-import { format_number, format_date, format_datetime } from '@helpers/helpers';
+import { format_currency, format_date, format_datetime } from '@helpers/helpers';
+import { reversePaymentAllocations } from '@helpers/paymentAllocation';
 
 let page = 1;
+let search = '';
 let show = false;
 let loading = true;
 let selected = null;
@@ -85,16 +86,11 @@ async function deletePayment(payment) {
   if ($AppUser.admin) {
     const res = await _payment.$delete(payment);
     if (res.deleted) {
+      await reversePaymentAllocations(payment);
       if (payment.type == 'Customer') {
-        if (payment.sale) {
-          await _sale.$updatePaid(payment.sale?.id || payment.sale, payment.amount, true);
-        }
         let customerId = payment.customer?.id || payment.customer;
         await _customer.$updateBalance(customerId, payment.amount, true, 'payment', payment.id, 'Payment Deleted');
       } else if (payment.type == 'Supplier') {
-        if (payment.purchase) {
-          await _purchase.$updatePaid(payment.purchase?.id || payment.purchase, payment.amount, true);
-        }
         let supplierId = payment.supplier?.id || payment.supplier;
         await _supplier.$updateBalance(supplierId, payment.amount, true, 'payment', payment.id, 'Payment Deleted');
       }
@@ -109,9 +105,14 @@ async function deletePayment(payment) {
   }
 }
 
+function onSearch() {
+  page = 1;
+  getPayments();
+}
+
 async function getPayments() {
   loading = true;
-  data = await _payment.$list(page, $AppUser);
+  data = await _payment.$list(page, $AppUser, search);
   loading = false;
   document.getElementById('listings').scrollTo({ top: 0, left: 0, behavior: 'smooth' });
 }
@@ -129,6 +130,9 @@ function print() {
   <div class="border-dark-200 dark:border-dark-700 flex items-center justify-between border-b px-4 py-2 sm:px-6">
     <div class="min-w-0 flex-1">
       <h1 class="text-lg leading-6 font-medium sm:truncate">{$_('Payments')}</h1>
+    </div>
+    <div class="w-36 shrink-0 sm:w-48 lg:w-64 print:hidden print:dark:hidden">
+      <ListSearch bind:value={search} on:search={onSearch} />
     </div>
     <div class="flex ltr:ml-4 rtl:mr-4 print:hidden print:dark:hidden">
       <button
@@ -218,10 +222,10 @@ function print() {
                     {row[row.type.toLowerCase()]?.name || ''}
                   </td>
                   <!-- <td class="px-6 py-3 whitespace-nowrap text-sm ltr:text-right rtl:text-left ">
-                    {format_number(row.tax_amount)}
+                    {format_currency(row.tax_amount)}
                   </td> -->
                   <td class="px-6 py-3 text-right text-sm whitespace-nowrap">
-                    {format_number(row.amount)}
+                    {format_currency(row.amount)}
                   </td>
                   <td class="px-6 py-3 text-sm">
                     <div class="line-clamp-3 min-w-[200px]">

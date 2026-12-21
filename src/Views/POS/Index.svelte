@@ -4,7 +4,6 @@
 // import { dataDir, join } from '@tauri-apps/api/path';
 // import { writeBinaryFile } from '@tauri-apps/api/fs';
 
-import { ulid } from 'ulid';
 import { Invoice } from '@axenda/zatca';
 import { fly } from 'svelte/transition';
 import { location, push } from '@helpers/router';
@@ -28,6 +27,7 @@ import { _app_settings } from '@app/Stores/AppData';
 import { clickOutside } from '@helpers/clickOutside';
 import { notifications } from '@stores/Notifications';
 import { _register, _open_register } from '@stores/Register';
+import { generateReference } from '@helpers/helpers';
 import OpenRegister from '@views/Register/OpenRegister.svelte';
 import { _state, _app_printers, _last_sale, _cash_drawer } from '@stores/AppState';
 import { _order_event, _order_data, _order_open_event, _order_change_event } from '@stores/OrderData';
@@ -157,7 +157,7 @@ async function openNewOrder() {
 
 async function openOrder(reference) {
   let newOrder = new Sale();
-  newOrder.reference = ulid();
+  newOrder.reference = await generateReference('sales');
   newOrder.customer = $_app_settings.default_customer;
   newOrder.user = $AppUser.id;
   newOrder.order_ref = reference || 'A' + (Math.random() * (999 - 99) + 99 + '').split('.')[0];

@@ -10,7 +10,7 @@ import { taxSummary } from '@helpers/Order';
 import { QRRender } from '@helpers/QRRender';
 import { _purchase } from '@stores/Purchase';
 import { _app_settings } from '@stores/AppData';
-import { format_date, format_datetime, format_number, format_quantity } from '@helpers/helpers';
+import { format_date, format_datetime, format_currency, format_quantity } from '@helpers/helpers';
 
 const close = () => dispatch('close');
 const dispatch = createEventDispatcher();
@@ -251,16 +251,16 @@ function print() {
                           {/if}
                         </td>
                         <td class="dark:border-dark-700 border-t px-4 py-2 text-right">
-                          {format_number(item.cost)}
+                          {format_currency(item.cost)}
                         </td>
                         <td class="dark:border-dark-700 border-t px-4 py-2 text-center">
                           {format_quantity(item.base_quantity)}
                         </td>
                         <td class="dark:border-dark-700 border-t px-4 py-2 text-right">
-                          {format_number(item.tax_amount)}
+                          {format_currency(item.tax_amount)}
                         </td>
                         <td class="dark:border-dark-700 border-t px-4 py-2 text-right">
-                          {format_number(item.total)}
+                          {format_currency(item.total)}
                         </td>
                       </tr>
                     {/each}
@@ -273,7 +273,7 @@ function print() {
                         {$_('Total')}
                       </td>
                       <td class="px-4 py-2 text-right font-bold">
-                        {format_number(purchase.total)}
+                        {format_currency(purchase.total)}
                       </td>
                     </tr>
                     <tr>
@@ -281,7 +281,7 @@ function print() {
                         {$_('Total Tax Amount')}
                       </td>
                       <td class="px-4 py-2 text-right font-bold">
-                        {format_number(purchase.total_tax_amount)}
+                        {format_currency(purchase.total_tax_amount)}
                       </td>
                     </tr>
                     <tr>
@@ -289,16 +289,16 @@ function print() {
                         {$_('Grand Total')}
                       </td>
                       <td class="px-4 py-2 text-right font-bold">
-                        {format_number(purchase.grand_total)}
+                        {format_currency(purchase.grand_total)}
                       </td>
                     </tr>
                     <tr>
                       <td colspan="4" class="px-4 py-2 font-medium">{$_('Paid')}</td>
-                      <td class="px-4 py-2 text-right font-bold">{format_number(purchase.paid)}</td>
+                      <td class="px-4 py-2 text-right font-bold">{format_currency(purchase.paid)}</td>
                     </tr>
                     <tr>
                       <td colspan="4" class="px-4 py-2 font-medium">{$_('Balance Due')}</td>
-                      <td class="px-4 py-2 text-right font-bold">{format_number(purchase.grand_total - purchase.paid)}</td>
+                      <td class="px-4 py-2 text-right font-bold">{format_currency(purchase.grand_total - purchase.paid)}</td>
                     </tr>
                   </tfoot>
                 </table>
@@ -352,10 +352,10 @@ function print() {
                             {format_quantity(st.quantity)}
                           </td>
                           <td class="px-4 py-2 text-right">
-                            {format_number(st.total)}
+                            {format_currency(st.total)}
                           </td>
                           <td class="px-4 py-2 text-right">
-                            {format_number(st.amount)}
+                            {format_currency(st.amount)}
                           </td>
                         </tr>
                       {/each}
@@ -366,7 +366,7 @@ function print() {
                           {$_('Total Tax Amount')}
                         </td>
                         <td class="px-4 py-2 text-right font-bold">
-                          {format_number(purchase.total_tax_amount)}
+                          {format_currency(purchase.total_tax_amount)}
                         </td>
                       </tr>
                     </tfoot>

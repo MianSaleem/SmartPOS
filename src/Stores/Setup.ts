@@ -18,13 +18,21 @@ Pouch.plugin(find).plugin(rel);
 let _db = new Pouch('smartpos');
 let _rdb = _db.setSchema(schema);
 
-_db.viewCleanup().catch(err => error(err));
-_db.compact().catch(err => error(err));
-_db.createIndex({ index: { fields: ['data.sale', '_id'] } }).catch(err => error(err));
-_db.createIndex({ index: { fields: ['data.table', '_id'] } }).catch(err => error(err));
-_db.createIndex({ index: { fields: ['data.product', '_id'] } }).catch(err => error(err));
-_db.createIndex({ index: { fields: ['data.purchase', '_id'] } }).catch(err => error(err));
-_db.createIndex({ index: { fields: ['data.table', 'data.created_at'] } }).catch(err => error(err));
+// The customer view is a second window showing the same app, but it only displays orders
+// pushed via Tauri events — it must not open the database. Running compact()/viewCleanup()/
+// createIndex() there races the main window's writes on the shared IndexedDB and aborts
+// them ("indexed_db_went_bad" / UnknownError). Its URL is /#/?view=customer_view initially.
+export const isCustomerView = window.location.href.includes('customer_view');
+
+if (!isCustomerView) {
+  _db.viewCleanup().catch(err => error(err));
+  _db.compact().catch(err => error(err));
+  _db.createIndex({ index: { fields: ['data.sale', '_id'] } }).catch(err => error(err));
+  _db.createIndex({ index: { fields: ['data.table', '_id'] } }).catch(err => error(err));
+  _db.createIndex({ index: { fields: ['data.product', '_id'] } }).catch(err => error(err));
+  _db.createIndex({ index: { fields: ['data.purchase', '_id'] } }).catch(err => error(err));
+  _db.createIndex({ index: { fields: ['data.table', 'data.created_at'] } }).catch(err => error(err));
+}
 
 async function reloadDB(docs = []) {
   try {

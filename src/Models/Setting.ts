@@ -111,6 +111,11 @@ export class Setting {
   @IsOptional()
   currency_code: string;
 
+  // How the currency is shown next to amounts: its symbol (e.g. $) or its code (e.g. USD).
+  @IsOptional()
+  @IsIn(['symbol', 'code'])
+  currency_display?: string = 'symbol';
+
   @IsNotEmpty()
   number_format: string;
 
@@ -146,6 +151,17 @@ export class Setting {
 
   @IsOptional()
   drive_access_token?: string;
+
+  // Format of user-facing reference numbers (sales, purchases, expenses, payments, keepings):
+  // 'ulid', 'sequence' (00001, 00002...) or 'random'. Defaults to 'ulid' when not set.
+  @IsOptional()
+  @IsIn(['ulid', 'sequence', 'random'])
+  reference_format?: string = 'ulid';
+
+  // Number of digits (5-8) for random reference numbers; only used when reference_format is 'random'.
+  @IsOptional()
+  @IsIn(['5', '6', '7', '8'])
+  reference_random_digits?: string = '6';
 
   // Google OAuth "Desktop app" client, supplied by the user for Drive backups
   @IsOptional()
@@ -193,6 +209,7 @@ export class Setting {
     barcode_weight_length: string = null,
     barcode_weight_divide_by: string = null,
     currency_code: string = null,
+    currency_display: string = 'symbol',
     number_format: string = null,
     decimal_points: string = null,
     quantity_decimal_points: string = null,
@@ -238,6 +255,7 @@ export class Setting {
     this.barcode_weight_length = barcode_weight_length;
     this.barcode_weight_divide_by = barcode_weight_divide_by;
     this.currency_code = currency_code;
+    this.currency_display = currency_display;
     this.number_format = number_format;
     this.decimal_points = decimal_points;
     this.quantity_decimal_points = quantity_decimal_points;

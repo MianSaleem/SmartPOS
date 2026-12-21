@@ -1,5 +1,4 @@
 <script lang="ts">
-import { ulid } from 'ulid';
 import { onMount, tick } from 'svelte';
 import { fly } from 'svelte/transition';
 import SveltyPicker from 'svelty-picker';
@@ -27,7 +26,7 @@ import AutoComplete from '@shared/AutoComplete.svelte';
 import { _app_settings, _settings } from '@stores/AppData';
 
 import { _order_data } from '@app/Stores/OrderData';
-import { format_number, updateProductsTrail } from '@helpers/helpers';
+import { format_currency, generateReference, updateProductsTrail } from '@helpers/helpers';
 import { calculateOrder, onlyDiscount, syncProductQuantity } from '@helpers/Order';
 
 let tax = null;
@@ -130,8 +129,8 @@ function updateItem() {
   hideItemModal();
 }
 
-async function generateReference() {
-  sale.reference = ulid();
+async function newReference() {
+  sale.reference = await generateReference('sales');
 }
 
 async function handleProductSelect(event: any) {
@@ -209,7 +208,7 @@ async function handleSubmit() {
     return form_errors;
   }
   if (!sale.reference) {
-    sale.reference = ulid();
+    sale.reference = await generateReference('sales');
   }
 
   let exists = await _sale.$findByReference(sale.reference, true);
@@ -244,7 +243,7 @@ async function handleSubmit() {
   let cId = sale.customer?.id || sale.customer;
   let customerD = await _customer.$get(cId);
   if (customerD && customerD.due_limit && Number(customerD.balance) + Number(sale.grand_total) > Number(customerD.due_limit)) {
-    form_errors = { customer: $_('Customer due limit of {{x}} is reached', { x: format_number(customerD.due_limit) }) };
+    form_errors = { customer: $_('Customer due limit of {{x}} is reached', { x: format_currency(customerD.due_limit) }) };
     document.getElementById('listings').scrollTo({ top: 0, left: 0, behavior: 'smooth' });
     return form_errors;
   }
@@ -375,7 +374,7 @@ async function handleSubmit() {
                   <button
                     aria-label={$_('Generate')}
                     type="button"
-                    on:click={generateReference}
+                    on:click={newReference}
                     class="text-dark-500 dark:text-dark-400 hover:text-dark-700 dark:hover:text-dark-300 hover:bg-dark-200 dark:hover:bg-dark-900 absolute inset-y-0 flex items-center rounded-r-md px-3 ltr:right-0 rtl:left-0"
                   >
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
@@ -498,9 +497,9 @@ async function handleSubmit() {
                                 </p>
                               </div>
                               <div class="flex w-full items-center justify-end gap-4 sm:w-auto">
-                                <div class="w-20 ltr:text-right rtl:text-left">{format_number(item.discount_amount)}</div>
-                                <div class="w-20 ltr:text-right rtl:text-left">{format_number(item.tax_amount)}</div>
-                                <div class="w-20 font-bold ltr:text-right rtl:text-left">{format_number(item.total)}</div>
+                                <div class="w-20 ltr:text-right rtl:text-left">{format_currency(item.discount_amount)}</div>
+                                <div class="w-20 ltr:text-right rtl:text-left">{format_currency(item.tax_amount)}</div>
+                                <div class="w-20 font-bold ltr:text-right rtl:text-left">{format_currency(item.total)}</div>
                               </div>
                             </div>
                           </div>
@@ -526,28 +525,28 @@ async function handleSubmit() {
                             <div class="flex w-full items-end justify-end gap-4">
                               <div class="w-20 ltr:text-right rtl:text-left">
                                 {#if sale.order_discount_amount && sale.product_discount_amount != sale.total_discount_amount}
-                                  <div>{format_number(sale.product_discount_amount)}</div>
+                                  <div>{format_currency(sale.product_discount_amount)}</div>
                                   <div class=" dark:border-dark-700 border-b">
-                                    + {format_number(sale.order_discount_amount)}
+                                    + {format_currency(sale.order_discount_amount)}
                                   </div>
                                 {/if}
-                                <div class="font-bold">{format_number(sale.total_discount_amount)}</div>
+                                <div class="font-bold">{format_currency(sale.total_discount_amount)}</div>
                               </div>
                               <div class="w-20 ltr:text-right rtl:text-left">
                                 {#if sale.order_tax_amount && sale.product_tax_amount != sale.total_tax_amount}
-                                  <div>{format_number(sale.product_tax_amount)}</div>
+                                  <div>{format_currency(sale.product_tax_amount)}</div>
                                   <div class=" dark:border-dark-700 border-b">
-                                    + {format_number(sale.order_tax_amount)}
+                                    + {format_currency(sale.order_tax_amount)}
                                   </div>
                                 {/if}
-                                <div class="font-bold">{format_number(sale.total_tax_amount)}</div>
+                                <div class="font-bold">{format_currency(sale.total_tax_amount)}</div>
                               </div>
                               <div class="w-20 ltr:text-right rtl:text-left">
                                 {#if sale.total != sale.grand_total}
-                                  <div>{format_number(sale.total)}</div>
+                                  <div>{format_currency(sale.total)}</div>
                                   <div class=" dark:border-dark-700 border-b">&nbsp;</div>
                                 {/if}
-                                <div class="font-bold">{format_number(sale.grand_total)}</div>
+                                <div class="font-bold">{format_currency(sale.grand_total)}</div>
                               </div>
                             </div>
                           </div>

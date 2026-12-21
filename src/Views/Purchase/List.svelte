@@ -7,28 +7,34 @@ import { link, pop, location, querystring, push } from '@helpers/router';
 
 import { _ } from '@app/i18n';
 import Show from './Show.svelte';
+import PaymentShow from '@views/Payment/Show.svelte';
 import Modal from '@shared/Modal.svelte';
 import { AppUser } from '@stores/AppUser';
 import { Purchase } from '@models/Purchase';
 import Loading from '@shared/Loading.svelte';
 import { _purchase } from '@stores/Purchase';
+import { _payment } from '@stores/Payment';
 import { _supplier } from '@stores/Supplier';
 import Pagination from '@shared/Pagination.svelte';
-import { syncProductQuantity } from '@helpers/Order';
+import ListSearch from '@shared/ListSearch.svelte';
+import { purchase_balance, syncProductQuantity } from '@helpers/Order';
 import { notifications } from '@stores/Notifications';
 import { _state, _showingDropdown } from '@stores/AppState';
 import ActionsDropdown from '@shared/ActionsDropdown.svelte';
-import { format_number, format_date, format_datetime, updateProductsTrail } from '@helpers/helpers';
+import { format_currency, format_date, format_datetime, updateProductsTrail } from '@helpers/helpers';
 
 let page = 1;
+let search = '';
 let status = null;
 let loading = true;
 let selected = null;
 let showModal = false;
+let selectedPayment = null;
+let showPaymentModal = false;
 let data = { total_rows: 0, offset: 0, rows: [] };
 
 $: {
-  if (showModal) {
+  if (showModal || showPaymentModal) {
     document.body.classList.add('modal-open');
   } else {
     document.body.classList.remove('modal-open');
@@ -67,6 +73,22 @@ function editPurchase(s) {
   push('/purchases/edit/' + s.id);
 }
 
+async function addPayment(p) {
+  const due = purchase_balance(p);
+  if (due > 0) {
+    push(`/payments?add=yes&type=Supplier&supplier=${p.supplier?.id || p.supplier}&purchase=${p.id}&amount=${due}`);
+  } else {
+    // Already paid: show the payment detail instead of the payment form.
+    const payment = await _payment.$getByPurchase(p.id);
+    if (payment) {
+      selectedPayment = payment;
+      showPaymentModal = true;
+    } else {
+      notifications.info($_('The purchase is already paid.'));
+    }
+  }
+}
+
 function hideShowModal() {
   selected = new Purchase();
   showModal = false;
@@ -93,9 +115,14 @@ async function deletePurchase(purchase) {
   }
 }
 
+function onSearch() {
+  page = 1;
+  getPurchases();
+}
+
 async function getPurchases() {
   loading = true;
-  data = await _purchase.$list(page, $AppUser, status);
+  data = await _purchase.$list(page, $AppUser, status, search);
   // data.rows = data.rows.map(r => ({ ...r.doc.data, id: r.doc._id }));
   loading = false;
   if (document.getElementById('listings')) {
@@ -126,6 +153,9 @@ function print() {
           ({$_('Pending')})
         {/if}
       </h1>
+    </div>
+    <div class="w-36 shrink-0 sm:w-48 lg:w-64 print:hidden print:dark:hidden">
+      <ListSearch bind:value={search} on:search={onSearch} />
     </div>
     <div class="flex ltr:ml-4 rtl:mr-4 print:hidden print:dark:hidden">
       <button
@@ -226,23 +256,33 @@ function print() {
                     {#if row.total_discount_amount}
                       <div>
                         <span class="text-dark-500 dark:text-dark-400">{$_('Discount')}:</span>
-                        {format_number(row.total_discount_amount)}
+                        {format_currency(row.total_discount_amount)}
                       </div>
                     {/if}
                     <div>
                       <span class="text-dark-500 dark:text-dark-400">{$_('Tax')}:</span>
-                      {format_number(row.total_tax_amount) || ''}
+                      {format_currency(row.total_tax_amount) || ''}
                     </div>
                     <div>
                       <span class="text-dark-500 dark:text-dark-400">{$_('Total')}:</span>
-                      <strong>{format_number(row.grand_total) || ''}</strong>
+                      <strong>{format_currency(row.grand_total) || ''}</strong>
+                    </div>
+                    <div>
+                      <span class="text-dark-500 dark:text-dark-400">{$_('Balance Due')}:</span>
+                      {format_currency(purchase_balance(row))}
                     </div>
                   </td>
                   <!-- <td class="px-6 py-3 whitespace-nowrap text-sm ltr:text-right rtl:text-left ">
-                    {format_number(row.grand_total) || ''}
+                    {format_currency(row.grand_total) || ''}
                   </td> -->
                   <td data-no-row-click class="w-16 ltr:pr-6 rtl:pl-6 print:hidden print:dark:hidden">
-                    <ActionsDropdown data={row} showData={showPurchase} editData={editPurchase} deleteData={deletePurchase} />
+                    <ActionsDropdown
+                      data={row}
+                      showData={showPurchase}
+                      editData={editPurchase}
+                      addPayment={addPayment}
+                      deleteData={deletePurchase}
+                    />
                   </td>
                 </tr>
               {/each}
@@ -264,5 +304,11 @@ function print() {
 {#if showModal}
   <Modal on:close={() => (showModal = false)} closeable={false} maxWidth="max-w-3xl">
     <Show purchase={selected} on:close={hideShowModal} />
+  </Modal>
+{/if}
+
+{#if showPaymentModal}
+  <Modal on:close={() => (showPaymentModal = false)} closeable={false} maxWidth="max-w-3xl">
+    <PaymentShow payment={selectedPayment} on:close={() => (showPaymentModal = false)} />
   </Modal>
 {/if}

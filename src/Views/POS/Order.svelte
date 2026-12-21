@@ -5,7 +5,6 @@ import { invoke } from '@tauri-apps/api/core';
 import { info, error } from '@tauri-apps/plugin-log';
 
 import dayjs from 'dayjs';
-import { ulid } from 'ulid';
 import throttle from 'lodash/throttle';
 import { fly } from 'svelte/transition';
 import { validate } from 'class-validator';
@@ -39,7 +38,7 @@ import CustomerForm from '../Customer/Form.svelte';
 import InputNumber from '@shared/InputNumber.svelte';
 import { notifications } from '@stores/Notifications';
 import { _state, _last_sale } from '@stores/AppState';
-import { format_decimal, format_number, updateProductsTrail } from '@helpers/helpers';
+import { format_decimal, format_number, generateReference, updateProductsTrail } from '@helpers/helpers';
 import { calculateOrder, onlyDiscount, sale_payable, syncProductQuantity } from '@helpers/Order';
 import { _order_data, _order_event, _order_customer_event } from '@stores/OrderData';
 
@@ -98,20 +97,32 @@ $: {
 // default customer, resumed orders and newly added customers, not only after picking one by hand.
 $: order_customer = (sale && customers.find(c => c.id == (sale.customer?.id || sale.customer))) || null;
 
+// These stores outlive this component (module singletons), and subscribe() replays the
+// current value synchronously. Clear each event once handled — otherwise remounting
+// (e.g. returning to POS from another route) replays the last product event and
+// handleProductSelect() bumps that item's quantity by one.
+let handledProductEvent = null;
+let handledCustomerEvent = null;
 const productEvent = _order_event.subscribe(event => {
-  if (event) {
+  if (event && event !== handledProductEvent) {
+    handledProductEvent = event;
     handleProductSelect(event);
+    _order_event.set(null);
   }
 });
 const customerEvent = _order_customer_event.subscribe(event => {
-  if (event) {
+  if (event && event !== handledCustomerEvent) {
+    handledCustomerEvent = event;
     customerAdded(event);
+    _order_customer_event.set(null);
   }
 });
 onDestroy(() => {
   saveOrder();
   productEvent();
   customerEvent();
+  _order_event.set(null);
+  _order_customer_event.set(null);
 });
 
 onMount(async () => {
@@ -157,15 +168,22 @@ function clearNotes() {
 const saveOrder = throttle(async () => {
   // console.log('called', new Date().getTime());
   if (sale.order_id) {
-    let order = await _order.$get(sale.order_id);
-    let o = { ...sale, id: order.id, rev: order.rev };
-    order = await _order.$save(o);
+    try {
+      let order = await _order.$get(sale.order_id);
+      let o = { ...sale, id: order.id, rev: order.rev };
+      order = await _order.$save(o);
 
-    // emit('order_updated', { order: o, customer, user: $AppUser });
-    // console.log(`Order ${order.id} updated.`);
-    await invoke('order_updated', { data: JSON.stringify({ order: o, customer: order_customer, user: $AppUser }) }).catch(err =>
-      error(err)
-    );
+      // emit('order_updated', { order: o, customer, user: $AppUser });
+      // console.log(`Order ${order.id} updated.`);
+      await invoke('order_updated', { data: JSON.stringify({ order: o, customer: order_customer, user: $AppUser }) }).catch(err =>
+        error(err)
+      );
+    } catch (err) {
+      // Callers discard this promise (reactive block, onDestroy), so an IndexedDB
+      // failure here must be logged, not surface as an unhandled rejection. The
+      // in-memory sale is re-saved on the next change.
+      error(err);
+    }
   }
 }, 250);
 
@@ -239,6 +257,7 @@ function handleProductSelect(event: any) {
 function showPaymentModal() {
   if (sale.items && sale.items.length) {
     paymentModal = true;
+    clearNotes();
     payment.amount = sale.grand_total + sale.rounding;
     if (!payment.method) {
       payment.method = $_app_settings.payment_methods[0];
@@ -344,12 +363,12 @@ async function handleSubmit() {
   }
 
   if (!sale.reference) {
-    sale.reference = ulid();
+    sale.reference = await generateReference('sales');
   }
 
   let exists = await _sale.$findByReference(sale.reference, true);
   if (exists) {
-    sale.reference = ulid();
+    sale.reference = await generateReference('sales');
     // if (!sale.id) {
     // notifications.error($_('Error!'), $_('Reference is already used'));
     // return false;
@@ -479,7 +498,7 @@ async function handleSubmit() {
         payment.date = sale.date;
         payment.user = sale.user;
         payment.type = 'Customer';
-        payment.reference = ulid();
+        payment.reference = await generateReference('payments');
         payment.customer = sale.customer?.id || sale.customer;
         if ($_open_register) {
           payment.register_id = $_open_register.id;
@@ -496,6 +515,7 @@ async function handleSubmit() {
       }
       _last_sale.set(res.id);
       deleteOrder(false);
+      clearNotes();
       paymentModal = false;
       notifications.success($_('Success!'), $_('Sale has been saved.'));
       sale.customer = '';

@@ -1,3 +1,4 @@
+import { filterBySearch, normalizeSearchQuery, paginateRows } from '@helpers/listSearch';
 import { error } from '@tauri-apps/plugin-log';
 import { ulid } from 'ulid';
 import { _app_settings, get } from './AppData';
@@ -52,8 +53,13 @@ export const _gift_card = {
       .catch(err => error(err));
   },
 
-  $list: async function (page = 1) {
+  $list: async function (page = 1, query = '') {
     const settings = get(_app_settings);
+    if (normalizeSearchQuery(query)) {
+      const all = await _rdb.rel.find('gift_card');
+      const filtered = filterBySearch(all.gift_cards || [], query, ['number']);
+      return { total_db_rows: filtered.length, ...paginateRows(filtered, page, Number(settings.rows_per_page || 10)) };
+    }
     const limit = Number(settings.rows_per_page || 10) + 1;
 
     let opts = { limit, startkey: null };

@@ -16,10 +16,12 @@ import { _product } from '@stores/Product';
 import Actions from '@shared/Actions.svelte';
 import Loading from '@shared/Loading.svelte';
 import Pagination from '@shared/Pagination.svelte';
+import ListSearch from '@shared/ListSearch.svelte';
 import { notifications } from '@stores/Notifications';
 import { format_number, format_quantity } from '@helpers/helpers';
 
 let page = 1;
+let search = '';
 let alerts = false;
 let loading = true;
 let showData = false;
@@ -94,12 +96,17 @@ async function deleteProduct(product) {
   }
 }
 
+function onSearch() {
+  page = 1;
+  getProducts();
+}
+
 async function getProducts() {
   loading = true;
   if (alerts) {
-    data = await _product.$getLowStock();
+    data = await _product.$getLowStock(false, search, page);
   } else {
-    data = await _product.$list(page);
+    data = await _product.$list(page, search);
   }
   // data.rows = data.rows.map(r => ({ ...r.doc.data, id: r.doc._id }));
   loading = false;
@@ -128,6 +135,9 @@ function print() {
           </span>
         {/if}
       </h1>
+    </div>
+    <div class="w-36 shrink-0 sm:w-48 lg:w-64 print:hidden print:dark:hidden">
+      <ListSearch bind:value={search} on:search={onSearch} />
     </div>
     <div class="flex ltr:ml-4 rtl:mr-4 print:hidden print:dark:hidden">
       <button

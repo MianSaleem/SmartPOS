@@ -259,6 +259,23 @@ function addPaymentMethod() {
   settings.payment_methods = settings.payment_methods;
 }
 
+// Logo dimensions must be between 200x60px and 400x200px, with a maximum size of 500kb.
+const LOGO_MIN_WIDTH = 200;
+const LOGO_MIN_HEIGHT = 60;
+const LOGO_MAX_WIDTH = 1024;
+const LOGO_MAX_HEIGHT = 250;
+const LOGO_MAX_SIZE = 500;
+
+function isLogoSizeValid(logoImg, size) {
+  return (
+    size <= LOGO_MAX_SIZE &&
+    logoImg.naturalWidth >= LOGO_MIN_WIDTH &&
+    logoImg.naturalWidth <= LOGO_MAX_WIDTH &&
+    logoImg.naturalHeight >= LOGO_MIN_HEIGHT &&
+    logoImg.naturalHeight <= LOGO_MAX_HEIGHT
+  );
+}
+
 async function logoChanged(e) {
   logo = e.target.files[0];
   if (logo) {
@@ -268,9 +285,10 @@ async function logoChanged(e) {
     let logoImg = document.getElementById('logoImg');
     logoImg.src = URL.createObjectURL(logo);
     setTimeout(() => {
-      if (size > 500 || logoImg.naturalWidth > 400 || logoImg.naturalHeight > 200) {
+      if (!isLogoSizeValid(logoImg, size)) {
         document.getElementById('photo').value = '';
-        form_errors['photo'] = $_('Maximum logo dimensions are 400x200px and size of 500kb');
+        logo = null;
+        form_errors['photo'] = $_('Logo dimensions must be between 200x60px and 1000x250px and size of 500kb');
         document.getElementById('listings').scrollTo({ top: 0, left: 0, behavior: 'smooth' });
         return form_errors;
       }
@@ -310,11 +328,32 @@ async function prepareAttachment(file) {
 }
 
 async function removeAttachment(name) {
-  let res = await _settings.$removeAttachment(name);
-  if (res) {
-    window.location.reload();
-    window.localStorage.setItem('settings_saved', '1');
-    return true;
+  try {
+    let res = await _settings.$removeAttachment(name);
+    if (res) {
+      window.localStorage.setItem('settings_saved', '1');
+      window.location.reload();
+      return true;
+    }
+    notifications.error($_('Error!'), $_('Unable to delete the image.'));
+  } catch (err) {
+    console.error(err);
+    notifications.error($_('Error!'), (err as Error)?.message || String(err));
+  }
+}
+
+// Discards a newly picked image that has not been saved yet; the saved attachment (if any) is untouched.
+function clearPendingImage(name) {
+  if (name === 'logo') {
+    logo = null;
+    let input = document.getElementById('photo');
+    if (input) input.value = '';
+    form_errors['photo'] = null;
+  } else {
+    header_image = null;
+    let input = document.getElementById('header_image');
+    if (input) input.value = '';
+    form_errors['header_image'] = null;
   }
 }
 
@@ -324,8 +363,8 @@ async function handleSubmit() {
     if (logo) {
       let logoImg = document.getElementById('logoImg');
       let size = Math.ceil(logo.size / Math.pow(1024, Math.floor(Math.log(logo.size) / Math.log(1024))));
-      if (size > 200 || logoImg.naturalWidth > 400 || logoImg.naturalHeight > 500) {
-        form_errors['photo'] = $_('Maximum logo dimensions are 400px x 200px and size of 500kb');
+      if (!isLogoSizeValid(logoImg, size)) {
+        form_errors['photo'] = $_('Logo dimensions must be between 200x60px and 400x200px and size of 500kb');
         document.getElementById('listings').scrollTo({ top: 0, left: 0, behavior: 'smooth' });
         return form_errors;
       }
@@ -665,7 +704,33 @@ async function handleSubmit() {
                   >
                     {$_('Change')}
                   </button>
+                  {#if settings.logo}
+                    <Confirm confirmText="Yes, delete" cancelText="No" let:confirm={confirmThis}>
+                      <button
+                        type="button"
+                        on:click={() => confirmThis(() => removeAttachment('logo'))}
+                        class="bg-error-600 text-error-50 hover:bg-error-550 dark:hover:bg-error-600 rounded-md border border-transparent px-3 py-2 text-sm leading-4 font-medium shadow-xs focus:ring-2 focus:ring-indigo-500 focus:ring-offset-0 focus:outline-hidden ltr:ml-5 rtl:mr-5"
+                      >
+                        {$_('Delete')}
+                      </button>
+                      <span slot="title">{$_('Delete logo?')}</span>
+                      <span slot="description">
+                        {$_('You will not be able to revert this!')}<br />{$_('Are you sure to delete the data?')}
+                      </span>
+                    </Confirm>
+                  {:else if logo}
+                    <button
+                      type="button"
+                      on:click={() => clearPendingImage('logo')}
+                      class="bg-error-600 text-error-50 hover:bg-error-550 dark:hover:bg-error-600 rounded-md border border-transparent px-3 py-2 text-sm leading-4 font-medium shadow-xs focus:ring-2 focus:ring-indigo-500 focus:ring-offset-0 focus:outline-hidden ltr:ml-5 rtl:mr-5"
+                    >
+                      {$_('Delete')}
+                    </button>
+                  {/if}
                 </div>
+                <p class="mt-2 text-sm">
+                  {$_('Logo dimensions must be between 200x60px and 400x200px and size of 500kb')}
+                </p>
                 <FormError errors={form_errors} key="photo" />
               </div>
 
@@ -920,6 +985,45 @@ async function handleSubmit() {
               </div>
 
               <div class="sm:col-span-4 xl:col-span-3">
+                <label for="reference_format" class="label">
+                  {$_('Reference format')}
+                </label>
+                <div class="mt-1">
+                  <select bind:value={settings.reference_format} id="reference_format" name="reference_format" class="input">
+                    <option value="ulid">{$_('ULID')}</option>
+                    <option value="sequence">{$_('Sequence (00001, 00002…)')}</option>
+                    <option value="random">{$_('Random number')}</option>
+                  </select>
+                </div>
+                <!-- <p class="mt-1 text-xs">
+                  {$_('For new sales, purchases, expenses, payments and keepings. Sequence counts per type.')}
+                </p> -->
+                <FormError errors={form_errors} key="reference_format" />
+              </div>
+
+              {#if settings.reference_format == 'random'}
+                <div class="sm:col-span-4 xl:col-span-3">
+                  <label for="reference_random_digits" class="label">
+                    {$_('Random reference digits')}
+                  </label>
+                  <div class="mt-1">
+                    <select
+                      bind:value={settings.reference_random_digits}
+                      id="reference_random_digits"
+                      name="reference_random_digits"
+                      class="input"
+                    >
+                      <option value="5">5</option>
+                      <option value="6">6</option>
+                      <option value="7">7</option>
+                      <option value="8">8</option>
+                    </select>
+                  </div>
+                  <FormError errors={form_errors} key="reference_random_digits" />
+                </div>
+              {/if}
+
+              <div class="sm:col-span-4 xl:col-span-3">
                 <label for="overselling" class="label">
                   {$_('Overselling')}
                 </label>
@@ -1168,9 +1272,29 @@ async function handleSubmit() {
                   {$_('Currency code')}
                 </label>
                 <div class="mt-1">
-                  <input type="text" bind:value={settings.currency_code} name="currency_code" id="currency_code" class="input" />
+                  <input
+                    type="text"
+                    bind:value={settings.currency_code}
+                    name="currency_code"
+                    id="currency_code"
+                    class="input"
+                    placeholder="USD"
+                  />
                 </div>
                 <FormError errors={form_errors} key="currency_code" />
+              </div>
+
+              <div class="sm:col-span-6 xl:col-span-3">
+                <label for="currency_display" class="label">
+                  {$_('Currency display')}
+                </label>
+                <div class="mt-1">
+                  <select bind:value={settings.currency_display} id="currency_display" name="currency_display" class="input">
+                    <option value="symbol">{$_('Symbol')}</option>
+                    <option value="code">{$_('Code')}</option>
+                  </select>
+                </div>
+                <FormError errors={form_errors} key="currency_display" />
               </div>
 
               <div class="sm:col-span-6 xl:col-span-3">
@@ -1331,6 +1455,14 @@ async function handleSubmit() {
                         {$_('You will not be able to revert this!')}<br />{$_('Are you sure to delete the data?')}
                       </span>
                     </Confirm>
+                  {:else if header_image}
+                    <button
+                      type="button"
+                      on:click={() => clearPendingImage('header_image')}
+                      class="bg-error-600 text-error-50 hover:bg-error-550 dark:hover:bg-error-600 mt-4 rounded-md border border-transparent px-3 py-2 text-sm leading-4 font-medium shadow-xs focus:ring-2 focus:ring-indigo-500 focus:ring-offset-0 focus:outline-hidden ltr:ml-5 rtl:mr-5"
+                    >
+                      {$_('Delete')}
+                    </button>
                   {/if}
                 </div>
               </div>

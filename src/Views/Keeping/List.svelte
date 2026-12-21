@@ -15,6 +15,7 @@ import { _customer } from '@stores/Customer';
 import { _supplier } from '@stores/Supplier';
 import Loading from '@shared/Loading.svelte';
 import Pagination from '@shared/Pagination.svelte';
+import ListSearch from '@shared/ListSearch.svelte';
 import { notifications } from '@stores/Notifications';
 import { _state, _showingDropdown } from '@stores/AppState';
 import ActionsDropdown from '@shared/ActionsDropdown.svelte';
@@ -22,6 +23,7 @@ import { syncProductQuantityForKeeping } from '@helpers/Order';
 import { format_number, format_date, format_datetime, updateProductsTrail } from '@helpers/helpers';
 
 let page = 1;
+let search = '';
 let type = null;
 let loading = true;
 let selected = null;
@@ -102,9 +104,14 @@ async function deleteKeeping(keeping) {
   }
 }
 
+function onSearch() {
+  page = 1;
+  getKeepings();
+}
+
 async function getKeepings() {
   loading = true;
-  data = await _keeping.$list(page, $AppUser, type);
+  data = await _keeping.$list(page, $AppUser, type, search);
   // data.rows = data.rows.map(r => ({ ...r.doc.data, id: r.doc._id }));
   loading = false;
   if (document.getElementById('listings')) {
@@ -135,6 +142,9 @@ function print() {
           ({$_(type)})
         {/if}
       </h1>
+    </div>
+    <div class="w-36 shrink-0 sm:w-48 lg:w-64 print:hidden print:dark:hidden">
+      <ListSearch bind:value={search} on:search={onSearch} />
     </div>
     <div class="flex ltr:ml-4 rtl:mr-4 print:hidden print:dark:hidden">
       <button

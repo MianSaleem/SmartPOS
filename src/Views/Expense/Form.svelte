@@ -1,5 +1,4 @@
 <script lang="ts">
-import { ulid } from 'ulid';
 import dayjs from 'dayjs';
 import SveltyPicker from 'svelty-picker';
 import { validate } from 'class-validator';
@@ -15,7 +14,7 @@ import { _expense } from '@stores/Expense';
 import Select from '@shared/Select.svelte';
 import FormError from '@shared/FormError.svelte';
 import { notifications } from '@stores/Notifications';
-import { calculate_tax, format_decimal, format_number } from '@helpers/helpers';
+import { calculate_tax, format_decimal, format_currency, generateReference } from '@helpers/helpers';
 
 const dispatch = createEventDispatcher();
 const close = () => dispatch('close');
@@ -66,7 +65,7 @@ async function handleSubmit() {
     expense.user = $AppUser.id;
   }
   if (!expense.reference) {
-    expense.reference = ulid();
+    expense.reference = await generateReference('expenses');
   }
   // class-validator only validates class instances; stored records are plain objects (see Category/Form)
   form_errors = await validate(Object.assign(new Expense(), expense)).then(errors => {
@@ -198,9 +197,9 @@ async function handleSubmit() {
               </div>
 
               <div class="font-mono text-sm sm:col-span-6">
-                {$_('Net Amount')}: {expense.net_amount ? format_number(expense.net_amount) : 0},
-                {$_('Tax Amount')}: {expense.tax_amount ? format_number(expense.tax_amount) : 0},
-                <strong>{$_('Total')}: {expense.total ? format_number(expense.total) : 0}</strong>
+                {$_('Net Amount')}: {expense.net_amount ? format_currency(expense.net_amount) : 0},
+                {$_('Tax Amount')}: {expense.tax_amount ? format_currency(expense.tax_amount) : 0},
+                <strong>{$_('Total')}: {expense.total ? format_currency(expense.total) : 0}</strong>
               </div>
             {/if}
 

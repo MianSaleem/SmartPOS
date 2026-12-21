@@ -17,10 +17,12 @@ import Actions from '@shared/Actions.svelte';
 import Loading from '@shared/Loading.svelte';
 import { _app_settings } from '@stores/AppData';
 import Pagination from '@shared/Pagination.svelte';
+import ListSearch from '@shared/ListSearch.svelte';
 import { notifications } from '@stores/Notifications';
-import { format_number, format_date, format_datetime } from '@helpers/helpers';
+import { format_currency, format_date, format_datetime } from '@helpers/helpers';
 
 let page = 1;
+let search = '';
 let show = false;
 let loading = true;
 let selected = null;
@@ -93,9 +95,14 @@ async function deleteExpense(expense) {
   }
 }
 
+function onSearch() {
+  page = 1;
+  getExpenses();
+}
+
 async function getExpenses() {
   loading = true;
-  data = await _expense.$list(page, $AppUser);
+  data = await _expense.$list(page, $AppUser, search);
   loading = false;
   document.getElementById('listings').scrollTo({ top: 0, left: 0, behavior: 'smooth' });
 }
@@ -113,6 +120,9 @@ function print() {
   <div class="border-dark-200 dark:border-dark-700 flex items-center justify-between border-b px-4 py-2 sm:px-6">
     <div class="min-w-0 flex-1">
       <h1 class="text-lg leading-6 font-medium sm:truncate">{$_('Expenses')}</h1>
+    </div>
+    <div class="w-36 shrink-0 sm:w-48 lg:w-64 print:hidden print:dark:hidden">
+      <ListSearch bind:value={search} on:search={onSearch} />
     </div>
     <div class="flex ltr:ml-4 rtl:mr-4 print:hidden print:dark:hidden">
       <button
@@ -200,21 +210,21 @@ function print() {
                     {row.reference || ''}
                   </td> -->
                   <!-- <td class="px-6 py-3 whitespace-nowrap text-sm ltr:text-right rtl:text-left ">
-                    {format_number(row.net_amount)}
+                    {format_currency(row.net_amount)}
                   </td> -->
                   <!-- <td class="px-6 py-3 whitespace-nowrap text-sm ltr:text-right rtl:text-left ">
-                    {format_number(row.tax_amount)}
+                    {format_currency(row.tax_amount)}
                   </td> -->
                   <td class="px-6 py-3 text-right text-sm whitespace-nowrap">
                     {#if row.tax_amount}
                       <div>
                         <span class="text-dark-500 print:hidden">{$_('Tax')}:</span>
-                        {format_number(row.tax_amount)}
+                        {format_currency(row.tax_amount)}
                       </div>
                     {/if}
                     <div>
                       <span class="text-dark-500 print:hidden">{$_('Total')}:</span>
-                      {format_number(row.total)}
+                      {format_currency(row.total)}
                     </div>
                   </td>
                   <td class="truncate px-6 py-3 text-sm">

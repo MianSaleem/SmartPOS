@@ -1,5 +1,4 @@
 <script lang="ts">
-import { ulid } from 'ulid';
 import dayjs from 'dayjs';
 import { parse } from 'qs';
 import { fly } from 'svelte/transition';
@@ -11,18 +10,17 @@ import { createEventDispatcher, onMount } from 'svelte';
 import { replace, querystring, location } from '@helpers/router';
 
 import { _ } from '@app/i18n';
-import { _sale } from '@stores/Sale';
 import { AppUser } from '@stores/AppUser';
 import { _payment } from '@stores/Payment';
 import Select from '@shared/Select.svelte';
 import { _customer } from '@stores/Customer';
-import { _purchase } from '@stores/Purchase';
 import { _supplier } from '@stores/Supplier';
 import { _gift_card } from '@stores/GiftCard';
 import { _app_settings } from '@stores/AppData';
 import FormError from '@shared/FormError.svelte';
 import { notifications } from '@stores/Notifications';
-import { format_decimal, format_number } from '@helpers/helpers';
+import { format_decimal, format_currency, generateReference } from '@helpers/helpers';
+import { allocatePayment, reversePaymentAllocations } from '@helpers/paymentAllocation';
 import Loading from '@app/Shared/Loading.svelte';
 import Modal from '@shared/Modal.svelte';
 import { Customer } from '@models/Customer';
@@ -205,7 +203,7 @@ async function handleSubmit() {
     payment.user = $AppUser.id;
   }
   if (!payment.reference) {
-    payment.reference = ulid();
+    payment.reference = await generateReference('payments');
   }
   // class-validator only validates class instances; stored records are plain objects (see Category/Form)
   form_errors = await validate(Object.assign(new Payment(), payment)).then(errors => {
@@ -244,32 +242,25 @@ async function handleSubmit() {
     let res = payment.id ? await _payment.$update(payment.id, payment) : await _payment.$create(payment);
     if (res.id) {
       if (old_payment && old_payment?.id && old_payment.type) {
-        // await syncPayment(old_payment, true); // TODO
+        await reversePaymentAllocations(old_payment);
         if (old_payment.type == 'Customer') {
-          if (old_payment.sale) {
-            await _sale.$updatePaid(old_payment.sale?.id || old_payment.sale, old_payment.amount, true);
-          }
           let customerId = old_payment.customer?.id || old_payment.customer;
           await _customer.$updateBalance(customerId, old_payment.amount, false, 'payment', old_payment.id, 'Editing Payment');
         } else if (old_payment.type == 'Supplier') {
-          if (old_payment.purchase) {
-            await _purchase.$updatePaid(old_payment.purchase?.id || old_payment.purchase, old_payment.amount, true);
-          }
           let supplierId = old_payment.supplier?.id || old_payment.supplier;
           await _supplier.$updateBalance(supplierId, old_payment.amount, false, 'payment', old_payment.id, 'Editing Payment');
         }
       }
-      // await syncPayment(payment); // TODO
+      // Settle previous dues (linked order first, then oldest due sales/purchases) and record
+      // the split on the payment so a later edit/delete can reverse it exactly.
+      payment.allocations = await allocatePayment(payment);
+      payment.id = res.id;
+      payment.rev = res.rev;
+      await _payment.$update(res.id, payment);
       if (payment.type == 'Customer') {
-        if (payment.sale) {
-          await _sale.$updatePaid(payment.sale?.id || payment.sale, payment.amount);
-        }
         let customerId = payment.customer?.id || payment.customer;
         await _customer.$updateBalance(customerId, payment.amount, true, 'payment', res.id, 'Payment Saved');
       } else if (payment.type == 'Supplier') {
-        if (payment.purchase) {
-          await _purchase.$updatePaid(payment.purchase?.id || payment.purchase, payment.amount);
-        }
         let supplierId = payment.supplier?.id || payment.supplier;
         await _supplier.$updateBalance(supplierId, payment.amount, true, 'payment', res.id, 'Payment Saved');
       }
@@ -418,16 +409,16 @@ async function handleSubmit() {
                 {#if balance}
                   {#if balance > 0}
                     <div transition:fly|global={{ duration: 100, y: -25 }} class="text-sm text-yellow-500">
-                      {$_('Due Amount: {{x}}', { x: format_number(balance) })}
+                      {$_('Due Amount: {{x}}', { x: format_currency(balance) })}
                       {#if old_payment && payment.id}
-                        + {format_number(old_payment.amount)}
+                        + {format_currency(old_payment.amount)}
                       {/if}
                     </div>
                   {:else}
                     <div transition:fly|global={{ duration: 100, y: -25 }} class="text-sm text-green-500">
-                      {$_('Advance Amount: {{x}}', { x: format_number(balance) })}
+                      {$_('Advance Amount: {{x}}', { x: format_currency(balance) })}
                       {#if old_payment && payment.id}
-                        - {format_number(old_payment.amount)}
+                        - {format_currency(old_payment.amount)}
                       {/if}
                     </div>
                   {/if}
@@ -464,7 +455,7 @@ async function handleSubmit() {
                     />
                   </div>
                   {#if gift_card}
-                    <span class="text-sm">{$_('Balance')}: {format_number(gift_card.balance)}</span>
+                    <span class="text-sm">{$_('Balance')}: {format_currency(gift_card.balance)}</span>
                   {/if}
                   <FormError errors={form_errors} key="card_number" />
                 </div>

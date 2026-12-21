@@ -1,4 +1,5 @@
 import { format_decimal } from '@helpers/helpers';
+import { filterBySearch, normalizeSearchQuery, paginateRows } from '@helpers/listSearch';
 import { error } from '@tauri-apps/plugin-log';
 import { ulid } from 'ulid';
 import { _app_settings, get } from './AppData';
@@ -104,9 +105,13 @@ export const _purchase = {
 
   $findByReference: async function (reference: string, include_docs = false) {
     return await _db
-      .createIndex({ index: { fields: ['data.reference'] } })
+      .createIndex({ index: { fields: ['data.reference', 'data.table'] } })
       .then(async res => {
-        let purchases = await _db.find({ include_docs, use_index: [res.id], selector: { 'data.reference': reference } });
+        let purchases = await _db.find({
+          include_docs,
+          use_index: [res.id],
+          selector: { 'data.reference': reference, 'data.table': 'purchases' },
+        });
         if (include_docs) {
           let data = await _rdb.rel.parseRelDocs('purchase', purchases.docs);
           return data.purchases[0];
@@ -116,7 +121,7 @@ export const _purchase = {
       .catch(err => error(err));
   },
 
-  $list: async function (page = 1, user = null, status = null) {
+  $list: async function (page = 1, user = null, status = null, query = '') {
     let total = null;
     let selector = {};
     let purchases = null;
@@ -140,8 +145,7 @@ export const _purchase = {
     const skip = Math.floor(page * limit) - limit;
     await _db.createIndex({ index: { fields: ['data.date', 'data.table', 'data.status', 'data.user'] } }).then(async res => {
       purchases = await _db.find({
-        skip,
-        limit,
+        ...(normalizeSearchQuery(query) ? {} : { skip, limit }),
         selector: selector,
         use_index: [res.id],
         sort: [{ 'data.date': 'desc' }],
@@ -175,15 +179,28 @@ export const _purchase = {
       total = await _db.allDocs({ startkey: 'purchase', endkey: 'purchase\ufff0' });
     }
 
+    const mapped = rows.purchases.map(p => {
+      p.user = rows.users.find(c => c.id == p.user);
+      p.supplier = rows.suppliers.find(u => u.id == p.supplier);
+      return p;
+    });
+    if (normalizeSearchQuery(query)) {
+      const filtered = filterBySearch(mapped, query, [
+        'reference',
+        'status',
+        'note',
+        'supplier.name',
+        'supplier.company',
+        'user.name',
+        'user.username',
+      ]);
+      return { total_db_rows: filtered.length, ...paginateRows(filtered, page, limit) };
+    }
     return {
       total_db_rows: total.total_rows,
       total_rows: total.rows.length,
       offset: skip,
-      rows: rows.purchases.map(p => {
-        p.user = rows.users.find(c => c.id == p.user);
-        p.supplier = rows.suppliers.find(u => u.id == p.supplier);
-        return p;
-      }),
+      rows: mapped,
     };
   },
 
@@ -272,7 +289,7 @@ export const _purchase = {
 
   $updatePaid: async function (id: any, amount: any, reset = false) {
     let purchase = await this.$get(id);
-    purchase.paid = Number(purchase.paid || 0) + (reset ? -amount : amount);
+    purchase.paid = format_decimal(Number(purchase.paid || 0) + (reset ? -Number(amount || 0) : Number(amount || 0)));
     return await _rdb.rel.save('purchase', purchase);
   },
 };

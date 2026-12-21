@@ -7,7 +7,7 @@ import { AppUser } from '@stores/AppUser';
 import Confirm from '@shared/Confirm.svelte';
 import { _showingDropdown } from '@stores/AppState';
 import { tick } from 'svelte';
-import { sale_balance } from '@helpers/Order';
+import { purchase_balance, sale_balance } from '@helpers/Order';
 
 let position = '';
 export let data: any;
@@ -20,6 +20,8 @@ export let deleteData = undefined;
 export let duplicateData = undefined;
 
 let show = false;
+// Payment is offered for sales and purchases; each has its own balance-due calculation.
+$: balanceDue = data?.table == 'purchases' ? purchase_balance(data) : sale_balance(data);
 async function toggle(e) {
   show = !show;
   await tick();
@@ -122,14 +124,14 @@ function deleteRow(data) {
                     {$_('Receipt')}
                   </button>
                 {/if}
-                {#if addPayment && sale_balance(data) > 0}
+                {#if addPayment && (Number(balanceDue) > 0 || data?.table == 'purchases')}
                   <button
                     type="button"
                     on:click={() => {
                       addPayment(data);
                       close();
                     }}
-                    disabled={sale_balance(data) <= 0}
+                    disabled={Number(balanceDue) <= 0 && data?.table != 'purchases'}
                     class="hover:bg-dark-100 dark:hover:bg-dark-800 text-dark-700 dark:text-dark-300 group flex w-full items-center px-4 py-2 text-sm focus:border-transparent focus:ring-0"
                   >
                     <svg
