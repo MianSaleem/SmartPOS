@@ -170,6 +170,7 @@ export const _set_initial_data = async () => {
     barcode_weight_length: null,
     barcode_weight_divide_by: null,
     currency_code: null,
+    currency_display: 'symbol',
     number_format: 'en-US',
     decimal_points: '2',
     quantity_decimal_points: '2',

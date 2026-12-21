@@ -9,7 +9,7 @@ import { _state } from '@stores/AppState';
 import { QRRender } from '@helpers/QRRender';
 import { _payment } from '@stores/Payment';
 import { _app_settings } from '@stores/AppData';
-import { format_date, format_datetime, format_number } from '@helpers/helpers';
+import { format_date, format_datetime, format_currency } from '@helpers/helpers';
 
 const close = () => dispatch('close');
 const dispatch = createEventDispatcher();
@@ -209,7 +209,7 @@ function print() {
         <div class="my-4 w-full px-4 sm:px-6 ltr:text-left rtl:text-right">
           <div class="dark:border-dark-700 flex items-center justify-between rounded-md border p-4">
             {$_('Amount')}
-            <span class="font-bold">{format_number(payment.amount)}</span>
+            <span class="font-bold">{format_currency(payment.amount)}</span>
           </div>
         </div>
 

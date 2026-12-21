@@ -1272,9 +1272,29 @@ async function handleSubmit() {
                   {$_('Currency code')}
                 </label>
                 <div class="mt-1">
-                  <input type="text" bind:value={settings.currency_code} name="currency_code" id="currency_code" class="input" />
+                  <input
+                    type="text"
+                    bind:value={settings.currency_code}
+                    name="currency_code"
+                    id="currency_code"
+                    class="input"
+                    placeholder="USD"
+                  />
                 </div>
                 <FormError errors={form_errors} key="currency_code" />
+              </div>
+
+              <div class="sm:col-span-6 xl:col-span-3">
+                <label for="currency_display" class="label">
+                  {$_('Currency display')}
+                </label>
+                <div class="mt-1">
+                  <select bind:value={settings.currency_display} id="currency_display" name="currency_display" class="input">
+                    <option value="symbol">{$_('Symbol')}</option>
+                    <option value="code">{$_('Code')}</option>
+                  </select>
+                </div>
+                <FormError errors={form_errors} key="currency_display" />
               </div>
 
               <div class="sm:col-span-6 xl:col-span-3">

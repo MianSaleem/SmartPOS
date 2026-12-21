@@ -63,6 +63,37 @@ export function format_number(n) {
   });
 }
 
+// Formats a monetary amount with the configured currency (settings.currency_code), shown as its
+// symbol or code per settings.currency_display ('symbol' default, or 'code'). With no currency
+// set it behaves exactly like format_number. A currency_code that is not a valid ISO 4217 code
+// (e.g. a symbol like '$' or 'Rs' typed by the user) is shown as-is before the amount.
+export function format_currency(n) {
+  const settings = get(_app_settings) || {};
+  const value = Number(n || 0);
+  const decimals = Number(settings.decimal_points || 0);
+  const code = String(settings.currency_code || '')
+    .trim()
+    .toUpperCase();
+  if (!code) {
+    return format_number(n);
+  }
+  try {
+    return new Intl.NumberFormat(settings.number_format || undefined, {
+      style: 'currency',
+      currency: code,
+      currencyDisplay: settings.currency_display === 'code' ? 'code' : 'symbol',
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals,
+    }).format(value);
+  } catch {
+    const formatted = Math.abs(value).toLocaleString(settings.number_format, {
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals,
+    });
+    return `${value < 0 ? '-' : ''}${code} ${formatted}`;
+  }
+}
+
 export function format_quantity(n) {
   const settings = get(_app_settings);
   return Number(n || 0).toLocaleString(settings.number_format, {

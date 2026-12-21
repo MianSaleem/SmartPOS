@@ -26,7 +26,7 @@ import AutoComplete from '@shared/AutoComplete.svelte';
 import { _app_settings, _settings } from '@stores/AppData';
 
 import { _order_data } from '@app/Stores/OrderData';
-import { format_number, generateReference, updateProductsTrail } from '@helpers/helpers';
+import { format_currency, generateReference, updateProductsTrail } from '@helpers/helpers';
 import { calculateOrder, onlyDiscount, syncProductQuantity } from '@helpers/Order';
 
 let tax = null;
@@ -457,9 +457,9 @@ async function handleSubmit() {
                                 </p>
                               </div>
                               <div class="flex w-full items-center justify-end gap-4 sm:w-auto">
-                                <div class="w-20 ltr:text-right rtl:text-left">{format_number(item.discount_amount)}</div>
-                                <div class="w-20 ltr:text-right rtl:text-left">{format_number(item.tax_amount)}</div>
-                                <div class="w-20 font-bold ltr:text-right rtl:text-left">{format_number(item.total)}</div>
+                                <div class="w-20 ltr:text-right rtl:text-left">{format_currency(item.discount_amount)}</div>
+                                <div class="w-20 ltr:text-right rtl:text-left">{format_currency(item.tax_amount)}</div>
+                                <div class="w-20 font-bold ltr:text-right rtl:text-left">{format_currency(item.total)}</div>
                               </div>
                             </div>
                           </div>
@@ -480,28 +480,28 @@ async function handleSubmit() {
                             <div class="flex w-full items-end justify-end gap-4">
                               <div class="w-20 ltr:text-right rtl:text-left">
                                 {#if purchase.order_discount_amount && purchase.product_discount_amount != purchase.total_discount_amount}
-                                  <div>{format_number(purchase.product_discount_amount)}</div>
+                                  <div>{format_currency(purchase.product_discount_amount)}</div>
                                   <div class=" dark:border-dark-700 border-b">
-                                    + {format_number(purchase.order_discount_amount)}
+                                    + {format_currency(purchase.order_discount_amount)}
                                   </div>
                                 {/if}
-                                <div class="font-bold">{format_number(purchase.total_discount_amount)}</div>
+                                <div class="font-bold">{format_currency(purchase.total_discount_amount)}</div>
                               </div>
                               <div class="w-20 ltr:text-right rtl:text-left">
                                 {#if purchase.order_tax_amount && purchase.product_tax_amount != purchase.total_tax_amount}
-                                  <div>{format_number(purchase.product_tax_amount)}</div>
+                                  <div>{format_currency(purchase.product_tax_amount)}</div>
                                   <div class=" dark:border-dark-700 border-b">
-                                    + {format_number(purchase.order_tax_amount)}
+                                    + {format_currency(purchase.order_tax_amount)}
                                   </div>
                                 {/if}
-                                <div class="font-bold">{format_number(purchase.total_tax_amount)}</div>
+                                <div class="font-bold">{format_currency(purchase.total_tax_amount)}</div>
                               </div>
                               <div class="w-20 ltr:text-right rtl:text-left">
                                 {#if purchase.total != purchase.grand_total}
-                                  <div>{format_number(purchase.total)}</div>
+                                  <div>{format_currency(purchase.total)}</div>
                                   <div class=" dark:border-dark-700 border-b">&nbsp;</div>
                                 {/if}
-                                <div class="font-bold">{format_number(purchase.grand_total)}</div>
+                                <div class="font-bold">{format_currency(purchase.grand_total)}</div>
                               </div>
                             </div>
                           </div>

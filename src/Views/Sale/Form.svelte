@@ -26,7 +26,7 @@ import AutoComplete from '@shared/AutoComplete.svelte';
 import { _app_settings, _settings } from '@stores/AppData';
 
 import { _order_data } from '@app/Stores/OrderData';
-import { format_number, generateReference, updateProductsTrail } from '@helpers/helpers';
+import { format_currency, generateReference, updateProductsTrail } from '@helpers/helpers';
 import { calculateOrder, onlyDiscount, syncProductQuantity } from '@helpers/Order';
 
 let tax = null;
@@ -243,7 +243,7 @@ async function handleSubmit() {
   let cId = sale.customer?.id || sale.customer;
   let customerD = await _customer.$get(cId);
   if (customerD && customerD.due_limit && Number(customerD.balance) + Number(sale.grand_total) > Number(customerD.due_limit)) {
-    form_errors = { customer: $_('Customer due limit of {{x}} is reached', { x: format_number(customerD.due_limit) }) };
+    form_errors = { customer: $_('Customer due limit of {{x}} is reached', { x: format_currency(customerD.due_limit) }) };
     document.getElementById('listings').scrollTo({ top: 0, left: 0, behavior: 'smooth' });
     return form_errors;
   }
@@ -497,9 +497,9 @@ async function handleSubmit() {
                                 </p>
                               </div>
                               <div class="flex w-full items-center justify-end gap-4 sm:w-auto">
-                                <div class="w-20 ltr:text-right rtl:text-left">{format_number(item.discount_amount)}</div>
-                                <div class="w-20 ltr:text-right rtl:text-left">{format_number(item.tax_amount)}</div>
-                                <div class="w-20 font-bold ltr:text-right rtl:text-left">{format_number(item.total)}</div>
+                                <div class="w-20 ltr:text-right rtl:text-left">{format_currency(item.discount_amount)}</div>
+                                <div class="w-20 ltr:text-right rtl:text-left">{format_currency(item.tax_amount)}</div>
+                                <div class="w-20 font-bold ltr:text-right rtl:text-left">{format_currency(item.total)}</div>
                               </div>
                             </div>
                           </div>
@@ -525,28 +525,28 @@ async function handleSubmit() {
                             <div class="flex w-full items-end justify-end gap-4">
                               <div class="w-20 ltr:text-right rtl:text-left">
                                 {#if sale.order_discount_amount && sale.product_discount_amount != sale.total_discount_amount}
-                                  <div>{format_number(sale.product_discount_amount)}</div>
+                                  <div>{format_currency(sale.product_discount_amount)}</div>
                                   <div class=" dark:border-dark-700 border-b">
-                                    + {format_number(sale.order_discount_amount)}
+                                    + {format_currency(sale.order_discount_amount)}
                                   </div>
                                 {/if}
-                                <div class="font-bold">{format_number(sale.total_discount_amount)}</div>
+                                <div class="font-bold">{format_currency(sale.total_discount_amount)}</div>
                               </div>
                               <div class="w-20 ltr:text-right rtl:text-left">
                                 {#if sale.order_tax_amount && sale.product_tax_amount != sale.total_tax_amount}
-                                  <div>{format_number(sale.product_tax_amount)}</div>
+                                  <div>{format_currency(sale.product_tax_amount)}</div>
                                   <div class=" dark:border-dark-700 border-b">
-                                    + {format_number(sale.order_tax_amount)}
+                                    + {format_currency(sale.order_tax_amount)}
                                   </div>
                                 {/if}
-                                <div class="font-bold">{format_number(sale.total_tax_amount)}</div>
+                                <div class="font-bold">{format_currency(sale.total_tax_amount)}</div>
                               </div>
                               <div class="w-20 ltr:text-right rtl:text-left">
                                 {#if sale.total != sale.grand_total}
-                                  <div>{format_number(sale.total)}</div>
+                                  <div>{format_currency(sale.total)}</div>
                                   <div class=" dark:border-dark-700 border-b">&nbsp;</div>
                                 {/if}
-                                <div class="font-bold">{format_number(sale.grand_total)}</div>
+                                <div class="font-bold">{format_currency(sale.grand_total)}</div>
                               </div>
                             </div>
                           </div>

@@ -21,7 +21,7 @@ import { _app_settings } from '@stores/AppData';
 import Pagination from '@shared/Pagination.svelte';
 import ListSearch from '@shared/ListSearch.svelte';
 import { notifications } from '@stores/Notifications';
-import { format_number, format_date, format_datetime } from '@helpers/helpers';
+import { format_currency, format_date, format_datetime } from '@helpers/helpers';
 import { reversePaymentAllocations } from '@helpers/paymentAllocation';
 
 let page = 1;
@@ -222,10 +222,10 @@ function print() {
                     {row[row.type.toLowerCase()]?.name || ''}
                   </td>
                   <!-- <td class="px-6 py-3 whitespace-nowrap text-sm ltr:text-right rtl:text-left ">
-                    {format_number(row.tax_amount)}
+                    {format_currency(row.tax_amount)}
                   </td> -->
                   <td class="px-6 py-3 text-right text-sm whitespace-nowrap">
-                    {format_number(row.amount)}
+                    {format_currency(row.amount)}
                   </td>
                   <td class="px-6 py-3 text-sm">
                     <div class="line-clamp-3 min-w-[200px]">

@@ -19,7 +19,7 @@ import { _gift_card } from '@stores/GiftCard';
 import { _app_settings } from '@stores/AppData';
 import FormError from '@shared/FormError.svelte';
 import { notifications } from '@stores/Notifications';
-import { format_decimal, format_number, generateReference } from '@helpers/helpers';
+import { format_decimal, format_currency, generateReference } from '@helpers/helpers';
 import { allocatePayment, reversePaymentAllocations } from '@helpers/paymentAllocation';
 import Loading from '@app/Shared/Loading.svelte';
 import Modal from '@shared/Modal.svelte';
@@ -409,16 +409,16 @@ async function handleSubmit() {
                 {#if balance}
                   {#if balance > 0}
                     <div transition:fly|global={{ duration: 100, y: -25 }} class="text-sm text-yellow-500">
-                      {$_('Due Amount: {{x}}', { x: format_number(balance) })}
+                      {$_('Due Amount: {{x}}', { x: format_currency(balance) })}
                       {#if old_payment && payment.id}
-                        + {format_number(old_payment.amount)}
+                        + {format_currency(old_payment.amount)}
                       {/if}
                     </div>
                   {:else}
                     <div transition:fly|global={{ duration: 100, y: -25 }} class="text-sm text-green-500">
-                      {$_('Advance Amount: {{x}}', { x: format_number(balance) })}
+                      {$_('Advance Amount: {{x}}', { x: format_currency(balance) })}
                       {#if old_payment && payment.id}
-                        - {format_number(old_payment.amount)}
+                        - {format_currency(old_payment.amount)}
                       {/if}
                     </div>
                   {/if}
@@ -455,7 +455,7 @@ async function handleSubmit() {
                     />
                   </div>
                   {#if gift_card}
-                    <span class="text-sm">{$_('Balance')}: {format_number(gift_card.balance)}</span>
+                    <span class="text-sm">{$_('Balance')}: {format_currency(gift_card.balance)}</span>
                   {/if}
                   <FormError errors={form_errors} key="card_number" />
                 </div>

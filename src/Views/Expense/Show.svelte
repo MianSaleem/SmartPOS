@@ -9,7 +9,7 @@ import { _state } from '@stores/AppState';
 import { _expense } from '@stores/Expense';
 import { QRRender } from '@helpers/QRRender';
 import { _app_settings } from '@stores/AppData';
-import { format_date, format_datetime, format_number } from '@helpers/helpers';
+import { format_date, format_datetime, format_currency } from '@helpers/helpers';
 
 const close = () => dispatch('close');
 const dispatch = createEventDispatcher();
@@ -191,18 +191,18 @@ function print() {
             {#if expense.discount_amount}
               <div class="mb-2 flex items-center justify-between">
                 {$_('Discount')}
-                <span class="font-bold">{format_number(expense.discount_amount)}</span>
+                <span class="font-bold">{format_currency(expense.discount_amount)}</span>
               </div>
             {/if}
             {#if expense.tax_amount}
               <div class="mb-2 flex items-center justify-between">
                 {$_('Tax')}
-                <span class="font-bold">{format_number(expense.tax_amount)}</span>
+                <span class="font-bold">{format_currency(expense.tax_amount)}</span>
               </div>
             {/if}
             <div class="flex items-center justify-between">
               {$_('Amount')}
-              <span class="font-bold">{format_number(expense.amount)}</span>
+              <span class="font-bold">{format_currency(expense.amount)}</span>
             </div>
           </div>
         </div>

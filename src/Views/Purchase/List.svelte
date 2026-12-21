@@ -21,7 +21,7 @@ import { purchase_balance, syncProductQuantity } from '@helpers/Order';
 import { notifications } from '@stores/Notifications';
 import { _state, _showingDropdown } from '@stores/AppState';
 import ActionsDropdown from '@shared/ActionsDropdown.svelte';
-import { format_number, format_date, format_datetime, updateProductsTrail } from '@helpers/helpers';
+import { format_currency, format_date, format_datetime, updateProductsTrail } from '@helpers/helpers';
 
 let page = 1;
 let search = '';
@@ -256,24 +256,24 @@ function print() {
                     {#if row.total_discount_amount}
                       <div>
                         <span class="text-dark-500 dark:text-dark-400">{$_('Discount')}:</span>
-                        {format_number(row.total_discount_amount)}
+                        {format_currency(row.total_discount_amount)}
                       </div>
                     {/if}
                     <div>
                       <span class="text-dark-500 dark:text-dark-400">{$_('Tax')}:</span>
-                      {format_number(row.total_tax_amount) || ''}
+                      {format_currency(row.total_tax_amount) || ''}
                     </div>
                     <div>
                       <span class="text-dark-500 dark:text-dark-400">{$_('Total')}:</span>
-                      <strong>{format_number(row.grand_total) || ''}</strong>
+                      <strong>{format_currency(row.grand_total) || ''}</strong>
                     </div>
                     <div>
                       <span class="text-dark-500 dark:text-dark-400">{$_('Balance Due')}:</span>
-                      {format_number(purchase_balance(row))}
+                      {format_currency(purchase_balance(row))}
                     </div>
                   </td>
                   <!-- <td class="px-6 py-3 whitespace-nowrap text-sm ltr:text-right rtl:text-left ">
-                    {format_number(row.grand_total) || ''}
+                    {format_currency(row.grand_total) || ''}
                   </td> -->
                   <td data-no-row-click class="w-16 ltr:pr-6 rtl:pl-6 print:hidden print:dark:hidden">
                     <ActionsDropdown

@@ -19,7 +19,7 @@ import { _app_settings } from '@stores/AppData';
 import Pagination from '@shared/Pagination.svelte';
 import ListSearch from '@shared/ListSearch.svelte';
 import { notifications } from '@stores/Notifications';
-import { format_number, format_date, format_datetime } from '@helpers/helpers';
+import { format_currency, format_date, format_datetime } from '@helpers/helpers';
 
 let page = 1;
 let search = '';
@@ -210,21 +210,21 @@ function print() {
                     {row.reference || ''}
                   </td> -->
                   <!-- <td class="px-6 py-3 whitespace-nowrap text-sm ltr:text-right rtl:text-left ">
-                    {format_number(row.net_amount)}
+                    {format_currency(row.net_amount)}
                   </td> -->
                   <!-- <td class="px-6 py-3 whitespace-nowrap text-sm ltr:text-right rtl:text-left ">
-                    {format_number(row.tax_amount)}
+                    {format_currency(row.tax_amount)}
                   </td> -->
                   <td class="px-6 py-3 text-right text-sm whitespace-nowrap">
                     {#if row.tax_amount}
                       <div>
                         <span class="text-dark-500 print:hidden">{$_('Tax')}:</span>
-                        {format_number(row.tax_amount)}
+                        {format_currency(row.tax_amount)}
                       </div>
                     {/if}
                     <div>
                       <span class="text-dark-500 print:hidden">{$_('Total')}:</span>
-                      {format_number(row.total)}
+                      {format_currency(row.total)}
                     </div>
                   </td>
                   <td class="truncate px-6 py-3 text-sm">
