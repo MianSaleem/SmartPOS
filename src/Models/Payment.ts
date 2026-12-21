@@ -42,6 +42,10 @@ export class Payment {
   @IsOptional()
   purchase?: string;
 
+  // How the amount was spread across the party's due sales/purchases (see Helpers/paymentAllocation)
+  @IsOptional()
+  allocations?: Array<any>;
+
   @IsOptional()
   @IsString()
   register_id?: string;

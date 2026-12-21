@@ -8,7 +8,6 @@ import { location, push, querystring, replace } from '@helpers/router';
 import { _ } from '@app/i18n';
 import Form from './Form.svelte';
 import Show from './Show.svelte';
-import { _sale } from '@stores/Sale';
 import Modal from '@shared/Modal.svelte';
 import { Payment } from '@models/Payment';
 import { AppUser } from '@stores/AppUser';
@@ -16,7 +15,6 @@ import { _payment } from '@stores/Payment';
 import Actions from '@shared/Actions.svelte';
 import { _customer } from '@stores/Customer';
 import { _page } from '@app/Stores/AppState';
-import { _purchase } from '@stores/Purchase';
 import { _supplier } from '@stores/Supplier';
 import Loading from '@shared/Loading.svelte';
 import { _app_settings } from '@stores/AppData';
@@ -24,6 +22,7 @@ import Pagination from '@shared/Pagination.svelte';
 import ListSearch from '@shared/ListSearch.svelte';
 import { notifications } from '@stores/Notifications';
 import { format_number, format_date, format_datetime } from '@helpers/helpers';
+import { reversePaymentAllocations } from '@helpers/paymentAllocation';
 
 let page = 1;
 let search = '';
@@ -87,16 +86,11 @@ async function deletePayment(payment) {
   if ($AppUser.admin) {
     const res = await _payment.$delete(payment);
     if (res.deleted) {
+      await reversePaymentAllocations(payment);
       if (payment.type == 'Customer') {
-        if (payment.sale) {
-          await _sale.$updatePaid(payment.sale?.id || payment.sale, payment.amount, true);
-        }
         let customerId = payment.customer?.id || payment.customer;
         await _customer.$updateBalance(customerId, payment.amount, true, 'payment', payment.id, 'Payment Deleted');
       } else if (payment.type == 'Supplier') {
-        if (payment.purchase) {
-          await _purchase.$updatePaid(payment.purchase?.id || payment.purchase, payment.amount, true);
-        }
         let supplierId = payment.supplier?.id || payment.supplier;
         await _supplier.$updateBalance(supplierId, payment.amount, true, 'payment', payment.id, 'Payment Deleted');
       }

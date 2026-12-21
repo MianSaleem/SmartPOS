@@ -15,7 +15,7 @@ import { _purchase } from '@stores/Purchase';
 import { _supplier } from '@stores/Supplier';
 import Pagination from '@shared/Pagination.svelte';
 import ListSearch from '@shared/ListSearch.svelte';
-import { syncProductQuantity } from '@helpers/Order';
+import { purchase_balance, syncProductQuantity } from '@helpers/Order';
 import { notifications } from '@stores/Notifications';
 import { _state, _showingDropdown } from '@stores/AppState';
 import ActionsDropdown from '@shared/ActionsDropdown.svelte';
@@ -67,6 +67,15 @@ function showPurchase(s) {
 
 function editPurchase(s) {
   push('/purchases/edit/' + s.id);
+}
+
+function addPayment(p) {
+  const due = purchase_balance(p);
+  if (due > 0) {
+    push(`/payments?add=yes&type=Supplier&supplier=${p.supplier?.id || p.supplier}&purchase=${p.id}&amount=${due}`);
+  } else {
+    notifications.info($_('The purchase is already paid.'));
+  }
 }
 
 function hideShowModal() {
@@ -247,12 +256,22 @@ function print() {
                       <span class="text-dark-500 dark:text-dark-400">{$_('Total')}:</span>
                       <strong>{format_number(row.grand_total) || ''}</strong>
                     </div>
+                    <div>
+                      <span class="text-dark-500 dark:text-dark-400">{$_('Balance Due')}:</span>
+                      {format_number(purchase_balance(row))}
+                    </div>
                   </td>
                   <!-- <td class="px-6 py-3 whitespace-nowrap text-sm ltr:text-right rtl:text-left ">
                     {format_number(row.grand_total) || ''}
                   </td> -->
                   <td data-no-row-click class="w-16 ltr:pr-6 rtl:pl-6 print:hidden print:dark:hidden">
-                    <ActionsDropdown data={row} showData={showPurchase} editData={editPurchase} deleteData={deletePurchase} />
+                    <ActionsDropdown
+                      data={row}
+                      showData={showPurchase}
+                      editData={editPurchase}
+                      addPayment={addPayment}
+                      deleteData={deletePurchase}
+                    />
                   </td>
                 </tr>
               {/each}

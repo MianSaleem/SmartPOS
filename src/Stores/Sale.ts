@@ -326,7 +326,7 @@ export const _sale = {
 
   $updatePaid: async function (id: any, amount: any, reset = false) {
     let sale = await this.$get(id);
-    sale.paid = reset ? sale.paid - amount : sale.paid + amount;
+    sale.paid = format_decimal(Number(sale.paid || 0) + (reset ? -Number(amount || 0) : Number(amount || 0)));
     return await _rdb.rel.save('sale', sale);
   },
 };

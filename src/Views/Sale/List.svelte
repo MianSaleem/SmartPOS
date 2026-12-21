@@ -260,6 +260,10 @@ function print() {
                       <span class="text-dark-500 dark:text-dark-400">{$_('Total')}:</span>
                       <strong>{format_number(row.grand_total) || ''}</strong>
                     </div>
+                    <div>
+                      <span class="text-dark-500 dark:text-dark-400">{$_('Balance Due')}:</span>
+                      {format_number(sale_balance(row))}
+                    </div>
                   </td>
                   <!-- <td class="px-6 py-3 whitespace-nowrap text-sm ltr:text-right rtl:text-left ">
                   {format_number(row.grand_total) || ''}
