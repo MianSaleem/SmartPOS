@@ -1,4 +1,5 @@
 import { format_decimal, generateReference } from '@helpers/helpers';
+import { filterBySearch, normalizeSearchQuery, paginateRows } from '@helpers/listSearch';
 import { ulid } from 'ulid';
 import { _app_settings, get } from './AppData';
 import { _db, _rdb } from './Setup';
@@ -86,7 +87,7 @@ export const _payment = {
       );
   },
 
-  $list: async function (page = 1, user = null) {
+  $list: async function (page = 1, user = null, query = '') {
     let payments = null;
     let selector = {};
     const settings = get(_app_settings);
@@ -104,8 +105,7 @@ export const _payment = {
     const skip = Math.floor(page * limit) - limit;
     await _db.createIndex({ index: { fields: ['data.date', 'data.table', 'data.user'] } }).then(async res => {
       payments = await _db.find({
-        skip,
-        limit,
+        ...(normalizeSearchQuery(query) ? {} : { skip, limit }),
         selector: selector,
         use_index: [res.id],
         sort: [{ 'data.date': 'desc' }],
@@ -150,16 +150,33 @@ export const _payment = {
       total = await _db.allDocs({ startkey: 'payment', endkey: 'payment\ufff0' });
     }
 
+    const mapped = rows.payments.map(p => {
+      p.user = rows.users.find(c => c.id == p.user);
+      p.customer = rows.customers.find(u => u.id == p.customer);
+      p.supplier = rows.suppliers.find(u => u.id == p.supplier);
+      return p;
+    });
+    if (normalizeSearchQuery(query)) {
+      const filtered = filterBySearch(mapped, query, [
+        'reference',
+        'method',
+        'type',
+        'note',
+        'card_number',
+        'customer.name',
+        'customer.company',
+        'supplier.name',
+        'supplier.company',
+        'user.name',
+        'user.username',
+      ]);
+      return { total_db_rows: filtered.length, ...paginateRows(filtered, page, limit) };
+    }
     return {
       total_db_rows: total.total_rows,
       total_rows: total.rows.length,
       offset: skip,
-      rows: rows.payments.map(p => {
-        p.user = rows.users.find(c => c.id == p.user);
-        p.customer = rows.customers.find(u => u.id == p.customer);
-        p.supplier = rows.suppliers.find(u => u.id == p.supplier);
-        return p;
-      }),
+      rows: mapped,
     };
   },
 

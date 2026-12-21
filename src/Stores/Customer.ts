@@ -1,3 +1,4 @@
+import { filterBySearch, normalizeSearchQuery, paginateRows } from '@helpers/listSearch';
 import { ulid } from 'ulid';
 import { _app_settings, get } from './AppData';
 import { _db, _rdb } from './Setup';
@@ -52,7 +53,7 @@ export const _customer = {
     return result.customers.length == 1 ? result.customers[0] : result.customers;
   },
 
-  $getOverdue: async function (total = false) {
+  $getOverdue: async function (total = false, query = '', page = 1) {
     // var get_overdue_customers = {
     //   _id: '_design/get_overdue_customers',
     //   views: {
@@ -91,6 +92,11 @@ export const _customer = {
 
     data.rows = data.rows.map(r => r.doc);
     let rows = await _db.rel.parseRelDocs('customer', data.rows);
+    if (normalizeSearchQuery(query)) {
+      const settings = get(_app_settings);
+      const filtered = filterBySearch(rows.customers || [], query, ['name', 'company', 'phone', 'email', 'address', 'state', 'country']);
+      return paginateRows(filtered, page, Number(settings.rows_per_page || 10));
+    }
     return { total_rows: data.total_rows, offset: data.offset, rows: rows.customers };
   },
 
@@ -110,8 +116,17 @@ export const _customer = {
     }
   },
 
-  $list: async function (page = 1) {
+  $list: async function (page = 1, query = '') {
     const settings = get(_app_settings);
+    if (normalizeSearchQuery(query)) {
+      const all = await _rdb.rel.find('customer');
+      const mapped = (all.customers || []).map((customer: any) => {
+        customer.account = new Account(customer.account);
+        return customer;
+      });
+      const filtered = filterBySearch(mapped, query, ['name', 'company', 'phone', 'email', 'address', 'state', 'country']);
+      return { total_db_rows: filtered.length, ...paginateRows(filtered, page, Number(settings.rows_per_page || 10)) };
+    }
     const limit = Number(settings.rows_per_page || 10) + 1;
 
     let opts = { limit, startkey: null };

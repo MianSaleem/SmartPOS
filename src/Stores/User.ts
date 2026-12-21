@@ -5,6 +5,7 @@ import sha1 from 'crypto-js/sha1';
 import sha256 from 'crypto-js/sha256';
 import { ulid } from 'ulid';
 
+import { filterBySearch, normalizeSearchQuery, paginateRows } from '@helpers/listSearch';
 import { _app_settings, get } from './AppData';
 import { _db, _rdb } from './Setup';
 
@@ -107,8 +108,13 @@ export const _user = {
     return users[0];
   },
 
-  $list: async function (page = 1) {
+  $list: async function (page = 1, query = '') {
     const settings = get(_app_settings);
+    if (normalizeSearchQuery(query)) {
+      const all = await _rdb.rel.find('user');
+      const filtered = filterBySearch(all.users || [], query, ['name', 'username', 'email', 'phone', 'group']);
+      return { total_db_rows: filtered.length, ...paginateRows(filtered, page, Number(settings.rows_per_page || 10)) };
+    }
     const limit = Number(settings.rows_per_page || 10) + 1;
 
     let opts = { limit, startkey: null };

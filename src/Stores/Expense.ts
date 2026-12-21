@@ -1,4 +1,5 @@
 import { format_decimal, generateReference } from '@helpers/helpers';
+import { filterBySearch, normalizeSearchQuery, paginateRows } from '@helpers/listSearch';
 import { ulid } from 'ulid';
 import { _app_settings, get } from './AppData';
 import { _db, _rdb } from './Setup';
@@ -87,7 +88,7 @@ export const _expense = {
       );
   },
 
-  $list: async function (page = 1, user = null) {
+  $list: async function (page = 1, user = null, query = '') {
     const settings = get(_app_settings);
     const limit = Number(settings.rows_per_page || 10);
     const skip = Math.floor(page * limit) - limit;
@@ -110,8 +111,7 @@ export const _expense = {
     selector['data.user'] = !user.admin && !user.manager ? user.id : { $gte: null };
     await _db.createIndex({ index: { fields: ['data.date', 'data.table', 'data.user'] } }).then(async res => {
       expenses = await _db.find({
-        skip,
-        limit,
+        ...(normalizeSearchQuery(query) ? {} : { skip, limit }),
         selector: selector,
         use_index: [res.id],
         sort: [{ 'data.date': 'desc' }],
@@ -152,6 +152,10 @@ export const _expense = {
     //   next_expense = null;
     // }
     // previous_page = page;
+    if (normalizeSearchQuery(query)) {
+      const filtered = filterBySearch(rows.expenses, query, ['reference', 'note', 'company', 'tax_number', 'user.name', 'user.username']);
+      return { total_db_rows: filtered.length, ...paginateRows(filtered, page, limit) };
+    }
     return { total_db_rows: total.total_rows, total_rows: total.rows.length, offset: skip, rows: rows.expenses };
   },
 

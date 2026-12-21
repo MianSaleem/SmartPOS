@@ -10,10 +10,12 @@ import { format_datetime, format_number } from '@helpers/helpers';
 import OpenRegister from './OpenRegister.svelte';
 import CloseRegister from './CloseRegister.svelte';
 import Pagination from '@shared/Pagination.svelte';
+import ListSearch from '@shared/ListSearch.svelte';
 import { notifications } from '@stores/Notifications';
 import { _register, _open_register } from '@stores/Register';
 
 let page = 1;
+let search = '';
 let loading = false;
 let showModal = false;
 let previous_page = '';
@@ -37,6 +39,11 @@ function changePage(p) {
   loadRegisters();
 }
 
+function onSearch() {
+  page = 1;
+  loadRegisters();
+}
+
 async function loadRegisters() {
   // try {
   //   registers = await _register.$getFrom(dateFrom, dateTo);
@@ -45,7 +52,7 @@ async function loadRegisters() {
   //   notifications.error($_('Failed to load registers'));
   // }
   loading = true;
-  data = await _register.$list(page).catch(error => {
+  data = await _register.$list(page, search).catch(error => {
     console.log('Error loading registers:', error);
     notifications.error($_('Failed to load registers'));
     return { total_rows: 0, offset: 0, rows: [] };
@@ -129,6 +136,9 @@ function getStatusColor(status) {
           </div>
         </div>
       {/if} -->
+    </div>
+    <div class="w-36 shrink-0 sm:w-48 lg:w-64 print:hidden print:dark:hidden">
+      <ListSearch bind:value={search} on:search={onSearch} />
     </div>
     <div class="flex ltr:ml-4 rtl:mr-4 print:hidden print:dark:hidden">
       <button

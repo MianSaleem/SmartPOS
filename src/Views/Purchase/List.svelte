@@ -14,6 +14,7 @@ import Loading from '@shared/Loading.svelte';
 import { _purchase } from '@stores/Purchase';
 import { _supplier } from '@stores/Supplier';
 import Pagination from '@shared/Pagination.svelte';
+import ListSearch from '@shared/ListSearch.svelte';
 import { syncProductQuantity } from '@helpers/Order';
 import { notifications } from '@stores/Notifications';
 import { _state, _showingDropdown } from '@stores/AppState';
@@ -21,6 +22,7 @@ import ActionsDropdown from '@shared/ActionsDropdown.svelte';
 import { format_number, format_date, format_datetime, updateProductsTrail } from '@helpers/helpers';
 
 let page = 1;
+let search = '';
 let status = null;
 let loading = true;
 let selected = null;
@@ -93,9 +95,14 @@ async function deletePurchase(purchase) {
   }
 }
 
+function onSearch() {
+  page = 1;
+  getPurchases();
+}
+
 async function getPurchases() {
   loading = true;
-  data = await _purchase.$list(page, $AppUser, status);
+  data = await _purchase.$list(page, $AppUser, status, search);
   // data.rows = data.rows.map(r => ({ ...r.doc.data, id: r.doc._id }));
   loading = false;
   if (document.getElementById('listings')) {
@@ -126,6 +133,9 @@ function print() {
           ({$_('Pending')})
         {/if}
       </h1>
+    </div>
+    <div class="w-36 shrink-0 sm:w-48 lg:w-64 print:hidden print:dark:hidden">
+      <ListSearch bind:value={search} on:search={onSearch} />
     </div>
     <div class="flex ltr:ml-4 rtl:mr-4 print:hidden print:dark:hidden">
       <button

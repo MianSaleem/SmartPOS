@@ -1,4 +1,5 @@
 import { format_decimal } from '@helpers/helpers';
+import { filterBySearch, normalizeSearchQuery, paginateRows } from '@helpers/listSearch';
 import { error } from '@tauri-apps/plugin-log';
 import { ulid } from 'ulid';
 import { _app_settings, get } from './AppData';
@@ -129,12 +130,14 @@ export const _keeping = {
       .catch(err => error(err));
   },
 
-  $list: async function (page = 1, user = null, type = null) {
+  $list: async function (page = 1, user = null, type = null, query = '') {
     const settings = get(_app_settings);
     const limit = Number(settings.rows_per_page || 10);
     const skip = Math.floor(page * limit) - limit;
 
-    let opts = { limit, skip, include_docs: true, descending: true };
+    let opts = normalizeSearchQuery(query)
+      ? { include_docs: true, descending: true }
+      : { limit, skip, include_docs: true, descending: true };
     // let data = await _db.allDocs({ ...opts, startkey: 'keeping', endkey: 'keeping\ufff0' });
 
     // let data = await _db.find({ ...opts, selector: { 'data.table': 'keepings' } });
@@ -147,14 +150,30 @@ export const _keeping = {
     }, opts);
     let krows = data.rows.map(r => r.doc);
     krows = await _rdb.rel.parseRelDocs('keeping', krows);
+    const mapped = krows.keepings.map(k => {
+      k.user = krows.users.find(c => c.id == k.user);
+      k.customer = krows?.customers?.find(u => u.id == k.customer) || {};
+      k.supplier = krows?.suppliers?.find(u => u.id == k.supplier) || {};
+      return k;
+    });
+    if (normalizeSearchQuery(query)) {
+      const filtered = filterBySearch(mapped, query, [
+        'reference',
+        'type',
+        'status',
+        'note',
+        'customer.name',
+        'customer.company',
+        'supplier.name',
+        'supplier.company',
+        'user.name',
+        'user.username',
+      ]);
+      return { ...data, ...paginateRows(filtered, page, limit) };
+    }
     return {
       ...data,
-      rows: krows.keepings.map(k => {
-        k.user = krows.users.find(c => c.id == k.user);
-        k.customer = krows?.customers?.find(u => u.id == k.customer) || {};
-        k.supplier = krows?.suppliers?.find(u => u.id == k.supplier) || {};
-        return k;
-      }),
+      rows: mapped,
     };
 
     // let total = null;

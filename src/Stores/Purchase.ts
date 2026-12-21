@@ -1,4 +1,5 @@
 import { format_decimal } from '@helpers/helpers';
+import { filterBySearch, normalizeSearchQuery, paginateRows } from '@helpers/listSearch';
 import { error } from '@tauri-apps/plugin-log';
 import { ulid } from 'ulid';
 import { _app_settings, get } from './AppData';
@@ -116,7 +117,7 @@ export const _purchase = {
       .catch(err => error(err));
   },
 
-  $list: async function (page = 1, user = null, status = null) {
+  $list: async function (page = 1, user = null, status = null, query = '') {
     let total = null;
     let selector = {};
     let purchases = null;
@@ -140,8 +141,7 @@ export const _purchase = {
     const skip = Math.floor(page * limit) - limit;
     await _db.createIndex({ index: { fields: ['data.date', 'data.table', 'data.status', 'data.user'] } }).then(async res => {
       purchases = await _db.find({
-        skip,
-        limit,
+        ...(normalizeSearchQuery(query) ? {} : { skip, limit }),
         selector: selector,
         use_index: [res.id],
         sort: [{ 'data.date': 'desc' }],
@@ -175,15 +175,28 @@ export const _purchase = {
       total = await _db.allDocs({ startkey: 'purchase', endkey: 'purchase\ufff0' });
     }
 
+    const mapped = rows.purchases.map(p => {
+      p.user = rows.users.find(c => c.id == p.user);
+      p.supplier = rows.suppliers.find(u => u.id == p.supplier);
+      return p;
+    });
+    if (normalizeSearchQuery(query)) {
+      const filtered = filterBySearch(mapped, query, [
+        'reference',
+        'status',
+        'note',
+        'supplier.name',
+        'supplier.company',
+        'user.name',
+        'user.username',
+      ]);
+      return { total_db_rows: filtered.length, ...paginateRows(filtered, page, limit) };
+    }
     return {
       total_db_rows: total.total_rows,
       total_rows: total.rows.length,
       offset: skip,
-      rows: rows.purchases.map(p => {
-        p.user = rows.users.find(c => c.id == p.user);
-        p.supplier = rows.suppliers.find(u => u.id == p.supplier);
-        return p;
-      }),
+      rows: mapped,
     };
   },
 
