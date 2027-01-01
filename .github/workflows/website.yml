@@ -117,7 +117,7 @@ jobs:
         # Copies website/ and inlines the CSS into each page, so no stylesheet blocks the first render.
         run: python3 scripts/website/stage.py _site
 
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
 
